@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart' show listEquals;
 
 import '../../domain/hardware_mode/hardware_equivalent.dart';
 import '../../domain/light_device.dart';
-import '../../domain/native_effects/native_effects.dart';
 import '../../domain/outputs/light_outputs.dart';
 import '../../domain/config/lighting_config.dart';
 import '../../domain/hardware_mode/alv2_hardware_config.dart';
@@ -28,7 +27,7 @@ class LightingHardwareApplier {
   LightingHardwareApplier({
     required this.state,
     required this.onFamilyDown,
-    required this.onBreathingStarted,
+    required this.onFirmwareClockStarted,
     required this.trace,
     required this.stopped,
   });
@@ -39,8 +38,9 @@ class LightingHardwareApplier {
   /// The mode write failed: the family drops and the retry redoes it.
   final void Function(OutputFamily family) onFamilyDown;
 
-  /// A firmware `Breathing` was written: the frame clock anchors to it.
-  final void Function() onBreathingStarted;
+  /// A firmware mode with its own clock (`Breathing`, `Scan`) was written for
+  /// the effect: the frame clock anchors to it.
+  final void Function() onFirmwareClockStarted;
 
   /// Detailed timing trace line (stderr, given `LUMIVENT_LIGHTING_TRACE`).
   final void Function(String what) trace;
@@ -48,8 +48,8 @@ class LightingHardwareApplier {
   /// The engine stopped; mid-sequence writes must bail out.
   final bool Function() stopped;
 
-  /// Compare-and-send of the whole fan subtree: quantity, merge, group 0 and
-  /// the per-group mode. Returns whether an effect was written.
+  /// Compare-and-send of the whole fan subtree: quantity, merge and the
+  /// per-group mode. Returns whether an effect was written.
   Future<bool> reconcileFans({
     required LightingConfig config,
     required LightingConfig user,
@@ -88,14 +88,13 @@ class LightingHardwareApplier {
       state.forget(LightingHardwareState.mergeKey);
     }
     final mergeSig = merged
-        ? (_SlotMode.merged, config.alv2MergeMode, config.alv2Hardware[0])
+        ? (_SlotMode.merged, config.alv2MergeMode, config.alv2MergeHardware)
         : null;
     if (state.changed(LightingHardwareState.mergeKey, mergeSig)) {
-      // The merge config lives in the unused group-0 slot of the hardware list.
       if (merged) {
         final ok = await out.setFanMerge(
           config.alv2MergeMode,
-          config.alv2Hardware[0],
+          config.alv2MergeHardware,
         );
         if (stopped()) return sent;
         if (!ok) {
@@ -114,26 +113,14 @@ class LightingHardwareApplier {
     }
     state.fanMerged = merged;
 
-    // Hub group 0 is empty and always off, except port 0 inside a merge.
-    final g0 = merged ? _SlotMode.merged : _SlotMode.off;
-    if (state.changed(LightingHardwareState.group0Key, g0)) {
-      if (!merged) {
-        final ok = await out.turnFanGroupOff(0);
-        if (stopped()) return sent;
-        if (!ok) {
-          onFamilyDown(OutputFamily.fans);
-          return sent;
-        }
-        trace('fan group 0 off');
-      }
-      state.apply(LightingHardwareState.group0Key, g0);
-    }
-
     for (final id in LightDeviceId.values.where((d) => d.isFan)) {
       final d = config.device(id);
       final g = id.hubGroup!;
+      // A port without fans stays dark; the merge skips it (0 fans).
       final (_SlotMode, Alv2HardwareConfig?) sig = merged
           ? (_SlotMode.merged, null)
+          : !config.hasFans(id)
+          ? (_SlotMode.off, null)
           : d.mode != LightMode.hardware
           ? (_SlotMode.frame, null)
           : !d.enabled
@@ -160,10 +147,10 @@ class LightingHardwareApplier {
           '${m.brightness} left ${m.directionLeft} colors '
           '${m.colors.take(2).map((c) => c.toHex()).join(',')}',
         );
-        // A Breathing mode starts its own clock now: the canvas follows it.
-        if (sig.$2!.mode == breathingFirmwareMode &&
-            config.effectId == breathingEffectId) {
-          onBreathingStarted();
+        // The firmware animation starts its own clock now: the canvas
+        // follows it.
+        if (sig.$2!.mode == firmwareClockModeOf(config.effectId)) {
+          onFirmwareClockStarted();
         }
       }
       state.apply(id, sig);
@@ -172,7 +159,7 @@ class LightingHardwareApplier {
   }
 
   /// The merge is needed when the toggle is on, the mode has a merge variant,
-  /// at least one fan group is enabled, and every enabled group is in
+  /// at least one fan group with fans is enabled, and every such group is in
   /// hardware mode. Otherwise the groups follow their own modes. Disabled
   /// groups inside an active merge cannot be turned off separately (the merge
   /// covers all ports) and receive no canvas frames.
@@ -188,7 +175,7 @@ class LightingHardwareApplier {
     // mode do not turn the merge on.
     final enabled = [
       for (final id in LightDeviceId.values)
-        if (id.isFan && user.device(id).enabled) user.device(id),
+        if (user.hasFans(id) && user.device(id).enabled) user.device(id),
     ];
     return enabled.isNotEmpty &&
         enabled.every((d) => d.mode == LightMode.hardware);

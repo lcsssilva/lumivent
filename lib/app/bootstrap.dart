@@ -19,6 +19,7 @@ import 'desktop/desktop_actions.dart';
 import 'desktop/desktop_integration.dart';
 import 'engine_modules.dart';
 import 'engine_init.dart';
+import 'fan_ports/fan_ports_notifier.dart';
 import 'licenses.dart';
 import 'ui_language_binding.dart';
 
@@ -66,6 +67,9 @@ Future<void> bootstrap(List<String> args) async {
     // The HTML effect renderer must keep running while the window is hidden and
     // regardless of the visible page (plan §5.5).
     container.listen(htmlEffectRunnerProvider, (_, _) {});
+    // The lighting and fan settings follow the fans to another hub port
+    // whether or not the window is open.
+    container.listen(fanPortsProvider, (_, _) {});
     desktop = DesktopIntegration(container);
     await desktop.init(startMinimized: args.contains('--minimized'));
   } on Object {

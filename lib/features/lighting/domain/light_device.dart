@@ -2,6 +2,7 @@
 
 /// Devices controlled by the lighting screen.
 enum LightDeviceId {
+  alv2Group0(0),
   alv2Group1(1),
   alv2Group2(2),
   alv2Group3(3),
@@ -13,8 +14,8 @@ enum LightDeviceId {
 
   const LightDeviceId([this.hubGroup]);
 
-  /// Group (port) of the AL V2 hub, 1–3; `null` outside fans. Group 0 of the hub
-  /// is empty and always off (AL-V2 §8).
+  /// Group (port) of the AL V2 hub, 0–3; `null` outside fans. Ports without
+  /// fans are left out by [LightingConfig.alv2Ports].
   final int? hubGroup;
 
   bool get isFan => hubGroup != null;
@@ -22,6 +23,7 @@ enum LightDeviceId {
 
   /// Modes accepted by the device.
   Set<LightMode> get supportedModes => switch (this) {
+    alv2Group0 ||
     alv2Group1 ||
     alv2Group2 ||
     alv2Group3 ||
@@ -34,7 +36,7 @@ enum LightDeviceId {
 
   bool accepts(LightMode mode) => supportedModes.contains(mode);
 
-  /// Device of hub group [group] (1–3), or `null`.
+  /// Device of hub group [group] (0–3), or `null`.
   static LightDeviceId? forHubGroup(int group) =>
       LightDeviceId.values.where((d) => d.hubGroup == group).firstOrNull;
 }

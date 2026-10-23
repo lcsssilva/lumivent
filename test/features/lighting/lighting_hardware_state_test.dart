@@ -14,9 +14,15 @@ void main() {
     dedup = LightingFrameDeduplicator(const Duration(seconds: 5));
   });
 
-  test('quantity has group 0 pinned to zero', () {
+  test('quantity is zero on the ports without fans', () {
     final c = LightingConfig(fanQuantity: [1, 2, 3, 4]);
     expect(LightingHardwareState.quantityOf(c), [0, 2, 3, 4]);
+    expect(LightingHardwareState.quantityOf(c.copyWith(alv2Ports: [0, 3])), [
+      1,
+      0,
+      0,
+      4,
+    ]);
   });
 
   test('changed applies per key and signature', () {
@@ -72,14 +78,12 @@ void main() {
     state
       ..apply(LightDeviceId.alv2Group1, ('mode', null))
       ..apply(LightingHardwareState.mergeKey, ('merge', 'm', null))
-      ..apply(LightingHardwareState.group0Key, 'merge')
       ..fanMerged = true
       ..appliedQuantity = [0, 1, 1, 0];
 
     state.forgetFans();
     expect(state.changed(LightDeviceId.alv2Group1, ('mode', null)), isTrue);
     expect(state.changed(LightingHardwareState.mergeKey, null), isTrue);
-    expect(state.changed(LightingHardwareState.group0Key, null), isTrue);
     expect(state.fanMerged, isFalse);
     // Quantity is kept: the quantity write is separate from modes.
     expect(state.appliedQuantity, [0, 1, 1, 0]);

@@ -18,16 +18,23 @@ class LightingViewModel extends Notifier<LightingUiState> {
   LightDeviceId? _selectedDevice;
 
   @override
-  LightingUiState build() => LightingUiState(
-    config: ref.watch(lightingProvider),
-    installedLibrary: ref.watch(installedEffectsProvider),
-    runnerStatus: ref.watch(htmlEffectRunnerProvider),
-    frames: ref.watch(htmlEffectFramesProvider),
-    status: ref.watch(lightingStatusProvider),
-    fanGroupNames: ref.watch(fanGroupNamesProvider),
-    fanHardwareModes: ref.watch(fanHardwareModesProvider),
-    selectedDevice: _selectedDevice,
-  );
+  LightingUiState build() {
+    final ui = LightingUiState(
+      config: ref.watch(lightingProvider),
+      installedLibrary: ref.watch(installedEffectsProvider),
+      runnerStatus: ref.watch(htmlEffectRunnerProvider),
+      frames: ref.watch(htmlEffectFramesProvider),
+      status: ref.watch(lightingStatusProvider),
+      fanGroupNames: ref.watch(fanGroupNamesProvider),
+      fanHardwareModes: ref.watch(fanHardwareModesProvider),
+      selectedDevice: _selectedDevice,
+    );
+    // A fan group whose port lost its fans is no longer listed.
+    final selected = _selectedDevice;
+    if (selected == null || ui.devices.contains(selected)) return ui;
+    _selectedDevice = null;
+    return ui.withSelectedDevice(null);
+  }
 
   LightingNotifier get _lighting => ref.read(lightingProvider.notifier);
 
@@ -55,7 +62,7 @@ class LightingViewModel extends Notifier<LightingUiState> {
   /// Applies an edit made in one of the device panels.
   void edit(LightingConfigEdit change) => _lighting.update(change);
 
-  /// Pings hub group [group] (1–3) so the user can find it.
+  /// Pings hub group [group] (0–3) so the user can find it.
   void identify(int group) => _lighting.identify(group);
 
   /// Moves [device] to [placement] on the canvas.

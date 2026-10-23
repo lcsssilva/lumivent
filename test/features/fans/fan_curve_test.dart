@@ -311,6 +311,27 @@ void main() {
       },
     );
 
+    test('withGroupsSwapped moves the settings with the fans', () {
+      final base = FansConfig.defaults();
+      final top = base[2].copyWith(
+        name: 'Top',
+        size: FanSize.mm140,
+        preset: FanPreset.high,
+        startStop: true,
+      );
+      final cfg = base.replaced(top).withGroupsSwapped(2, 0);
+
+      expect(cfg.groups.map((g) => g.group), [0, 1, 2, 3]);
+      expect(cfg[0].name, 'Top');
+      expect(cfg[0].size, FanSize.mm140);
+      expect(cfg[0].preset, FanPreset.high);
+      expect(cfg[0].startStop, isTrue);
+      expect(cfg[2].name, base[0].name);
+      expect(cfg[2].preset, base[0].preset);
+      expect(cfg[1], base[1]);
+      expect(cfg[3], base[3]);
+    });
+
     test('replaced changes only the given group', () {
       final base = FansConfig.defaults();
       final novo = base[2].copyWith(preset: FanPreset.full);

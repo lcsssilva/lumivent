@@ -95,6 +95,18 @@ class ShellStringsPt extends ShellStrings {
   String openFolderFailed(String error) =>
       'Não foi possível abrir a pasta. Detalhes técnicos: $error';
   @override
+  String fanPortMoved(int from, int to) =>
+      'As fans da porta $from do hub agora estão na porta $to; as '
+      'configurações de iluminação e velocidade foram junto.';
+  @override
+  String fanPortAdded(int port) =>
+      'Fans encontradas na porta $port do hub. Ajuste a quantidade e a '
+      'posição em Iluminação.';
+  @override
+  String fanPortAmbiguous(int port) =>
+      'Fans encontradas na porta $port do hub, mas mais de uma porta parou de '
+      'girar: confira as configurações dela em Iluminação e Fans.';
+  @override
   String get underConstruction => 'Em construção';
   @override
   String phase(int phase) => 'Fase $phase';

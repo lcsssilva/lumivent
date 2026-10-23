@@ -13,6 +13,22 @@ class _ShellViewState extends ConsumerState<ShellView> {
         SnackBar(content: Text(context.strings.common.configWriteFailed)),
       );
     });
+    ref.listen(fanPortsProvider, (_, change) {
+      if (change == null || !mounted) return;
+      final s = context.strings.shell;
+      final from = change.from;
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(
+          content: Text(
+            change.ambiguous
+                ? s.fanPortAmbiguous(change.port)
+                : from != null
+                ? s.fanPortMoved(from, change.port)
+                : s.fanPortAdded(change.port),
+          ),
+        ),
+      );
+    });
     final ui = ref.watch(shellViewModelProvider);
     final viewModel = ref.read(shellViewModelProvider.notifier);
     final route = ui.route;

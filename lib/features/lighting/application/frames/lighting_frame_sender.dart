@@ -33,6 +33,7 @@ class LightingFrameSender {
   });
 
   static const _fanIds = {
+    LightDeviceId.alv2Group0,
     LightDeviceId.alv2Group1,
     LightDeviceId.alv2Group2,
     LightDeviceId.alv2Group3,

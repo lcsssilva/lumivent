@@ -403,12 +403,33 @@ void main() {
     );
     // Out-of-range groups are ignored.
     rig.out.clear();
-    rig.send(const IdentifyFanGroup(0));
     rig.send(const IdentifyFanGroup(9));
     await rig.advance(const Duration(milliseconds: 100));
     expect(rig.out.count('identify'), 0);
     rig.module.stop();
   });
+
+  testWidgets(
+    'fans moved to hub port 0 get their mode; the empty port is off',
+    (tester) async {
+      final moved = withModes(LightingConfig(), {
+        LightDeviceId.alv2Group2: LightMode.hardware,
+      }).withFanPortMoved(2, 0);
+      final rig = LightingEngineRig(tester, moved);
+      await rig.advance(const Duration(milliseconds: 300));
+
+      expect(rig.out.calls.first, 'initFans:3,3,0,1');
+      expect(rig.out.calls, contains('fanHw:0:StaticColor:2'));
+      expect(rig.out.calls, contains('fanOff:2'));
+      expect(rig.out.calls, isNot(contains('fanOff:0')));
+      // Canvas frames go to the canvas groups with fans only.
+      expect(rig.out.fanLog, isNotEmpty);
+      for (final frame in rig.out.fanLog) {
+        expect(frame.keys.toSet(), {1, 3});
+      }
+      rig.module.stop();
+    },
+  );
 
   testWidgets('ARGB off turns everything off and the loop stops', (
     tester,
@@ -1424,7 +1445,11 @@ void main() {
       );
       await rig.advance(const Duration(milliseconds: 300));
       expect(rig.out.count('fanFrames'), 0);
-      expect(hw(rig), ['fanHw:1:Scan:0', 'fanHw:2:Scan:0', 'fanHw:3:Scan:0']);
+      expect(hw(rig).take(3), [
+        'fanHw:1:Scan:0',
+        'fanHw:2:Scan:0',
+        'fanHw:3:Scan:0',
+      ]);
       expect(rig.out.fanHwLog.first.$2.colors.take(2), const [
         Rgb(255, 0, 0),
         Rgb(0, 0, 16),
@@ -1604,6 +1629,70 @@ void main() {
       await rig.advance(alv2BreathingPeriod(100) + const Duration(seconds: 1));
       expect(anchors, hasLength(12));
       expectInPhase(from, 100);
+      expect(checked, greaterThan(100));
+      rig.module.stop();
+    });
+
+    testWidgets('scanner: canvas follows the firmware Scan phase', (
+      tester,
+    ) async {
+      final rig = LightingEngineRig(
+        tester,
+        LightingConfig(effectId: 'scanner'),
+        autoHardware: true,
+        startNow: false,
+      );
+      double secs() => rig.elapsed.inMicroseconds / 1e6;
+      // Every Scan send (the resend ~1 s later included) restarts the
+      // firmware sweep, so the canvas re-anchors on each of them.
+      final anchors = <double>[];
+      final chassisAt = <double>[];
+      rig.out
+        ..onFanHw = (_, c) {
+          if (c.mode == 'Scan') anchors.add(secs());
+        }
+        ..onChassisSend = () => chassisAt.add(secs());
+      int peak(List<Rgb> leds) {
+        var best = 0;
+        for (var i = 1; i < leds.length; i++) {
+          if (leds[i].r > leds[best].r) best = i;
+        }
+        return best;
+      }
+
+      rig.start();
+      // More than one sweep (3,04 s) after the resend.
+      await rig.advance(const Duration(seconds: 5));
+      expect(hw(rig).take(3), [
+        'fanHw:1:Scan:0',
+        'fanHw:2:Scan:0',
+        'fanHw:3:Scan:0',
+      ]);
+      expect(anchors, hasLength(6));
+
+      // The strip shows the scanner where the firmware sweep of the latest
+      // send puts it (the 1 ms ITE lead moves it less than one LED).
+      final composer = FrameComposer();
+      final derived = withAutoHardware(rig.config);
+      var checked = 0;
+      for (var i = 0; i < chassisAt.length; i++) {
+        final t = chassisAt[i];
+        final before = anchors.where((a) => a < t);
+        if (before.isEmpty) continue;
+        final want = composer.compose(
+          derived,
+          scannerEffectTime(showAt: t, anchor: before.last),
+          only: {LightDeviceId.chassis},
+        )[LightDeviceId.chassis]!;
+        // Past the ends of the strip nothing is lit.
+        if (want.every((c) => c.r == 0)) continue;
+        expect(
+          peak(rig.out.chassisLog[i]),
+          closeTo(peak(want), 1),
+          reason: 'chassis frame at $t s',
+        );
+        checked++;
+      }
       expect(checked, greaterThan(100));
       rig.module.stop();
     });

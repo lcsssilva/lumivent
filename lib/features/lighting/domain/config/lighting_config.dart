@@ -19,6 +19,7 @@ import '../hardware_mode/gpu_hardware_config.dart';
 part 'lighting_config.freezed.dart';
 
 const _defaultFanQuantity = [0, 3, 3, 1];
+const _defaultAlv2Ports = [1, 2, 3];
 const _defaultMergeOrder = [0, 1, 2, 3];
 const _defaultAlv2Hardware = <Alv2HardwareConfig>[
   Alv2HardwareConfig(),
@@ -107,9 +108,11 @@ abstract class LightingConfig with _$LightingConfig {
     @Default(<LightDeviceId, DeviceLightConfig>{})
     Map<LightDeviceId, DeviceLightConfig> devices,
     @Default(_defaultFanQuantity) List<int> fanQuantity,
+    @Default(_defaultAlv2Ports) List<int> alv2Ports,
     @Default(_defaultAlv2Hardware) List<Alv2HardwareConfig> alv2Hardware,
     @Default(false) bool alv2Merge,
     @Default('Runway') String alv2MergeMode,
+    @Default(Alv2HardwareConfig()) Alv2HardwareConfig alv2MergeHardware,
     @Default(_defaultMergeOrder) List<int> alv2MergeOrder,
     @Default(_defaultBoardZones) Map<int, BoardZoneConfig> boardZones,
     @Default(_defaultGpuHardware) GpuHardwareConfig gpuHardware,
@@ -124,14 +127,17 @@ abstract class LightingConfig with _$LightingConfig {
     Map<String, Map<String, Object?>> effectValues = const {},
     Map<LightDeviceId, DeviceLightConfig> devices = const {},
     List<int> fanQuantity = defaultFanQuantity,
+    List<int> alv2Ports = defaultAlv2Ports,
     List<Alv2HardwareConfig>? alv2Hardware,
     bool alv2Merge = false,
     String alv2MergeMode = 'Runway',
+    Alv2HardwareConfig alv2MergeHardware = const Alv2HardwareConfig(),
     List<int> alv2MergeOrder = defaultMergeOrder,
     Map<int, BoardZoneConfig> boardZones = const {},
     GpuHardwareConfig gpuHardware = const GpuHardwareConfig(),
   }) {
     assert(fanQuantity.length == fanGroupSlots);
+    assert(alv2Ports.every((g) => g >= 0 && g < fanGroupSlots));
     assert(isMergeOrder(alv2MergeOrder));
     assert(alv2Hardware == null || alv2Hardware.length == fanGroupSlots);
     return LightingConfig.raw(
@@ -149,9 +155,11 @@ abstract class LightingConfig with _$LightingConfig {
           id: devices[id] ?? DeviceLightConfig.defaults(id),
       }),
       fanQuantity: List.unmodifiable(fanQuantity),
+      alv2Ports: List.unmodifiable({...alv2Ports}.toList()..sort()),
       alv2Hardware: List.unmodifiable(alv2Hardware ?? _defaultAlv2Hardware),
       alv2Merge: alv2Merge,
       alv2MergeMode: alv2MergeMode,
+      alv2MergeHardware: alv2MergeHardware,
       alv2MergeOrder: List.unmodifiable(alv2MergeOrder),
       boardZones: Map.unmodifiable({
         for (final zone in boardZoneIds)
@@ -167,14 +175,20 @@ abstract class LightingConfig with _$LightingConfig {
   /// This machine since 2026-10-20: bottom 3 (G1), top 3 (G2), rear 1 (G3).
   static const defaultFanQuantity = _defaultFanQuantity;
 
+  /// Ports assumed to have fans before the tachometers report (the layout
+  /// above, with port 0 empty).
+  static const defaultAlv2Ports = _defaultAlv2Ports;
+
+  /// Fans given to a port found with fans and no settings of its own (the
+  /// vendor software's default).
+  static const newPortFans = 3;
+
   /// Hub default: the merge crosses the groups as numbered.
   static const defaultMergeOrder = _defaultMergeOrder;
 
-  /// Whether [order] is a valid merge order: the 4 groups, each once, with
-  /// the empty group 0 first (the app only reorders groups 1–3).
+  /// Whether [order] is a valid merge order: the 4 groups, each once.
   static bool isMergeOrder(List<Object?> order) =>
       order.length == fanGroupSlots &&
-      order.first == 0 &&
       {...order}.length == fanGroupSlots &&
       order.every((g) => g is int && g >= 0 && g < fanGroupSlots);
 }
@@ -195,9 +209,11 @@ extension LightingConfigX on LightingConfig {
     Map<String, Map<String, Object?>>? effectValues,
     Map<LightDeviceId, DeviceLightConfig>? devices,
     List<int>? fanQuantity,
+    List<int>? alv2Ports,
     List<Alv2HardwareConfig>? alv2Hardware,
     bool? alv2Merge,
     String? alv2MergeMode,
+    Alv2HardwareConfig? alv2MergeHardware,
     List<int>? alv2MergeOrder,
     Map<int, BoardZoneConfig>? boardZones,
     GpuHardwareConfig? gpuHardware,
@@ -210,9 +226,11 @@ extension LightingConfigX on LightingConfig {
     effectValues: effectValues ?? this.effectValues,
     devices: devices ?? this.devices,
     fanQuantity: fanQuantity ?? this.fanQuantity,
+    alv2Ports: alv2Ports ?? this.alv2Ports,
     alv2Hardware: alv2Hardware ?? this.alv2Hardware,
     alv2Merge: alv2Merge ?? this.alv2Merge,
     alv2MergeMode: alv2MergeMode ?? this.alv2MergeMode,
+    alv2MergeHardware: alv2MergeHardware ?? this.alv2MergeHardware,
     alv2MergeOrder: alv2MergeOrder ?? this.alv2MergeOrder,
     boardZones: boardZones ?? this.boardZones,
     gpuHardware: gpuHardware ?? this.gpuHardware,
@@ -221,8 +239,17 @@ extension LightingConfigX on LightingConfig {
   DeviceLightConfig device(LightDeviceId id) =>
       devices[id] ?? DeviceLightConfig.defaults(id);
 
-  /// Fans of the group of [id] (0 outside fans).
-  int fansOf(LightDeviceId id) => id.isFan ? fanQuantity[id.hubGroup!] : 0;
+  /// Whether [id] is a fan group on a hub port with fans.
+  bool hasFans(LightDeviceId id) => id.isFan && alv2Ports.contains(id.hubGroup);
+
+  /// Fans of the group of [id]: 0 outside fans and on ports without fans.
+  int fansOf(LightDeviceId id) => hasFans(id) ? fanQuantity[id.hubGroup!] : 0;
+
+  /// Fans per hub port as the hardware must hold them: ports without fans
+  /// get 0, so a merge skips them.
+  List<int> get portFans => [
+    for (final (g, q) in fanQuantity.indexed) alv2Ports.contains(g) ? q : 0,
+  ];
 
   /// Validated values of effect [id] (or of the current effect).
   EffectValues? effectValuesFor([String? id]) {
@@ -241,15 +268,65 @@ extension LightingConfigX on LightingConfig {
         },
       );
 
-  /// Replaces the hub hardware effect of [slot] (0 is the merge effect).
+  /// Replaces the hardware effect of hub group [group].
   LightingConfig withAlv2Hardware(
-    int slot,
+    int group,
     Alv2HardwareConfig Function(Alv2HardwareConfig current) change,
   ) => copyWith(
     alv2Hardware: [
-      for (final (i, hw) in alv2Hardware.indexed) i == slot ? change(hw) : hw,
+      for (final (i, hw) in alv2Hardware.indexed) i == group ? change(hw) : hw,
     ],
   );
+
+  /// Replaces the effect of the merge across the groups.
+  LightingConfig withMergeHardware(
+    Alv2HardwareConfig Function(Alv2HardwareConfig current) change,
+  ) => copyWith(alv2MergeHardware: change(alv2MergeHardware));
+
+  /// Hub [port] has fans now. A port without a fan count of its own gets
+  /// [LightingConfig.newPortFans].
+  LightingConfig withFanPortAdded(int port) {
+    if (alv2Ports.contains(port)) return this;
+    final added = copyWith(alv2Ports: [...alv2Ports, port]);
+    return fanQuantity[port] > 0
+        ? added
+        : added.withFanQuantity(port, LightingConfig.newPortFans);
+  }
+
+  /// The fans of hub port [from] were moved to port [to]: the two ports swap
+  /// their settings (device, fan count, hardware effect and place in the
+  /// merge order), and [to] has fans instead of [from].
+  LightingConfig withFanPortMoved(int from, int to) {
+    if (from == to) return this;
+    List<T> swapped<T>(List<T> list) => [
+      for (final (i, v) in list.indexed)
+        i == from
+            ? list[to]
+            : i == to
+            ? list[from]
+            : v,
+    ];
+    final a = LightDeviceId.forHubGroup(from)!;
+    final b = LightDeviceId.forHubGroup(to)!;
+    return copyWith(
+      devices: {...devices, a: device(b), b: device(a)},
+      fanQuantity: swapped(fanQuantity),
+      alv2Ports: [
+        for (final g in alv2Ports)
+          if (g != from) g,
+        to,
+      ],
+      alv2Hardware: swapped(alv2Hardware),
+      alv2MergeOrder: [
+        for (final g in alv2MergeOrder)
+          g == from
+              ? to
+              : g == to
+              ? from
+              : g,
+      ],
+    );
+  }
 
   /// Sets how many fans hub [group] has.
   LightingConfig withFanQuantity(int group, int quantity) => copyWith(

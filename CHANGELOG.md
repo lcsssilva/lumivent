@@ -7,6 +7,20 @@ the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- AL V2 hub port 0 can hold fans, and the hub ports with fans are found by
+  their tachometers. When a fan chain is moved to another port, its lighting
+  and speed settings (name, fan count, canvas position, mode, curve and place
+  in the merge) move with it, and a notification tells which ports changed.
+  Ports without fans stay dark, are hidden in Lighting and are skipped by the
+  merge.
+
+### Fixed
+
+- Fans plugged into hub port 0 no longer stay dark (or show a rainbow for an
+  instant) while the effect goes to an empty port.
+
 ## [1.1.0] — 2026-10-23
 
 ### Changed

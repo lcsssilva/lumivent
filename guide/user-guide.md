@@ -95,8 +95,8 @@ Device states shown throughout the app:
    it. Lumivent only warns; it never kills processes.
 3. In **Iluminação** (Lighting), set how many fans each group has — see
    [Fans per group](#fans-per-group).
-4. In **Fans**, pick a curve for each group. Hub group 0 is empty and always
-   off.
+4. In **Fans**, pick a curve for each group. Lighting lists only the hub
+   ports where fans spin — see [Hub ports](#hub-ports).
 5. In **Configurações → Inicialização** (Startup), enable **Iniciar com o
    sistema** (start with the system) if you want the app always running.
 
@@ -218,6 +218,20 @@ direction and colors. **Identificar** (identify) blinks the group so you can
 tell which port is which. **Merge entre grupos** (merge across groups) runs one
 effect across all groups in sequence; use **Ordem do merge** (merge order) to
 follow the physical path of your fans.
+
+### Hub ports
+
+The AL V2 hub reports one RPM per port and nothing else, so Lumivent finds the
+fans by their tachometers. Lighting lists only the hub groups (ports) with
+fans; an empty port stays dark and the merge skips it.
+
+When fans start spinning on a port that had none, Lumivent shows a
+notification. If at the same time another port went silent while it was being
+driven, the chain was moved: its name, fan count, canvas position, lighting
+mode and speed curve move to the new port. If more than one port went silent,
+the new port starts with its own settings and the notification asks you to
+check them. A fan stopped on purpose by its curve (start/stop) is never taken
+for a moved chain.
 
 ### Fans per group
 

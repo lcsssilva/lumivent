@@ -20,7 +20,7 @@ import '../rgb.dart';
 /// device as unavailable (absent, no permission, or blocked by a guard). The
 /// implementations never throw for a missing device.
 abstract interface class LightOutputs {
-  // ── Fans (AL V2 hub, groups 0–3; group 0 is empty) ──────────────────────
+  // ── Fans (AL V2 hub, groups 0–3) ────────────────────────────────────────
 
   /// Startup sequence: motherboard ARGB sync off, merge order `0,1,2,3` and
   /// the fan quantity of every group ([quantity] has 4 values).
@@ -34,7 +34,7 @@ abstract interface class LightOutputs {
   /// has written everything.
   Future<bool> sendFanFrames(Map<int, List<Rgb>> frames);
 
-  /// Hardware mode of [group] (1–3).
+  /// Hardware mode of [group] (0–3).
   Future<bool> setFanHardware(int group, Alv2HardwareConfig config);
 
   /// Whether [mode] (a base name such as `Runway`) has a merge variant.
@@ -53,7 +53,7 @@ abstract interface class LightOutputs {
   /// Turns every hub port off.
   Future<bool> turnAllFansOff();
 
-  /// Pings [group] (1–3). With [merge] active it uses the merge ping; the
+  /// Pings [group] (0–3). With [merge] active it uses the merge ping; the
   /// caller reapplies the merge afterwards.
   Future<bool> identifyFanGroup(int group, {bool merge = false});
 

@@ -39,7 +39,7 @@ class FanHardwarePanel extends StatelessWidget {
   final List<FanHardwareMode> modes;
   final ValueChanged<LightingConfigEdit> onEdit;
 
-  /// Pings a hub group (1–3).
+  /// Pings a hub group (0–3).
   final ValueChanged<int> onIdentify;
 
   @override
@@ -57,14 +57,20 @@ class FanHardwarePanel extends StatelessWidget {
     void setHw(Alv2HardwareConfig Function(Alv2HardwareConfig) f) =>
         onEdit((c) => c.withAlv2Hardware(group, f));
 
-    // The merge effect lives in slot 0 (the hub has no fans there). The config
-    // stores the base name (`Runway`); the `_Merge` variant is only mapped here.
+    // The config stores the base name (`Runway`); the `_Merge` variant is only
+    // mapped here.
     final mergeBases = modes.mergeBases;
     final mergeBase = normalizeMergeBase(cfg.alv2MergeMode, mergeBases);
     final mergeMode = modes.byName(fanModeName(mergeBase, FanModeSuffix.merge));
-    final merge = cfg.alv2Hardware[0];
+    final merge = cfg.alv2MergeHardware;
     void setMerge(Alv2HardwareConfig Function(Alv2HardwareConfig) f) =>
-        onEdit((c) => c.withAlv2Hardware(0, f));
+        onEdit((c) => c.withMergeHardware(f));
+    // Positions of the merge order that hold a port with fans; the empty
+    // ports keep their positions (the merge skips them).
+    final path = [
+      for (final (i, g) in order.indexed)
+        if (cfg.alv2Ports.contains(g)) i,
+    ];
 
     final names = modes.namesOf(
       hw.scope == Alv2Scope.whole ? null : FanModeSuffix.inner,
@@ -170,42 +176,45 @@ class FanHardwarePanel extends StatelessWidget {
                 onChanged: (m) => onEdit((c) => c.copyWith(alv2MergeMode: m)),
               ),
             ),
-            // Group 0 is empty and stays first; groups 1–3 follow the path
-            // the merge should take, whatever port each chain is on.
+            // The groups with fans, in the path the merge should take,
+            // whatever port each chain is on.
             PanelRow(
               label: l.mergeOrder,
               control: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  for (var i = 1; i < order.length; i++)
+                  for (final (n, i) in path.indexed)
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          '$i. ${fanGroupName(strings, order[i], groupNames)}',
-                          key: ValueKey('merge-order-$i'),
+                          '${n + 1}. '
+                          '${fanGroupName(strings, order[i], groupNames)}',
+                          key: ValueKey('merge-order-${n + 1}'),
                           style: const TextStyle(fontSize: 13),
                         ),
                         IconButton(
-                          key: ValueKey('merge-up-$i'),
+                          key: ValueKey('merge-up-${n + 1}'),
                           visualDensity: VisualDensity.compact,
                           tooltip: strings.common.before,
                           icon: const Icon(Icons.arrow_upward, size: 18),
-                          onPressed: i > 1
+                          onPressed: n > 0
                               ? () => onEdit(
-                                  (c) => c.withMergeOrderSwapped(i, i - 1),
+                                  (c) =>
+                                      c.withMergeOrderSwapped(i, path[n - 1]),
                                 )
                               : null,
                         ),
                         IconButton(
-                          key: ValueKey('merge-down-$i'),
+                          key: ValueKey('merge-down-${n + 1}'),
                           visualDensity: VisualDensity.compact,
                           tooltip: strings.common.after,
                           icon: const Icon(Icons.arrow_downward, size: 18),
-                          onPressed: i < order.length - 1
+                          onPressed: n < path.length - 1
                               ? () => onEdit(
-                                  (c) => c.withMergeOrderSwapped(i, i + 1),
+                                  (c) =>
+                                      c.withMergeOrderSwapped(i, path[n + 1]),
                                 )
                               : null,
                         ),

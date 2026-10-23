@@ -23,11 +23,12 @@ class LightingFrameCompositor {
   Map<LightDeviceId, List<Rgb>>? _pixels;
   String? _pixelsEffect;
 
-  /// Engine time (seconds) at which the firmware `Breathing` started, or
-  /// `null` when the fans are not running it. The canvas devices are composed
-  /// against this instant so they breathe in phase (see
-  /// [breathingEffectTime]).
-  double? _breathingSince;
+  /// Engine time (seconds) at which the firmware animation of the current
+  /// effect (`Breathing`, `Scan`) started, or `null` when the fans are not
+  /// running it. The canvas devices are composed against this instant so
+  /// they keep the fans' phase (see [breathingEffectTime],
+  /// [scannerEffectTime]).
+  double? _firmwareSince;
 
   /// Accepts a sampled frame of [effectId]; [pixelsFor] drops them as soon as
   /// the engine shows another effect.
@@ -42,20 +43,23 @@ class LightingFrameCompositor {
     _pixelsEffect = null;
   }
 
-  /// Adds the breathing anchor [since] as the time the firmware started the
-  /// mode; invalidates with [clearBreathing] when nothing breathes anymore.
-  void anchorBreathing(double since) => _breathingSince = since;
-  void clearBreathing() => _breathingSince = null;
+  /// Adds the anchor [since] as the time the firmware started the mode;
+  /// invalidates with [clearFirmwareClock] when no fan runs it anymore.
+  void anchorFirmwareClock(double since) => _firmwareSince = since;
+  void clearFirmwareClock() => _firmwareSince = null;
 
-  /// Whether any enabled fan group runs the firmware `Breathing` for the
-  /// current effect: only then the canvas devices follow the firmware clock.
-  bool usesFirmwareBreathing(LightingConfig c) {
-    if (c.effectId != breathingEffectId) return false;
+  /// Whether any enabled fan group runs the firmware mode of the current
+  /// effect ([firmwareClockModeOf]): only then the canvas devices follow the
+  /// firmware clock.
+  bool usesFirmwareClock(LightingConfig c) {
+    final mode = firmwareClockModeOf(c.effectId);
+    if (mode == null) return false;
     for (final id in LightDeviceId.values.where((d) => d.isFan)) {
       final d = c.device(id);
       if (d.enabled &&
+          c.hasFans(id) &&
           d.mode == LightMode.hardware &&
-          c.alv2Hardware[id.hubGroup!].mode == breathingFirmwareMode) {
+          c.alv2Hardware[id.hubGroup!].mode == mode) {
         return true;
       }
     }
@@ -67,20 +71,20 @@ class LightingFrameCompositor {
       _pixelsEffect == config.effectId ? _pixels : null;
 
   /// [showAt] (effect seconds) as the canvas devices must evaluate it so a
-  /// firmware `Breathing` keeps its phase with the fans.
+  /// firmware `Breathing` or `Scan` keeps its phase with the fans.
   double showTime(LightingConfig config, double showAt) {
-    final since = _breathingSince;
+    final since = _firmwareSince;
     final values = config.effectValuesFor();
-    if (since == null ||
-        values == null ||
-        config.effectId != breathingEffectId) {
-      return showAt;
-    }
-    return breathingEffectTime(
-      showAt: showAt,
-      anchor: since,
-      period: alv2BreathingPeriod(values.number('speed')),
-    );
+    if (since == null || values == null) return showAt;
+    return switch (config.effectId) {
+      breathingEffectId => breathingEffectTime(
+        showAt: showAt,
+        anchor: since,
+        period: alv2BreathingPeriod(values.number('speed')),
+      ),
+      'scanner' => scannerEffectTime(showAt: showAt, anchor: since),
+      _ => showAt,
+    };
   }
 
   /// Colors of [only] at the instant [family] will show them, for the send

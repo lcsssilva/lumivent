@@ -64,6 +64,12 @@ class LightingUiState {
   List<InstalledEffect> get installedEffects =>
       installedLibrary.value ?? const [];
 
+  /// Devices the view lists: every device except the hub ports without fans.
+  List<LightDeviceId> get devices => [
+    for (final id in LightDeviceId.values)
+      if (!id.isFan || config.hasFans(id)) id,
+  ];
+
   /// Output status of [device], `null` before the engine reports it.
   LightOutputStatus? deviceStatus(LightDeviceId device) =>
       status?.devices[device];

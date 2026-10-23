@@ -24,6 +24,11 @@ class FansNotifier extends Notifier<FansConfig> {
   /// Copies the curve from [group] to all other groups.
   void applyCurveToAll(int group) => _set(state.curveAppliedToAll(group));
 
+  /// The fans of hub ports [a] and [b] swapped places: their settings follow.
+  void swapGroups(int a, int b) {
+    if (a != b) _set(state.withGroupsSwapped(a, b));
+  }
+
   /// Reloads the saved config (after an import) and hands it to the engine.
   void reload() {
     state = ref.read(fansRepositoryProvider).load();

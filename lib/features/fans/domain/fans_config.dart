@@ -27,6 +27,17 @@ class FansConfig {
   FansConfig replaced(FanGroupConfig g) =>
       FansConfig([...groups]..[g.group] = g);
 
+  /// The fans of port [a] and port [b] swapped places: each port takes the
+  /// other's settings (name, size and curve).
+  FansConfig withGroupsSwapped(int a, int b) => FansConfig([
+    for (final g in groups)
+      g.group == a
+          ? groups[b].onGroup(a)
+          : g.group == b
+          ? groups[a].onGroup(b)
+          : g,
+  ]);
+
   /// "Apply to all groups": copies the curve from [group] to the others.
   FansConfig curveAppliedToAll(int group) {
     final src = groups[group];

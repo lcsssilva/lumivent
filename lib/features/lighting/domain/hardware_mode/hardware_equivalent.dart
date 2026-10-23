@@ -41,6 +41,15 @@ const colorWaveFirmwareMode = 'Taichi';
 /// canvas devices lock their phase to it.
 const breathingFirmwareMode = 'Breathing';
 
+/// Firmware mode whose own clock the canvas follows for effect [effectId]
+/// (see `hardware_timing.dart`), or `null` when the canvas keeps the app
+/// clock.
+String? firmwareClockModeOf(String effectId) => switch (effectId) {
+  breathingEffectId => breathingFirmwareMode,
+  'scanner' => scannerFirmwareMode,
+  _ => null,
+};
+
 /// Effects whose firmware mode has no speed control; the canvas runs at the
 /// firmware's fixed pace instead ([firmwareFixedEffectSpeed]).
 const fixedSpeedEffects = {'scanner'};
@@ -194,7 +203,9 @@ LightingConfig withAutoHardware(LightingConfig user) {
   final fans = [...user.alv2Hardware];
   for (final id in LightDeviceId.values.where((d) => d.isFan)) {
     final d = user.device(id);
-    if (!d.enabled || d.mode != LightMode.canvas) continue;
+    if (!d.enabled || !user.hasFans(id) || d.mode != LightMode.canvas) {
+      continue;
+    }
     c = c.withDevice(id, d.copyWith(mode: LightMode.hardware));
     fans[id.hubGroup!] = eq.fans;
   }

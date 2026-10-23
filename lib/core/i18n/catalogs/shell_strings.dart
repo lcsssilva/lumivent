@@ -54,6 +54,11 @@ abstract class ShellStrings {
   String get openConfigurationFolder;
   String openFolderFailed(String error);
 
+  // Fans found on another AL V2 hub port (`FanPortChange`).
+  String fanPortMoved(int from, int to);
+  String fanPortAdded(int port);
+  String fanPortAmbiguous(int port);
+
   /// Placeholder card title for areas not built yet.
   String get underConstruction;
   String phase(int phase);

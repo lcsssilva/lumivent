@@ -56,6 +56,21 @@ double breathingEffectTime({
     breathingFirstTroughPhase * period.inMicroseconds / 1e6 -
     breathingFirstTroughDelay.inMicroseconds / 1e6;
 
+/// Where the firmware `Scan` is when it starts: the canvas scanner shows
+/// effect time 0 this long after the end of the send (when the engine anchors
+/// the phase).
+///
+/// `[INF]` Provisional: the period matches (3,05 s on the 3-fan groups and
+/// the case strip, video of 2026-10-23), but the phase at the send is still
+/// to be measured on a video that shows the effect switching to Scan.
+const scanStartOffset = Duration.zero;
+
+/// Instant (in effect seconds) the canvas must show for a firmware `Scan`
+/// that started at [anchor] (effect seconds). Negative right after the send;
+/// the scanner's triangle wave wraps it.
+double scannerEffectTime({required double showAt, required double anchor}) =>
+    showAt - anchor - scanStartOffset.inMicroseconds / 1e6;
+
 /// Canvas speed used by effects whose firmware mode has no speed control
 /// (`scanner` → Scan): the fans always run at the firmware's fixed pace, so
 /// the rest of the canvas uses this speed as well.

@@ -32,9 +32,11 @@ class CanvasRect {
   CanvasRect copyWith({double? x, double? y, double? w, double? h}) =>
       CanvasRect(x ?? this.x, y ?? this.y, w ?? this.w, h ?? this.h);
 
-  /// Default position for [id]: fans in a row at the top, motherboard and memory
-  /// in the middle, and the case as a wide strip at the bottom. They do not overlap.
+  /// Default position for [id]: fans in a row at the top (hub port 0, usually
+  /// empty, under the GPU), motherboard and memory in the middle, and the case
+  /// as a wide strip at the bottom. They do not overlap.
   static CanvasRect defaultFor(LightDeviceId id) => switch (id) {
+    LightDeviceId.alv2Group0 => const CanvasRect(215, 95, 100, 100 / 3),
     LightDeviceId.alv2Group1 => const CanvasRect(5, 0, 100, 100 / 3),
     LightDeviceId.alv2Group2 => const CanvasRect(110, 0, 100, 100 / 3),
     LightDeviceId.alv2Group3 => const CanvasRect(215, 0, 100, 100 / 3),

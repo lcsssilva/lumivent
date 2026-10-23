@@ -9,6 +9,7 @@ import 'package:lumivent/features/lighting/domain/config/lighting_config.dart';
 import 'package:lumivent/features/lighting/domain/hardware_mode/alv2_hardware_config.dart';
 import 'package:lumivent/features/lighting/domain/hardware_mode/gpu_hardware_config.dart';
 import 'package:lumivent/features/lighting/domain/config/board_zone_config.dart';
+import 'package:lumivent/features/lighting/domain/config/device_light_config.dart';
 import 'package:lumivent/features/lighting/infrastructure/lighting_codec.dart';
 import 'package:lumivent/features/lighting/domain/rgb.dart';
 import 'package:lumivent/features/lighting/presentation/lighting_labels.dart';
@@ -244,6 +245,81 @@ void main() {
       expect(LightingConfig(), isNot(c));
     });
 
+    test('ports without fans have no LEDs and hold 0 fans', () {
+      final c = LightingConfig(fanQuantity: const [2, 3, 3, 1]);
+      expect(c.alv2Ports, [1, 2, 3]);
+      expect(c.hasFans(LightDeviceId.alv2Group0), isFalse);
+      expect(c.fansOf(LightDeviceId.alv2Group0), 0);
+      expect(c.fansOf(LightDeviceId.alv2Group2), 3);
+      expect(c.hasFans(LightDeviceId.gpu), isFalse);
+      expect(c.portFans, [0, 3, 3, 1]);
+      expect(c.copyWith(alv2Ports: const [0, 3, 3]).portFans, [2, 0, 0, 1]);
+    });
+
+    test('a port found with fans is added with a fan count', () {
+      final c = LightingConfig();
+      final added = c.withFanPortAdded(0);
+      expect(added.alv2Ports, [0, 1, 2, 3]);
+      expect(added.fanQuantity[0], LightingConfig.newPortFans);
+      // A port that kept its own count keeps it; a known port is a no-op.
+      expect(c.withFanQuantity(0, 5).withFanPortAdded(0).fanQuantity[0], 5);
+      expect(added.withFanPortAdded(0), added);
+    });
+
+    test('moving a port moves its settings and its place in the merge', () {
+      final top = DeviceLightConfig(
+        enabled: false,
+        mode: LightMode.hardware,
+        placement: const CanvasRect(100, 10, 80, 20),
+      );
+      const scan = Alv2HardwareConfig(mode: 'Scan', speed: 1);
+      final c = LightingConfig(alv2MergeOrder: const [0, 1, 3, 2])
+          .withDevice(LightDeviceId.alv2Group2, top)
+          .withAlv2Hardware(2, (_) => scan);
+      final moved = c.withFanPortMoved(2, 0);
+
+      expect(moved.alv2Ports, [0, 1, 3]);
+      expect(moved.device(LightDeviceId.alv2Group0), top);
+      expect(
+        moved.device(LightDeviceId.alv2Group2),
+        c.device(LightDeviceId.alv2Group0),
+      );
+      expect(moved.fanQuantity, [3, 3, 0, 1]);
+      expect(moved.alv2Hardware[0], scan);
+      expect(moved.alv2Hardware[2], const Alv2HardwareConfig());
+      // The chain keeps its position (last) in the merge path.
+      expect(moved.alv2MergeOrder, [2, 1, 3, 0]);
+      expect(c.withFanPortMoved(1, 1), c);
+    });
+
+    test('ports and the merge effect round trip; old configs migrate', () {
+      const merge = Alv2HardwareConfig(mode: 'Scan', speed: 4);
+      final c = LightingConfig(
+        alv2Ports: const [0, 1, 3],
+        alv2MergeHardware: merge,
+      );
+      expect(decodeLightingConfig(encodeLightingConfig(c)), c);
+
+      // Before port 0 could hold fans: no port list, merge in slot 0.
+      final old = decodeLightingConfig({
+        'alv2Hardware': [
+          {'mode': 'Scan', 'speed': 4},
+        ],
+      });
+      expect(old.alv2Ports, LightingConfig.defaultAlv2Ports);
+      expect(old.alv2MergeHardware.mode, 'Scan');
+      expect(old.alv2MergeHardware.speed, 4);
+      expect(old.alv2Hardware[0], const Alv2HardwareConfig());
+
+      // Invalid entries are dropped, repeated ones collapse.
+      expect(
+        decodeLightingConfig({
+          'alv2Ports': [3, 'x', 9, 0, 3],
+        }).alv2Ports,
+        [0, 3],
+      );
+    });
+
     test('merge order: default, round trip and invalid values', () {
       expect(LightingConfig().alv2MergeOrder, [0, 1, 2, 3]);
       final c = LightingConfig(alv2MergeOrder: const [0, 1, 3, 2]);
@@ -251,10 +327,16 @@ void main() {
       expect(back.alv2MergeOrder, [0, 1, 3, 2]);
       expect(back, c);
       expect(c, isNot(LightingConfig()));
-      // Repeated group, group 0 moved, short, wrong type: all fall back.
+      // Any port may lead the path now that port 0 can hold fans.
+      expect(
+        decodeLightingConfig({
+          'alv2MergeOrder': [2, 0, 1, 3],
+        }).alv2MergeOrder,
+        [2, 0, 1, 3],
+      );
+      // Repeated group, short, wrong type: all fall back.
       for (final bad in <Object>[
         [0, 1, 1, 2],
-        [1, 0, 2, 3],
         [0, 1, 2],
         [0, 1, 2, '3'],
         '0123',

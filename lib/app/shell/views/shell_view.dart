@@ -7,6 +7,7 @@ import '../../../features/explore/explore.dart';
 import '../../../features/fans/fans.dart';
 import '../../../features/lighting/lighting.dart';
 import '../../../features/monitoring/monitoring.dart';
+import '../../fan_ports/fan_ports_notifier.dart';
 import '../../navigation/app_route.dart';
 import '../view_models/shell_view_model.dart';
 import 'settings_view.dart';

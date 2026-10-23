@@ -50,4 +50,10 @@ void main() {
     );
     expect(atSend / seconds, closeTo(-0.5 + 0.09, 0.03));
   });
+
+  test('scanner canvas time counts from the Scan send', () {
+    final offset = scanStartOffset.inMicroseconds / 1e6;
+    expect(scannerEffectTime(showAt: 12.5, anchor: 10), 2.5 - offset);
+    expect(scannerEffectTime(showAt: 10, anchor: 10), -offset);
+  });
 }

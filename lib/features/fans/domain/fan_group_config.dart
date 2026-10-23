@@ -99,6 +99,20 @@ class FanGroupConfig {
     response: other.response,
   );
 
+  /// The same settings on hub port [group] (the fans moved to another port).
+  FanGroupConfig onGroup(int group) => FanGroupConfig(
+    group: group,
+    name: name,
+    size: size,
+    preset: preset,
+    customPoints: customPoints,
+    userPoints: userPoints,
+    fixedPercent: fixedPercent,
+    startStop: startStop,
+    source: source,
+    response: response,
+  );
+
   FanGroupConfig copyWith({
     String? name,
     FanSize? size,

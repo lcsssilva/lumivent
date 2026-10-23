@@ -62,6 +62,18 @@ void main() {
     expect(ui().selectedDevice, isNull);
   });
 
+  test('only the hub ports with fans are listed and stay selected', () {
+    expect(ui().devices, isNot(contains(LightDeviceId.alv2Group0)));
+    expect(ui().devices, contains(LightDeviceId.alv2Group2));
+
+    viewModel().selectDevice(LightDeviceId.alv2Group2);
+    // The fans moved to port 0: port 2 is no longer listed or selected.
+    viewModel().edit((c) => c.withFanPortMoved(2, 0));
+    expect(ui().devices, contains(LightDeviceId.alv2Group0));
+    expect(ui().devices, isNot(contains(LightDeviceId.alv2Group2)));
+    expect(ui().selectedDevice, isNull);
+  });
+
   test('the fan hub modes come from the injected table', () {
     expect(ui().fanHardwareModes, same(modes));
     viewModel().selectDevice(LightDeviceId.alv2Group1);

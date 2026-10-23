@@ -90,7 +90,8 @@ class LightingEngineModule implements EngineModule {
     _hardwareApplier = LightingHardwareApplier(
       state: _hardware,
       onFamilyDown: _familyDown,
-      onBreathingStarted: () => _compositor.anchorBreathing(_seconds(now())),
+      onFirmwareClockStarted: () =>
+          _compositor.anchorFirmwareClock(_seconds(now())),
       trace: _traceFans,
       stopped: () => _stopped,
     );
@@ -242,7 +243,7 @@ class LightingEngineModule implements EngineModule {
     _emit = emit;
     _startedAt = now();
     _status.loopStarted(_startedAt);
-    _compositor.clearBreathing();
+    _compositor.clearFirmwareClock();
     _config = _derive(_user);
     _emit(ArgbStateChanged(_config.argbOff));
     _status.emitStatus();
@@ -415,7 +416,7 @@ class LightingEngineModule implements EngineModule {
     final prev = _config;
     _config = next;
     if (prev.effectId != next.effectId) _compositor.invalidate();
-    if (!_compositor.usesFirmwareBreathing(next)) _compositor.clearBreathing();
+    if (!_compositor.usesFirmwareClock(next)) _compositor.clearFirmwareClock();
     if (prev.argbOff != next.argbOff) {
       _emit(ArgbStateChanged(next.argbOff));
       unawaited(_run(next.argbOff ? _turnOff : _restore));
@@ -513,7 +514,7 @@ class LightingEngineModule implements EngineModule {
       _hardware.forgetGpu();
       _deduplicator.clear();
       _compositor
-        ..clearBreathing()
+        ..clearFirmwareClock()
         ..invalidate();
       _status.emitStatus();
     });
@@ -534,7 +535,7 @@ class LightingEngineModule implements EngineModule {
       _ioEpoch++;
       _deduplicator.clear();
       _compositor
-        ..clearBreathing()
+        ..clearFirmwareClock()
         ..invalidate();
       _config = _derive(_user);
       // Resume/restore may have fixed the bus: the reset also clears the GPU

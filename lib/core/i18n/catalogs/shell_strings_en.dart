@@ -94,6 +94,18 @@ class ShellStringsEn extends ShellStrings {
   String openFolderFailed(String error) =>
       'Could not open the folder. Technical details: $error';
   @override
+  String fanPortMoved(int from, int to) =>
+      'The fans of hub port $from are now on port $to; their lighting and '
+      'speed settings moved with them.';
+  @override
+  String fanPortAdded(int port) =>
+      'Fans found on hub port $port. Set their count and position in '
+      'Lighting.';
+  @override
+  String fanPortAmbiguous(int port) =>
+      'Fans found on hub port $port, but more than one port went silent: '
+      'check its settings in Lighting and Fans.';
+  @override
   String get underConstruction => 'Under construction';
   @override
   String phase(int phase) => 'Phase $phase';

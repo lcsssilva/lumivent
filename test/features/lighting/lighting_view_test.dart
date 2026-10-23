@@ -91,8 +91,12 @@ void main() {
 
   page('lists the devices, including the supported GPU', (tester) async {
     await pump(tester);
+    // Hub port 0 has no fans by default, so it is not listed.
     for (final id in LightDeviceId.values) {
-      expect(find.byKey(ValueKey('device-${id.name}')), findsOneWidget);
+      expect(
+        find.byKey(ValueKey('device-${id.name}')),
+        id == LightDeviceId.alv2Group0 ? findsNothing : findsOneWidget,
+      );
     }
     expect(find.text('Gabinete'), findsOneWidget);
     expect(find.text('Placa de vídeo'), findsOneWidget);
@@ -242,7 +246,9 @@ void main() {
     expect(engine.sent.whereType<IdentifyFanGroup>().single.group, 2);
   });
 
-  page('merge panel shows the default mode and edits slot 0', (tester) async {
+  page('merge panel shows the default mode and edits the merge effect', (
+    tester,
+  ) async {
     await pump(tester);
     container.read(lightingProvider.notifier).update((c) {
       final d = c.device(LightDeviceId.alv2Group2);
@@ -274,12 +280,11 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     await tester.enterText(find.byKey(const ValueKey('picker-hex')), '#112233');
     await tester.pump(const Duration(milliseconds: 100));
-    expect(cfg().alv2Hardware[0].colors.first, const Rgb(0x11, 0x22, 0x33));
-    // The group's own slot is untouched.
-    expect(
-      cfg().alv2Hardware[2].colors,
-      isNot(contains(const Rgb(0x11, 0x22, 0x33))),
-    );
+    expect(cfg().alv2MergeHardware.colors.first, const Rgb(0x11, 0x22, 0x33));
+    // The groups' own effects are untouched.
+    for (final hw in cfg().alv2Hardware) {
+      expect(hw.colors, isNot(contains(const Rgb(0x11, 0x22, 0x33))));
+    }
   });
 
   page('fan quantity stepper updates fanQuantity', (tester) async {

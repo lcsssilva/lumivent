@@ -74,7 +74,7 @@ class LightingNotifier extends Notifier<LightingConfig> {
     ref.read(engineProvider).send(SetLightingConfig(state));
   }
 
-  /// Pings a fan group (1–3) so the user can find it.
+  /// Pings a fan group (0–3) so the user can find it.
   void identify(int hubGroup) =>
       ref.read(engineProvider).send(IdentifyFanGroup(hubGroup));
 

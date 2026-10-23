@@ -14,11 +14,8 @@ class LightingHardwareState {
 
   final LightingFrameDeduplicator _deduplicator;
 
-  /// Key of the merge pseudo-slot (the hub's unused group-0 config).
+  /// Key of the merge pseudo-slot.
   static const mergeKey = 'merge';
-
-  /// Key of the group-0-off pseudo-slot.
-  static const group0Key = 'group0';
 
   final _applied = <Object, Object?>{};
 
@@ -36,11 +33,8 @@ class LightingHardwareState {
   /// while it does).
   bool fanMerged = false;
 
-  /// Ports per hub group the hardware must hold: group 0 stays 0.
-  static List<int> quantityOf(LightingConfig c) => [
-    0,
-    ...c.fanQuantity.skip(1),
-  ];
+  /// Fans per hub group the hardware must hold: ports without fans get 0.
+  static List<int> quantityOf(LightingConfig c) => c.portFans;
 
   /// Whether [key] is not applied at all or applied with another [signature].
   bool changed(Object key, Object? signature) =>
@@ -68,9 +62,7 @@ class LightingHardwareState {
       _applied.remove(id);
       _deduplicator.forget(id);
     }
-    _applied
-      ..remove(mergeKey)
-      ..remove(group0Key);
+    _applied.remove(mergeKey);
     fanMerged = false;
   }
 

@@ -32,7 +32,7 @@ class _DeviceListState extends State<DeviceList> {
   /// Brings the selected item into view, e.g. when it was picked on the canvas.
   void _reveal(LightDeviceId id) {
     if (!_scroll.hasClients) return;
-    final i = LightDeviceId.values.indexOf(id);
+    final i = widget.ui.devices.indexOf(id);
     if (i < 0) return;
     final position = _scroll.position;
     final start = i * (_itemWidth + _gap);
@@ -81,8 +81,8 @@ class _DeviceListState extends State<DeviceList> {
 
   @override
   Widget build(BuildContext context) {
-    final ids = LightDeviceId.values;
     final ui = widget.ui;
+    final ids = ui.devices;
     final autoHardware = ui.autoHardware;
     final strings = context.strings;
     final l = strings.lighting;

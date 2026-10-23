@@ -23,7 +23,7 @@ class LightingModePanel extends StatelessWidget {
   final LightingUiState ui;
   final ValueChanged<LightingConfigEdit> onEdit;
 
-  /// Pings a hub group (1–3).
+  /// Pings a hub group (0–3).
   final ValueChanged<int> onIdentify;
 
   @override

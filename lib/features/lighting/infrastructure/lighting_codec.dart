@@ -59,6 +59,14 @@ LightingConfig decodeLightingConfig(JsonMap json) {
           : LightingConfig.defaultFanQuantity[i],
   ];
 
+  final rawPorts = json['alv2Ports'];
+  final alv2Ports = rawPorts is List
+      ? [
+          for (final g in rawPorts)
+            if (g is int && g >= 0 && g < LightingConfig.fanGroupSlots) g,
+        ]
+      : LightingConfig.defaultAlv2Ports;
+
   final rawHardware = json['alv2Hardware'];
   final alv2Hardware = [
     for (var i = 0; i < LightingConfig.fanGroupSlots; i++)
@@ -66,6 +74,12 @@ LightingConfig decodeLightingConfig(JsonMap json) {
         rawHardware is List && i < rawHardware.length ? rawHardware[i] : null,
       ),
   ];
+  // Before hub port 0 could hold fans, the merge effect lived in its slot.
+  final legacyMerge = !json.containsKey('alv2MergeHardware');
+  final alv2MergeHardware = legacyMerge
+      ? alv2Hardware[0]
+      : decodeAlv2HardwareConfig(json['alv2MergeHardware']);
+  if (legacyMerge) alv2Hardware[0] = const Alv2HardwareConfig();
 
   final mergeMode = json['alv2MergeMode'];
   final mergeOrder = json['alv2MergeOrder'];
@@ -92,11 +106,13 @@ LightingConfig decodeLightingConfig(JsonMap json) {
     effectValues: effectValues,
     devices: devices,
     fanQuantity: fanQuantity,
+    alv2Ports: alv2Ports,
     alv2Hardware: alv2Hardware,
     alv2Merge: json['alv2Merge'] is bool ? json['alv2Merge'] as bool : false,
     alv2MergeMode: mergeMode is String && mergeMode.isNotEmpty
         ? mergeMode
         : 'Runway',
+    alv2MergeHardware: alv2MergeHardware,
     alv2MergeOrder:
         mergeOrder is List && LightingConfig.isMergeOrder(mergeOrder)
         ? mergeOrder.cast<int>()
@@ -118,12 +134,14 @@ JsonMap encodeLightingConfig(LightingConfig config) => {
       id.name: encodeDeviceLightConfig(config.device(id)),
   },
   'fanQuantity': config.fanQuantity,
+  'alv2Ports': config.alv2Ports,
   'alv2Hardware': [
     for (final hardware in config.alv2Hardware)
       encodeAlv2HardwareConfig(hardware),
   ],
   'alv2Merge': config.alv2Merge,
   'alv2MergeMode': config.alv2MergeMode,
+  'alv2MergeHardware': encodeAlv2HardwareConfig(config.alv2MergeHardware),
   'alv2MergeOrder': config.alv2MergeOrder,
   'boardZones': {
     for (final entry in config.boardZones.entries)
