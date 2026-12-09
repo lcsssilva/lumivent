@@ -98,6 +98,9 @@ Never edit `*.freezed.dart` by hand, and do not ignore those files in Git.
   UI text directly in a widget.
 - Documentation (the root `.md` files) in **English**.
 - Follow `dart format` and the lints in `analysis_options.yaml`.
+- Import Material widgets from `package:material_ui/material_ui.dart`. Flutter
+  3.50 deprecates `package:flutter/material.dart`, and `flutter analyze` fails
+  on that note.
 - Prefer explicit types at public boundaries.
 - Hardware errors must not crash the app: log them, return `false` and show the
   reason in the interface.
