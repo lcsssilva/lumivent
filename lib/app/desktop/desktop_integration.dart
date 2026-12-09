@@ -65,7 +65,10 @@ class DesktopIntegration with WindowListener implements DesktopActions {
     await windowManager.setMinimumSize(const Size(1040, 680));
     await _setPreventClose(true);
     windowManager.addListener(this);
-    _setUpTray();
+    // The runner shows the window on the first frame, after this point, and
+    // window_manager reports only the show()/hide() calls it makes itself, so
+    // the startup label comes from the flag instead of a visibility read.
+    _setUpTray(windowVisible: !startMinimized);
     // Rewrite the labels when the interface language changes.
     _container.listen(stringsProvider, (_, _) => _syncTrayLabels());
     _container.listen(
@@ -88,7 +91,7 @@ class DesktopIntegration with WindowListener implements DesktopActions {
 
   AppStrings get _strings => _container.read(stringsProvider);
 
-  void _setUpTray() {
+  void _setUpTray({required bool windowVisible}) {
     try {
       if (!tray.TrayManager.instance.isSupported()) return;
       final icon = tray.TrayIcon.create();
@@ -113,7 +116,7 @@ class DesktopIntegration with WindowListener implements DesktopActions {
 
       final strings = _strings.shell;
       _windowItem = item(
-        strings.hideWindow,
+        windowVisible ? strings.hideWindow : strings.showWindow,
         tray.MenuItemType.normal,
         () => unawaited(toggleWindow()),
       );
@@ -134,7 +137,6 @@ class DesktopIntegration with WindowListener implements DesktopActions {
       icon.setContextMenu(_menu);
       icon.setVisible(true);
       _tray = icon;
-      unawaited(_syncWindowItem());
     } on Object catch (e) {
       // Without a system tray the app keeps running, but closing it exits.
       debugPrint('system tray unavailable: $e');
@@ -151,6 +153,7 @@ class DesktopIntegration with WindowListener implements DesktopActions {
   }
 
   Future<void> _syncWindowItem() async {
+    if (_tray == null) return;
     final visible = await windowManager.isVisible();
     final strings = _strings.shell;
     _windowItem?.label = visible ? strings.hideWindow : strings.showWindow;
