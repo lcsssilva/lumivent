@@ -16,6 +16,13 @@ the project uses [Semantic Versioning](https://semver.org/).
   Ports without fans stay dark, are hidden in Lighting and are skipped by the
   merge.
 
+### Changed
+
+- Building needs Flutter 3.50 and Dart 3.14. The interface uses the Material
+  widgets from `material_ui` (the SDK's `package:flutter/material.dart` is
+  deprecated), and the window and tray use `window_manager` 0.7 and
+  `tray_manager` 0.9.
+
 ### Fixed
 
 - Fans plugged into hub port 0 no longer stay dark (or show a rainbow for an

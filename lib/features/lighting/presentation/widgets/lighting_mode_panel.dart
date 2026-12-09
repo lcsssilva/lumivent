@@ -1,7 +1,7 @@
 // Right column panel for the selected device / global effect: which hardware
 // sub-panel to show depends on the device and the configured mode.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../domain/light_device.dart';
 import '../../domain/config/lighting_config.dart';

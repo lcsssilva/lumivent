@@ -50,7 +50,7 @@ memory, then open **Lumivent** from the menu or run `lumivent`.
 
 Requirements:
 
-- Flutter 3.47+ on `PATH` (`flutter-bin` or `flutter` from the AUR);
+- Flutter 3.50+ on `PATH` (`flutter-bin` or `flutter` from the AUR);
 - `clang`, `cmake`, `ninja`, `pkgconf`, `gcc`, `libcap`;
 - GTK 3, `hidapi` and the runtime libraries listed in the `PKGBUILD`.
 
