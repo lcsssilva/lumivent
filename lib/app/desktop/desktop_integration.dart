@@ -1,5 +1,10 @@
 // Connects the window, system tray, and engine: closing hides to the tray, the
 // tray shows/hides the window, toggles ARGB, and shuts down the app cleanly.
+//
+// The window calls use window_manager's bridge to nativeapi (`legacy.dart`),
+// which keeps the 0.5.x API. Moving to the native API needs a testable window
+// abstraction first.
+// ignore_for_file: deprecated_member_use
 import 'dart:async';
 import 'dart:io';
 import 'dart:ui' show Size;
@@ -7,7 +12,7 @@ import 'dart:ui' show Size;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tray_manager/tray_manager.dart' as tray;
-import 'package:window_manager/window_manager.dart';
+import 'package:window_manager/legacy.dart';
 
 import '../../core/engine/isolate_engine.dart';
 import '../../core/i18n/app_strings.dart';
@@ -34,9 +39,16 @@ Future<void> flushPendingWrites(ConfigStore store) async {
 }
 
 class DesktopIntegration with WindowListener implements DesktopActions {
-  DesktopIntegration(this._container);
+  DesktopIntegration(
+    this._container, {
+    Future<void> Function(bool preventClose)? setPreventClose,
+  }) : _setPreventClose = setPreventClose ?? windowManager.setPreventClose;
 
   final ProviderContainer _container;
+
+  /// Re-enables or blocks the title bar's close button. The plugin call behind
+  /// it is native, so tests replace it and observe the close guard directly.
+  final Future<void> Function(bool preventClose) _setPreventClose;
 
   // Keep references alive: native objects are released by the GC.
   tray.TrayIcon? _tray;
@@ -51,7 +63,7 @@ class DesktopIntegration with WindowListener implements DesktopActions {
   /// hidden (the GTK runner does not show it), unless no system tray exists.
   Future<void> init({required bool startMinimized}) async {
     await windowManager.setMinimumSize(const Size(1040, 680));
-    await windowManager.setPreventClose(true);
+    await _setPreventClose(true);
     windowManager.addListener(this);
     _setUpTray();
     // Rewrite the labels when the interface language changes.
@@ -71,7 +83,7 @@ class DesktopIntegration with WindowListener implements DesktopActions {
     _tray?.setVisible(false);
     _tray?.dispose();
     _tray = null;
-    await windowManager.setPreventClose(false);
+    await _setPreventClose(false);
   }
 
   AppStrings get _strings => _container.read(stringsProvider);
@@ -185,7 +197,7 @@ class DesktopIntegration with WindowListener implements DesktopActions {
     _tray?.setVisible(false);
     _tray?.dispose();
     _tray = null;
-    await windowManager.setPreventClose(false);
+    await _setPreventClose(false);
     await windowManager.destroy();
     // destroy() closes the window and GtkApplication exits; this is only a safeguard.
     exit(0);

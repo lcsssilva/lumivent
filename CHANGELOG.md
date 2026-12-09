@@ -7,6 +7,13 @@ the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- Building needs Flutter 3.50 and Dart 3.14. The interface uses the Material
+  widgets from `material_ui` (the SDK's `package:flutter/material.dart` is
+  deprecated), and the window and tray use `window_manager` 0.7 and
+  `tray_manager` 0.9.
+
 ## [1.1.0] — 2026-10-23
 
 ### Changed

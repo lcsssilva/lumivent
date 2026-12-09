@@ -1,17 +1,20 @@
 // The desktop controller touches window and tray plugins, so tests here focus
 // on the shutdown step that is platform free: reporting a pending persistence
-// failure without stopping the rest of the shutdown. `release` is covered
-// through a mocked window_manager channel (the tray is native and stays null).
+// failure without stopping the rest of the shutdown. `release` is covered with
+// an injected close guard (the tray and the window calls are native).
+//
+// The window calls use window_manager's bridge to nativeapi (`legacy.dart`);
+// see `desktop_integration.dart`.
+// ignore_for_file: deprecated_member_use
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumivent/app/desktop/desktop_integration.dart';
 import 'package:lumivent/core/persistence/config_store.dart';
 import 'package:lumivent/core/persistence/config_write_failure.dart';
-import 'package:window_manager/window_manager.dart';
+import 'package:window_manager/legacy.dart';
 
 void main() {
   late Directory tmp;
@@ -73,20 +76,13 @@ void main() {
   });
 
   test('release detaches the window listener and allows closing', () async {
-    TestWidgetsFlutterBinding.ensureInitialized();
-    final messenger =
-        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-    const channel = MethodChannel('window_manager');
-    final calls = <MethodCall>[];
-    messenger.setMockMethodCallHandler(channel, (call) async {
-      calls.add(call);
-      return null;
-    });
-    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
-
     final container = ProviderContainer();
     addTearDown(container.dispose);
-    final desktop = DesktopIntegration(container);
+    final closeGuard = <bool>[];
+    final desktop = DesktopIntegration(
+      container,
+      setPreventClose: (preventClose) async => closeGuard.add(preventClose),
+    );
     windowManager.addListener(desktop);
     expect(windowManager.listeners, contains(desktop));
 
@@ -94,7 +90,6 @@ void main() {
 
     expect(windowManager.listeners, isNot(contains(desktop)));
     expect(desktop.trayAvailable, isFalse);
-    expect(calls.map((c) => c.method), ['setPreventClose']);
-    expect(calls.single.arguments, {'isPreventClose': false});
+    expect(closeGuard, [false]);
   });
 }

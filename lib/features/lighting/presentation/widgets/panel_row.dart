@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Row with a label on the left and a control on the right.
 class PanelRow extends StatelessWidget {

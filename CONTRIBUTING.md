@@ -21,7 +21,7 @@ Use the issue templates for bugs and feature requests. For vulnerabilities,
 Requirements:
 
 - Linux (Arch Linux or CachyOS for the package; any distro for development);
-- Flutter 3.47+ and Dart 3.13+;
+- Flutter 3.50+ and Dart 3.14+;
 - GTK 3, `hidapi`, `libcap`, `clang`, `cmake`, `ninja`, `pkgconf` and `gcc`;
 - compatible hardware to exercise the real paths (without it, rely on the
   tests).
