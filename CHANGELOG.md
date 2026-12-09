@@ -5,6 +5,20 @@ All notable changes to Lumivent are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.2.1] — 2026-12-09
+
+### Fixed
+
+- Reopening the window from the tray renders the interface again instead of
+  leaving a black window on Wayland: Flutter 3.50 keeps its subsurface on the
+  surface GTK destroyed while the window was hidden, and the runner now asks
+  the view to lay out again once the window is mapped.
+- The tray window item follows the window state after it is presented by a
+  second launch, and (on X11) after it is minimized.
+- The tray menu now tells the panel when its labels and check state change, so
+  Plasma shows "Show window" as soon as the window is hidden instead of keeping
+  the label from when it first read the menu.
+
 ## [1.2.0] — 2026-12-09
 
 ### Added

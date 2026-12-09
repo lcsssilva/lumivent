@@ -22,6 +22,29 @@ static void first_frame_cb(MyApplication* self, FlView* view) {
   }
 }
 
+// Queues a resize for every leaf widget of [widget].
+static void queue_resize_leaves(GtkWidget* widget, gpointer data) {
+  if (GTK_IS_CONTAINER(widget)) {
+    gtk_container_forall(GTK_CONTAINER(widget), queue_resize_leaves, data);
+  } else {
+    gtk_widget_queue_resize(widget);
+  }
+}
+
+// Workaround for Flutter 3.50 on Wayland: GTK destroys the toplevel's
+// wl_surface while the window is hidden, and the engine recreates its
+// subsurface from its own "map" handler, which runs before the new surface
+// exists. Without a size allocation afterwards the window stays black when it
+// is shown again from the tray. Forcing an allocation on the toplevel's
+// "map-event", when the new surface exists, makes the engine rebuild the
+// subsurface and redraw. Remove when Flutter includes
+// https://github.com/flutter/flutter/pull/197829.
+static gboolean window_map_cb(GtkWidget* window, GdkEvent* event,
+                              gpointer user_data) {
+  queue_resize_leaves(GTK_WIDGET(user_data), nullptr);
+  return FALSE;
+}
+
 // Implements GApplication::activate.
 static void my_application_activate(GApplication* application) {
   MyApplication* self = MY_APPLICATION(application);
@@ -69,6 +92,7 @@ static void my_application_activate(GApplication* application) {
   // Requires the view to be realized so we can start rendering.
   g_signal_connect_swapped(view, "first-frame", G_CALLBACK(first_frame_cb),
                            self);
+  g_signal_connect(window, "map-event", G_CALLBACK(window_map_cb), view);
   gtk_widget_realize(GTK_WIDGET(view));
 
   fl_register_plugins(FL_PLUGIN_REGISTRY(view));

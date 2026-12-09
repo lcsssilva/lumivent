@@ -75,6 +75,13 @@ void main() {
     expect(logged, isEmpty);
   });
 
+  test('a minimized window counts as hidden for the tray', () {
+    expect(windowIsShown(visible: true, minimized: false), isTrue);
+    expect(windowIsShown(visible: true, minimized: true), isFalse);
+    expect(windowIsShown(visible: false, minimized: false), isFalse);
+    expect(windowIsShown(visible: false, minimized: true), isFalse);
+  });
+
   test('release detaches the window listener and allows closing', () async {
     final container = ProviderContainer();
     addTearDown(container.dispose);

@@ -38,6 +38,12 @@ Future<void> flushPendingWrites(ConfigStore store) async {
   }
 }
 
+/// Whether the window is on screen. GTK still reports a minimized window as
+/// visible, so the tray must treat it as hidden and offer to show it.
+@visibleForTesting
+bool windowIsShown({required bool visible, required bool minimized}) =>
+    visible && !minimized;
+
 class DesktopIntegration with WindowListener implements DesktopActions {
   DesktopIntegration(
     this._container, {
@@ -145,18 +151,49 @@ class DesktopIntegration with WindowListener implements DesktopActions {
   }
 
   void _syncArgb(bool off) {
-    _argbItem?.state = off
+    var changed = false;
+    final state = off
         ? tray.MenuItemState.checked
         : tray.MenuItemState.unchecked;
+    if (_argbItem?.state != state) {
+      _argbItem?.state = state;
+      changed = true;
+    }
+    if (_argbItem?.label != _strings.shell.turnOffAllArgb) {
+      _argbItem?.label = _strings.shell.turnOffAllArgb;
+      changed = true;
+    }
     final image = tray.ImageAsset.fromAsset(off ? _trayIconOff : _trayIcon);
     if (image != null) _tray?.icon = image;
+    if (changed) _refreshTrayMenu();
+  }
+
+  /// Re-publishes the menu to the tray host after an item label or state
+  /// changes. The native menu updates the item in place but announces nothing
+  /// on the exported D-Bus menu, so a host that caches the layout (Plasma)
+  /// keeps showing the previous labels.
+  void _refreshTrayMenu() {
+    final menu = _menu;
+    if (_tray == null || menu == null) return;
+    _tray!.setContextMenu(menu);
   }
 
   Future<void> _syncWindowItem() async {
     if (_tray == null) return;
-    final visible = await windowManager.isVisible();
+    final shown = await _windowIsShown();
     final strings = _strings.shell;
-    _windowItem?.label = visible ? strings.hideWindow : strings.showWindow;
+    final label = shown ? strings.hideWindow : strings.showWindow;
+    if (_windowItem?.label == label) return;
+    _windowItem?.label = label;
+    _refreshTrayMenu();
+  }
+
+  /// Reads the window state for the tray: a minimized window is not on screen.
+  Future<bool> _windowIsShown() async {
+    return windowIsShown(
+      visible: await windowManager.isVisible(),
+      minimized: await windowManager.isMinimized(),
+    );
   }
 
   /// Re-applies the catalog after a language change (labels are native state).
@@ -165,6 +202,7 @@ class DesktopIntegration with WindowListener implements DesktopActions {
     final strings = _strings.shell;
     _argbItem?.label = strings.turnOffAllArgb;
     _quitItem?.label = strings.quit;
+    _refreshTrayMenu();
     unawaited(_syncWindowItem());
   }
 
@@ -174,7 +212,7 @@ class DesktopIntegration with WindowListener implements DesktopActions {
   }
 
   Future<void> toggleWindow() async {
-    if (await windowManager.isVisible()) {
+    if (await _windowIsShown()) {
       await windowManager.hide();
     } else {
       await showWindow();
@@ -219,7 +257,14 @@ class DesktopIntegration with WindowListener implements DesktopActions {
 
   @override
   void onWindowEvent(String eventName) {
-    if (eventName == 'show' || eventName == 'hide') {
+    // The tray label follows every change that can alter visibility: show and
+    // hide, minimize and restore (X11 reports a minimized window; Wayland does
+    // not), and a focus gained after another instance presents the window.
+    if (eventName == 'show' ||
+        eventName == 'hide' ||
+        eventName == 'minimize' ||
+        eventName == 'restore' ||
+        eventName == 'focus') {
       unawaited(_syncWindowItem());
     }
   }
