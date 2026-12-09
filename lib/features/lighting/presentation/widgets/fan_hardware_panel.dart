@@ -1,6 +1,6 @@
 // Right column (hardware mode): firmware mode panel for AL V2 fan groups.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/i18n/app_strings.dart';
 import '../../../../core/i18n/app_strings_scope.dart';

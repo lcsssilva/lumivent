@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../domain/effects/effect_property_param.dart';
 import '../../domain/effects/installed_effect.dart';

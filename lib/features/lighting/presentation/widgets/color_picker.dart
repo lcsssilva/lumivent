@@ -1,7 +1,7 @@
 // Color picker without extra packages: saturation/value square, hue bar,
 // hexadecimal field, and quick colors.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../rgb_color.dart';
 

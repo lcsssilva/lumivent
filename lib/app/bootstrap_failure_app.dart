@@ -1,8 +1,11 @@
+// The window calls use window_manager's bridge to nativeapi (`legacy.dart`);
+// see `desktop_integration.dart`.
+// ignore_for_file: deprecated_member_use
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
-import 'package:window_manager/window_manager.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:window_manager/legacy.dart';
 
 import '../core/i18n/app_strings.dart';
 import '../core/i18n/ui_language.dart';

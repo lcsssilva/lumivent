@@ -4,7 +4,7 @@
 // Installed HTML effects generate the same controls from their
 // `<meta property>` tags (plan §5.5).
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/i18n/app_strings_scope.dart';
