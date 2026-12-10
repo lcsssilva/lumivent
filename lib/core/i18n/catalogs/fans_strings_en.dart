@@ -99,6 +99,8 @@ class FansStringsEn extends FansStrings {
   @override
   String get noTemperature => 'No temperature';
   @override
+  String get noTemperatureSafeSpeed => 'No temperature · safe speed';
+  @override
   String get hubUnavailable => 'Hub unavailable';
   @override
   String get noFan => 'no fan';

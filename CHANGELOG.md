@@ -5,6 +5,15 @@ All notable changes to Lumivent are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- A fan group whose temperature source stops answering for more than 5 seconds
+  now runs at a safe speed (the Standard curve at 70 °C, never slower than it
+  already turns) until the reading returns, instead of keeping its last speed
+  indefinitely. The group header shows "No temperature · safe speed".
+
 ## [1.2.1] — 2026-12-09
 
 ### Fixed

@@ -55,6 +55,7 @@ abstract class FansStrings {
   // Live values.
   String nowTemperature(String temperature);
   String get noTemperature;
+  String get noTemperatureSafeSpeed;
   String get hubUnavailable;
   String get noFan;
   String get groupName;

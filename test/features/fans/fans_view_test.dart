@@ -90,6 +90,26 @@ void main() {
     );
   });
 
+  testWidgets('a group on the safe duty says so instead of plain no reading', (
+    tester,
+  ) async {
+    await pump(tester);
+    engine.emit(
+      const FansStatus([
+        FanGroupStatus(group: 0),
+        FanGroupStatus(group: 1, duty: 75, failsafe: true),
+        FanGroupStatus(group: 2),
+        FanGroupStatus(group: 3),
+      ], hubOk: true),
+    );
+    // The event reaches the notifier in a microtask; the next frame shows it.
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('Sem temperatura · velocidade segura'), findsOneWidget);
+    expect(find.text('75 %'), findsWidgets);
+  });
+
   testWidgets('selecting High sends SetFansConfig with the high preset', (
     tester,
   ) async {

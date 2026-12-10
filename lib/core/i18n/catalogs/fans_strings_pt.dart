@@ -100,6 +100,8 @@ class FansStringsPt extends FansStrings {
   @override
   String get noTemperature => 'Sem temperatura';
   @override
+  String get noTemperatureSafeSpeed => 'Sem temperatura · velocidade segura';
+  @override
   String get hubUnavailable => 'Hub indisponível';
   @override
   String get noFan => 'sem fan';

@@ -134,8 +134,11 @@ The group header has:
   Lighting;
 - **120 mm / 140 mm**, which sets the maximum RPM used to convert percent to RPM;
 - **RPM atual** (current RPM), **Duty** and **Alvo** (target);
-- warnings "Sem temperatura" (the chosen source has no reading, so the group is
-  not updated) and "Hub indisponível" (hub unavailable).
+- warnings "Sem temperatura" (the chosen source has no reading; the group keeps
+  its speed for 5 seconds), "Sem temperatura · velocidade segura" (still no
+  reading after that, so the group runs at the safe speed, the Standard curve
+  at 70 °C, or faster if it already was) and "Hub indisponível" (hub
+  unavailable).
 
 **Speed curve (Curva de velocidade).**
 

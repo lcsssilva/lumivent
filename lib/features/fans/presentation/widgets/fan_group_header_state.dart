@@ -43,7 +43,10 @@ class _FanGroupHeaderState extends State<FanGroupHeader> {
     final s = widget.status;
     final pills = <Widget>[
       if (s != null && s.temp == null)
-        StatusPill(label: f.noTemperature, color: context.colors.warn),
+        StatusPill(
+          label: s.failsafe ? f.noTemperatureSafeSpeed : f.noTemperature,
+          color: context.colors.warn,
+        ),
       if (widget.hubOk == false)
         StatusPill(label: f.hubUnavailable, color: context.colors.danger),
     ];
