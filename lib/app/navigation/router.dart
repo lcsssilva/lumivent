@@ -19,6 +19,13 @@ import 'app_route.dart';
 final routerProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
     initialLocation: AppRoute.monitoring.path,
+    // Every location resolves to a destination: an unknown address or a
+    // trailing slash is redirected to the canonical path, so the window never
+    // drops the shell for an error page.
+    redirect: (context, state) {
+      final route = AppRoute.fromLocation(state.uri.path);
+      return state.uri.path == route.path ? null : route.path;
+    },
     routes: [
       ShellRoute(
         builder: (context, state, child) => ShellView(child: child),

@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lumivent/app/navigation/app_route.dart';
 import 'package:lumivent/app/navigation/router.dart';
 import 'package:lumivent/app/shell/views/settings_view.dart';
+import 'package:lumivent/app/shell/widgets/sidebar.dart';
 import 'package:lumivent/app/we_app.dart';
 import 'package:lumivent/core/persistence/config_store.dart';
 import 'package:lumivent/features/explore/explore.dart';
@@ -106,6 +107,35 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.byType(LightingView), findsOneWidget);
       expect(find.byType(ExploreView), findsNothing);
+    });
+
+    testWidgets('an unknown location opens Monitoring inside the shell', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      final router = container.read(routerProvider);
+
+      router.go('/made-up');
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(router.state.uri.path, AppRoute.monitoring.path);
+      expect(find.byType(MonitoringView), findsOneWidget);
+      expect(find.byType(Sidebar), findsOneWidget);
+    });
+
+    testWidgets('a trailing slash is normalized to the route path', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      final router = container.read(routerProvider);
+
+      router.go('${AppRoute.fans.path}/');
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(router.state.uri.path, AppRoute.fans.path);
+      expect(find.byType(FansView), findsOneWidget);
     });
   });
 }

@@ -133,19 +133,25 @@ class FakeBackend implements EngineApi {
     if (!_profile.hubConnected) {
       return const FansStatus([], hubOk: false);
     }
+    // Unreadable sensors leave the group untouched, like the engine: no
+    // temperature, no target, no duty. A refused write still means the hub is
+    // connected and its motherboard sync was disabled at init.
+    final readable = _profile.sensorsReadable;
     return FansStatus(
       [
         for (var group = 1; group < 4; group++)
           FanGroupStatus(
             group: group,
-            temp: (52 + group).toDouble(),
-            rawTemp: (52 + group).toDouble(),
-            targetRpm: _profile.fanStopped ? 0 : 1000 + group * 100,
-            duty: _profile.fanStopped ? null : 70 + group * 5,
+            temp: readable ? (52 + group).toDouble() : null,
+            rawTemp: readable ? (52 + group).toDouble() : null,
+            targetRpm: readable
+                ? (_profile.fanStopped ? 0 : 1000 + group * 100)
+                : null,
+            duty: readable && !_profile.fanStopped ? 70 + group * 5 : null,
           ),
       ],
       hubOk: !_fanCommandFailed,
-      syncOff: _fanCommandFailed,
+      syncOff: true,
     );
   }
 
@@ -178,14 +184,12 @@ class FakeBackend implements EngineApi {
       command: 'setLightingConfig',
     ),
     SetFansConfig() => _setFans(),
-    final EngineCommand other
-        when other is SetLightingFps ||
-            other is SetHtmlEffectFrame ||
-            other is IdentifyFanGroup =>
-      CommandResult.ok(_commandName(other)),
+    SetLightingFps() => _lightingAccepted('setLightingFps'),
+    SetHtmlEffectFrame() => _lightingAccepted('setHtmlEffectFrame'),
+    IdentifyFanGroup() => _identifyFanGroup(),
     ShutdownEngine() => _shutdownFromCommand(),
-    _ => const CommandResult.failure(
-      'unknown',
+    _ => CommandResult.failure(
+      _commandName(command),
       CommandError.unsupported,
       message: 'command not handled by the simulated backend',
     ),
@@ -195,17 +199,44 @@ class FakeBackend implements EngineApi {
     final now = DateTime.now();
     final samples = [
       for (var i = 60; i > 0; i--)
-        SensorSample(
-          now.subtract(Duration(seconds: i)),
-          TelemetrySnapshot(
-            sequence: 0,
-            capturedAt: now,
-            readings: _source.readings(i, now.subtract(Duration(seconds: i))),
-          ).availableValues,
-        ),
+        () {
+          final at = now.subtract(Duration(seconds: i));
+          return SensorSample(
+            at,
+            TelemetrySnapshot(
+              sequence: 61 - i,
+              capturedAt: at,
+              readings: _source.readings(i, at),
+            ).availableValues,
+          );
+        }(),
     ];
     _emit(SensorHistoryReplay(samples));
     return const CommandResult.ok('requestSensorHistory');
+  }
+
+  /// Lighting commands need at least one controller; a refused write is
+  /// reported separately by the per-device status.
+  CommandResult _lightingAccepted(String command) {
+    if (!_profile.devicesConnected) {
+      return CommandResult.failure(
+        command,
+        CommandError.disconnected,
+        message: 'simulated lighting controller disconnected',
+      );
+    }
+    return CommandResult.ok(command);
+  }
+
+  CommandResult _identifyFanGroup() {
+    if (!_profile.hubConnected) {
+      return const CommandResult.failure(
+        'identifyFanGroup',
+        CommandError.disconnected,
+        message: 'simulated hub disconnected',
+      );
+    }
+    return const CommandResult.ok('identifyFanGroup');
   }
 
   CommandResult _rescan() {
@@ -214,6 +245,13 @@ class FakeBackend implements EngineApi {
   }
 
   CommandResult _setArgb(bool off, {required String command}) {
+    if (!_profile.devicesConnected) {
+      return CommandResult.failure(
+        command,
+        CommandError.disconnected,
+        message: 'simulated lighting controller disconnected',
+      );
+    }
     if (_profile.rgbCommandsFail) {
       _rgbCommandFailed = true;
       _emitStatuses();
@@ -229,6 +267,13 @@ class FakeBackend implements EngineApi {
   }
 
   CommandResult _setFans() {
+    if (!_profile.hubConnected) {
+      return const CommandResult.failure(
+        'setFansConfig',
+        CommandError.disconnected,
+        message: 'simulated hub disconnected',
+      );
+    }
     if (_profile.fanCommandsFail) {
       _fanCommandFailed = true;
       _emitStatuses();
@@ -258,7 +303,8 @@ class FakeBackend implements EngineApi {
     SetHtmlEffectFrame() => 'setHtmlEffectFrame',
     IdentifyFanGroup() => 'identifyFanGroup',
     ShutdownEngine() => 'shutdownEngine',
-    _ => 'unknown',
+    // A command added later still gets a usable name in the diagnostic.
+    _ => command.runtimeType.toString(),
   };
 
   /// Records the event immediately and delivers it on a microtask, like the

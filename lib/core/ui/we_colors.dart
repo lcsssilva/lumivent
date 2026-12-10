@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 /// Each token names a role, not a shade: widgets ask for `surface` or
 /// `danger`, never for a specific blue. The palette is dark only; a light
 /// palette needs every presentation reference migrated to a theme extension
-/// first (see `docs/architecture/design-system.md`).
+/// first (see `guide/architecture/design-system.md`).
 abstract final class WeColors {
   /// Window background, behind every surface.
   static const bg = Color(0xFF0D0F13);

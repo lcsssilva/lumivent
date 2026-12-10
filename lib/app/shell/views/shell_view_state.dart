@@ -23,7 +23,7 @@ class _ShellViewState extends ConsumerState<ShellView> {
             change.ambiguous
                 ? s.fanPortAmbiguous(change.port)
                 : from != null
-                ? s.fanPortMoved(change.port, from)
+                ? s.fanPortMoved(from, change.port)
                 : s.fanPortAdded(change.port),
           ),
         ),

@@ -81,7 +81,41 @@ void main() {
     final backend = start(FakeScenario.fanCommandFailure);
     backend.send(SetFansConfig(FansConfig.defaults()));
     expect(backend.results.last.error, CommandError.unavailable);
-    expect(backend.lastEvent<FansStatus>()!.hubOk, isFalse);
+    final status = backend.lastEvent<FansStatus>()!;
+    expect(status.hubOk, isFalse);
+    // The sync check is about init, which succeeded; a refused write is not
+    // another meaning for it.
+    expect(status.syncOff, isTrue);
+  });
+
+  test('commands fail when the device they need is disconnected', () {
+    final backend = start(FakeScenario.noDevices);
+    backend
+      ..send(SetFansConfig(FansConfig.defaults()))
+      ..send(const IdentifyFanGroup(1))
+      ..send(const SetLightingFps(30))
+      ..send(const SetArgbOff(true));
+
+    expect(
+      backend.results.map((r) => r.error),
+      everyElement(CommandError.disconnected),
+    );
+    expect(backend.results.map((r) => r.command), [
+      'setFansConfig',
+      'identifyFanGroup',
+      'setLightingFps',
+      'setArgbOff',
+    ]);
+  });
+
+  test('unreadable sensors leave the fan groups untouched', () {
+    final backend = start(FakeScenario.sensorWithoutReading);
+    final groups = backend.lastEvent<FansStatus>()!.groups;
+    expect(groups, isNotEmpty);
+    expect(groups.every((g) => g.temp == null), isTrue);
+    expect(groups.every((g) => g.rawTemp == null), isTrue);
+    expect(groups.every((g) => g.targetRpm == null), isTrue);
+    expect(groups.every((g) => g.duty == null), isTrue);
   });
 
   test('the unavailable backend stays silent and times out commands', () {

@@ -64,6 +64,21 @@ void main() {
       );
     });
 
+    test('a value on an unavailable reading is dropped, not reported', () {
+      // Malformed peer: the reading says "no measurement" but carries a
+      // number. It must not survive as a zero-like value.
+      final decoded = decodeSensorReading({
+        'id': 'fan.g1',
+        'unit': 'rpm',
+        'at': at.toIso8601String(),
+        'availability': 'unavailable',
+        'value': 1200,
+      })!;
+      expect(decoded.value, isNull);
+      expect(decoded.isAvailable, isFalse);
+      expect(encodeSensorReading(decoded).containsKey('value'), isFalse);
+    });
+
     test('unknown unit or timestamp is rejected', () {
       expect(
         decodeSensorReading({

@@ -34,12 +34,15 @@ SensorReading? decodeSensorReading(Object? json) {
     return null;
   }
   final rawValue = map['value'];
-  final value = rawValue is num && rawValue.isFinite
+  final decoded = rawValue is num && rawValue.isFinite
       ? rawValue.toDouble()
       : null;
-  if (availability == ReadingAvailability.available && value == null) {
+  if (availability == ReadingAvailability.available && decoded == null) {
     return null;
   }
+  // A value with any other availability contradicts the contract: the reading
+  // has no measurement, so the stray number is dropped instead of reported.
+  final value = availability == ReadingAvailability.available ? decoded : null;
   final source = map['source'];
   return SensorReading(
     id: id,
