@@ -96,7 +96,7 @@ void main() {
           container: container,
           child: withPortuguese(
             MaterialApp(
-              theme: buildTheme(),
+              theme: buildTheme(Brightness.dark),
               home: Scaffold(
                 body: SingleChildScrollView(
                   child: Consumer(

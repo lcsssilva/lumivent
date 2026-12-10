@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/i18n/app_strings.dart';
 import '../../../../core/i18n/app_strings_scope.dart';
 import '../../../../core/i18n/catalogs/system_strings.dart';
-import '../../../../core/ui/we_colors.dart';
+import '../../../../core/ui/lumivent_colors.dart';
 import '../../../../core/ui/we_card.dart';
 import '../../../lighting/lighting.dart'
     show LightOutputStatus, outputIssueLabel;
@@ -44,9 +44,9 @@ class DiagnosticsCard extends StatelessWidget {
                     },
                     size: 18,
                     color: switch (c.state) {
-                      CheckState.ok => WeColors.ok,
-                      CheckState.warn => WeColors.warn,
-                      CheckState.pending => WeColors.muted,
+                      CheckState.ok => context.colors.ok,
+                      CheckState.warn => context.colors.warn,
+                      CheckState.pending => context.colors.muted,
                     },
                   ),
                   const SizedBox(width: 12),
@@ -57,8 +57,8 @@ class DiagnosticsCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       diagnosticDetail(c, strings),
-                      style: const TextStyle(
-                        color: WeColors.muted,
+                      style: TextStyle(
+                        color: context.colors.muted,
                         fontSize: 12.5,
                       ),
                     ),

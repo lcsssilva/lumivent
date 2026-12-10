@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'we_colors.dart';
+import 'lumivent_colors.dart';
 import 'sparkline_painter.dart';
 
 /// Minimal line chart for short histories. The newest reading is at the right
@@ -11,7 +11,7 @@ class Sparkline extends StatelessWidget {
     super.key,
     required this.values,
     this.capacity = 300,
-    this.color = WeColors.accent,
+    this.color,
     this.height = 40,
     this.min,
     this.max,
@@ -19,7 +19,7 @@ class Sparkline extends StatelessWidget {
 
   final List<double?> values;
   final int capacity;
-  final Color color;
+  final Color? color;
   final double height;
 
   /// Fixed scale (for example, 0–100%). Without it, uses the data range.
@@ -30,7 +30,13 @@ class Sparkline extends StatelessWidget {
     height: height,
     width: double.infinity,
     child: CustomPaint(
-      painter: SparklinePainter(values, capacity, color, min, max),
+      painter: SparklinePainter(
+        values,
+        capacity,
+        color ?? context.colors.accent,
+        min,
+        max,
+      ),
     ),
   );
 }

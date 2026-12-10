@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/i18n/app_strings_scope.dart';
-import '../../../../core/ui/we_colors.dart';
+import '../../../../core/ui/lumivent_colors.dart';
 import '../../../../core/ui/we_sizes.dart';
 import '../../../preferences/preferences.dart';
 import '../../domain/ssd_info.dart';
@@ -58,10 +58,10 @@ Future<void> showSmartDetails(
   return showDialog<void>(
     context: context,
     builder: (context) => Dialog(
-      backgroundColor: WeColors.surface,
+      backgroundColor: context.colors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(WeSizes.radius),
-        side: const BorderSide(color: WeColors.border),
+        side: BorderSide(color: context.colors.border),
       ),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 560, maxHeight: 640),
@@ -81,7 +81,7 @@ Future<void> showSmartDetails(
               const SizedBox(height: 2),
               Text(
                 '${ssd.controller} · ${s.smartDialogSubtitle}',
-                style: const TextStyle(color: WeColors.muted, fontSize: 12.5),
+                style: TextStyle(color: context.colors.muted, fontSize: 12.5),
               ),
               const SizedBox(height: WeSizes.unit * 2),
               Flexible(
@@ -91,7 +91,7 @@ Future<void> showSmartDetails(
                       for (final (index, (label, value)) in rows.indexed)
                         Container(
                           color: index.isEven
-                              ? WeColors.surface2.withValues(alpha: .5)
+                              ? context.colors.surface2.withValues(alpha: .5)
                               : null,
                           padding: const EdgeInsets.symmetric(
                             horizontal: 12,
@@ -102,7 +102,7 @@ Future<void> showSmartDetails(
                               Expanded(
                                 child: Text(
                                   label,
-                                  style: const TextStyle(color: WeColors.muted),
+                                  style: TextStyle(color: context.colors.muted),
                                 ),
                               ),
                               SelectableText(

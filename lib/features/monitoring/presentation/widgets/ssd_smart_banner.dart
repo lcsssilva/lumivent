@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/i18n/app_strings_scope.dart';
-import '../../../../core/ui/we_colors.dart';
+import '../../../../core/ui/lumivent_colors.dart';
 import '../../../../core/ui/we_sizes.dart';
 import '../../domain/ssd_info.dart';
 import '../ssd_error_text.dart';
@@ -21,14 +21,14 @@ class SsdSmartBanner extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: WeSizes.unit * 1.5),
       padding: const EdgeInsets.all(WeSizes.unit * 1.5),
       decoration: BoxDecoration(
-        color: WeColors.warn.withValues(alpha: .1),
-        border: Border.all(color: WeColors.warn.withValues(alpha: .4)),
+        color: context.colors.warn.withValues(alpha: .1),
+        border: Border.all(color: context.colors.warn.withValues(alpha: .4)),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.info_outline, color: WeColors.warn, size: 20),
+          Icon(Icons.info_outline, color: context.colors.warn, size: 20),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -38,7 +38,7 @@ class SsdSmartBanner extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   reasons.join(' · '),
-                  style: const TextStyle(color: WeColors.muted, fontSize: 12.5),
+                  style: TextStyle(color: context.colors.muted, fontSize: 12.5),
                 ),
               ],
             ),

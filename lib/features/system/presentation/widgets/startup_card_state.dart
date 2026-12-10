@@ -29,9 +29,9 @@ class _StartupCardState extends State<StartupCard>
           children: [
             Text(s.systemdUnit(location)),
             if (state?.stale ?? false)
-              Text(s.staleUnit, style: const TextStyle(color: WeColors.warn)),
+              Text(s.staleUnit, style: TextStyle(color: context.colors.warn)),
             if (errorText != null)
-              Text(errorText, style: const TextStyle(color: WeColors.danger)),
+              Text(errorText, style: TextStyle(color: context.colors.danger)),
           ],
         ),
         control: Switch(

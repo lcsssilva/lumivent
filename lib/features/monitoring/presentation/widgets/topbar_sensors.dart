@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/ui/we_colors.dart';
+import '../../../../core/ui/lumivent_colors.dart';
 import '../../../../core/ui/we_sizes.dart';
 import '../../../preferences/preferences.dart';
 import '../../domain/metrics.dart';
@@ -30,7 +30,7 @@ class TopbarSensors extends StatelessWidget {
           if (i > 0) const SizedBox(width: WeSizes.unit * 2),
           Text(
             label,
-            style: const TextStyle(color: WeColors.muted, fontSize: 12.5),
+            style: TextStyle(color: context.colors.muted, fontSize: 12.5),
           ),
           const SizedBox(width: 6),
           Text(

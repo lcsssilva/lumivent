@@ -35,13 +35,13 @@ class _LightingViewState extends ConsumerState<LightingView>
       key: const ValueKey('argb-off-banner'),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
       decoration: BoxDecoration(
-        color: WeColors.warn.withValues(alpha: .1),
-        border: Border.all(color: WeColors.warn.withValues(alpha: .4)),
+        color: context.colors.warn.withValues(alpha: .1),
+        border: Border.all(color: context.colors.warn.withValues(alpha: .4)),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
         children: [
-          const Icon(Icons.lightbulb_outline, size: 16, color: WeColors.warn),
+          Icon(Icons.lightbulb_outline, size: 16, color: context.colors.warn),
           const SizedBox(width: 8),
           Expanded(child: Text(l.allArgbOff)),
           TextButton(
@@ -100,10 +100,10 @@ class _LightingViewState extends ConsumerState<LightingView>
               Expanded(child: Text(l.useHardwareEffects)),
               Tooltip(
                 message: l.hardwareEffectsHint,
-                child: const Icon(
+                child: Icon(
                   Icons.info_outline,
                   size: 16,
-                  color: WeColors.muted,
+                  color: context.colors.muted,
                 ),
               ),
               const SizedBox(width: 8),
@@ -167,8 +167,8 @@ class _LightingViewState extends ConsumerState<LightingView>
                             children: [
                               Text(
                                 l.effectLibrary,
-                                style: const TextStyle(
-                                  color: WeColors.muted,
+                                style: TextStyle(
+                                  color: context.colors.muted,
                                   fontSize: 12.5,
                                 ),
                               ),
@@ -205,8 +205,8 @@ class _LightingViewState extends ConsumerState<LightingView>
                                 Text(
                                   l.importEffectsHint,
                                   key: const Key('no-installed-effects'),
-                                  style: const TextStyle(
-                                    color: WeColors.muted,
+                                  style: TextStyle(
+                                    color: context.colors.muted,
                                     fontSize: 12,
                                   ),
                                 ),

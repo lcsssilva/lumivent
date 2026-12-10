@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/i18n/app_strings_scope.dart';
-import '../../../../core/ui/we_colors.dart';
+import '../../../../core/ui/lumivent_colors.dart';
 import '../../../../core/ui/we_sizes.dart';
 import '../../../../core/ui/we_card.dart';
 import '../../domain/device_snapshot.dart';
@@ -37,7 +37,7 @@ class DevicesCard extends StatelessWidget {
               padding: const EdgeInsets.all(WeSizes.unit * 2),
               child: Text(
                 s.detectingDevices,
-                style: const TextStyle(color: WeColors.muted),
+                style: TextStyle(color: context.colors.muted),
               ),
             )
           : Column(

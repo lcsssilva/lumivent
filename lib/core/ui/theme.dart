@@ -1,44 +1,65 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'we_colors.dart';
+import 'lumivent_colors.dart';
 import 'we_sizes.dart';
 
-/// Builds the single theme of the app.
+/// Builds the theme of the app for [brightness].
 ///
 /// The interface is a desktop tool: no tap ripples, visible scrollbars, hover
 /// feedback on every clickable surface, and an accent focus ring, so the
 /// keyboard and the mouse behave like the rest of the Linux desktop.
-ThemeData buildTheme() {
-  final scheme = ColorScheme.dark(
-    primary: WeColors.accent,
-    onPrimary: Colors.white,
-    secondary: WeColors.accentHover,
-    onSecondary: Colors.white,
-    surface: WeColors.surface,
-    onSurface: WeColors.text,
-    onSurfaceVariant: WeColors.muted,
-    surfaceContainerLowest: WeColors.bg,
-    surfaceContainerLow: WeColors.surface,
-    surfaceContainer: WeColors.surface,
-    surfaceContainerHigh: WeColors.surface2,
-    surfaceContainerHighest: WeColors.surface2,
-    outline: WeColors.border,
-    outlineVariant: WeColors.border,
-    error: WeColors.danger,
-  );
+ThemeData buildTheme(Brightness brightness) {
+  final c = LumiventColors.of(brightness);
+  final dark = brightness == Brightness.dark;
+  final scheme = dark
+      ? ColorScheme.dark(
+          primary: c.accent,
+          onPrimary: Colors.white,
+          secondary: c.accentHover,
+          onSecondary: Colors.white,
+          surface: c.surface,
+          onSurface: c.text,
+          onSurfaceVariant: c.muted,
+          surfaceContainerLowest: c.bg,
+          surfaceContainerLow: c.surface,
+          surfaceContainer: c.surface,
+          surfaceContainerHigh: c.surface2,
+          surfaceContainerHighest: c.surface2,
+          outline: c.border,
+          outlineVariant: c.border,
+          error: c.danger,
+        )
+      : ColorScheme.light(
+          primary: c.accent,
+          onPrimary: Colors.white,
+          secondary: c.accentHover,
+          onSecondary: Colors.white,
+          surface: c.surface,
+          onSurface: c.text,
+          onSurfaceVariant: c.muted,
+          surfaceContainerLowest: c.bg,
+          surfaceContainerLow: c.surface,
+          surfaceContainer: c.surface,
+          surfaceContainerHigh: c.surface2,
+          surfaceContainerHighest: c.surface2,
+          outline: c.border,
+          outlineVariant: c.border,
+          error: c.danger,
+        );
   final base = ThemeData(
     useMaterial3: true,
-    brightness: Brightness.dark,
+    brightness: brightness,
     colorScheme: scheme,
     fontFamily: 'Inter',
-    scaffoldBackgroundColor: WeColors.bg,
-    canvasColor: WeColors.surface,
-    dividerColor: WeColors.border,
-    hoverColor: Colors.white.withValues(alpha: .04),
-    highlightColor: Colors.white.withValues(alpha: .06),
-    focusColor: WeColors.accent.withValues(alpha: .28),
+    scaffoldBackgroundColor: c.bg,
+    canvasColor: c.surface,
+    dividerColor: c.border,
+    hoverColor: c.text.withValues(alpha: .05),
+    highlightColor: c.text.withValues(alpha: .07),
+    focusColor: c.accent.withValues(alpha: .28),
     splashFactory: NoSplash.splashFactory,
     visualDensity: VisualDensity.standard,
+    extensions: [c],
   );
   final shape = RoundedRectangleBorder(
     borderRadius: BorderRadius.circular(WeSizes.radius),
@@ -46,9 +67,9 @@ ThemeData buildTheme() {
   final popupShape = RoundedRectangleBorder(
     borderRadius: BorderRadius.circular(8),
   );
-  final popupSide = const BorderSide(color: WeColors.border);
+  final popupSide = BorderSide(color: c.border);
   final menuStyle = MenuStyle(
-    backgroundColor: const WidgetStatePropertyAll(WeColors.surface2),
+    backgroundColor: WidgetStatePropertyAll(c.surface2),
     surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
     side: WidgetStatePropertyAll<BorderSide?>(popupSide),
     shape: WidgetStatePropertyAll(popupShape),
@@ -58,23 +79,16 @@ ThemeData buildTheme() {
     ),
   );
   return base.copyWith(
-    textTheme: base.textTheme.apply(
-      bodyColor: WeColors.text,
-      displayColor: WeColors.text,
-    ),
-    dividerTheme: const DividerThemeData(
-      color: WeColors.border,
-      thickness: 1,
-      space: 1,
-    ),
+    textTheme: base.textTheme.apply(bodyColor: c.text, displayColor: c.text),
+    dividerTheme: DividerThemeData(color: c.border, thickness: 1, space: 1),
     cardTheme: CardThemeData(
-      color: WeColors.surface,
+      color: c.surface,
       elevation: 0,
       margin: EdgeInsets.zero,
-      shape: shape.copyWith(side: const BorderSide(color: WeColors.border)),
+      shape: shape.copyWith(side: BorderSide(color: c.border)),
     ),
     dialogTheme: DialogThemeData(
-      backgroundColor: WeColors.surface,
+      backgroundColor: c.surface,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       shape: RoundedRectangleBorder(
@@ -83,32 +97,32 @@ ThemeData buildTheme() {
       ),
     ),
     snackBarTheme: SnackBarThemeData(
-      backgroundColor: WeColors.surface2,
-      contentTextStyle: const TextStyle(color: WeColors.text, fontSize: 13),
-      actionTextColor: WeColors.accentHover,
+      backgroundColor: c.surface2,
+      contentTextStyle: TextStyle(color: c.text, fontSize: 13),
+      actionTextColor: c.accentHover,
       behavior: SnackBarBehavior.floating,
       elevation: 0,
       shape: popupShape,
     ),
     tooltipTheme: TooltipThemeData(
       decoration: BoxDecoration(
-        color: WeColors.surface2,
-        border: Border.all(color: WeColors.border),
+        color: c.surface2,
+        border: Border.all(color: c.border),
         borderRadius: BorderRadius.circular(8),
       ),
-      textStyle: const TextStyle(color: WeColors.text, fontSize: 12),
+      textStyle: TextStyle(color: c.text, fontSize: 12),
     ),
     popupMenuTheme: PopupMenuThemeData(
-      color: WeColors.surface2,
+      color: c.surface2,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       shape: popupShape,
-      textStyle: const TextStyle(color: WeColors.text, fontSize: 13),
+      textStyle: TextStyle(color: c.text, fontSize: 13),
     ),
     menuTheme: MenuThemeData(style: menuStyle),
     dropdownMenuTheme: DropdownMenuThemeData(
       menuStyle: menuStyle,
-      inputDecorationTheme: _inputDecoration(),
+      inputDecorationTheme: _inputDecoration(c),
     ),
     scrollbarTheme: ScrollbarThemeData(
       thickness: const WidgetStatePropertyAll(8),
@@ -118,91 +132,81 @@ ThemeData buildTheme() {
         (states) =>
             states.contains(WidgetState.hovered) ||
                 states.contains(WidgetState.dragged)
-            ? WeColors.muted
-            : WeColors.border,
+            ? c.muted
+            : c.border,
       ),
       trackColor: const WidgetStatePropertyAll(Colors.transparent),
       trackBorderColor: const WidgetStatePropertyAll(Colors.transparent),
     ),
     textSelectionTheme: TextSelectionThemeData(
-      cursorColor: WeColors.accent,
-      selectionColor: WeColors.accent.withValues(alpha: .35),
-      selectionHandleColor: WeColors.accent,
+      cursorColor: c.accent,
+      selectionColor: c.accent.withValues(alpha: .35),
+      selectionHandleColor: c.accent,
     ),
-    inputDecorationTheme: _inputDecoration(),
+    inputDecorationTheme: _inputDecoration(c),
     switchTheme: SwitchThemeData(
       thumbColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.selected) ? Colors.white : WeColors.muted,
+        (s) => s.contains(WidgetState.selected) ? Colors.white : c.muted,
       ),
       trackColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.selected)
-            ? WeColors.accent
-            : WeColors.surface2,
+        (s) => s.contains(WidgetState.selected) ? c.accent : c.surface2,
       ),
       trackOutlineColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.selected)
-            ? WeColors.accent
-            : WeColors.border,
+        (s) => s.contains(WidgetState.selected) ? c.accent : c.border,
       ),
     ),
     checkboxTheme: CheckboxThemeData(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
-      side: const BorderSide(color: WeColors.border),
+      side: BorderSide(color: c.border),
       fillColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.selected)
-            ? WeColors.accent
-            : Colors.transparent,
+        (s) => s.contains(WidgetState.selected) ? c.accent : Colors.transparent,
       ),
       checkColor: const WidgetStatePropertyAll(Colors.white),
     ),
     radioTheme: RadioThemeData(
       fillColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.selected)
-            ? WeColors.accent
-            : WeColors.border,
+        (s) => s.contains(WidgetState.selected) ? c.accent : c.border,
       ),
     ),
-    sliderTheme: const SliderThemeData(
-      activeTrackColor: WeColors.accent,
-      inactiveTrackColor: WeColors.border,
-      thumbColor: WeColors.accentHover,
-      overlayColor: Color(0x245B8CFF),
+    sliderTheme: SliderThemeData(
+      activeTrackColor: c.accent,
+      inactiveTrackColor: c.border,
+      thumbColor: c.accentHover,
+      overlayColor: c.accent.withValues(alpha: .14),
       trackHeight: 4,
     ),
-    progressIndicatorTheme: const ProgressIndicatorThemeData(
-      color: WeColors.accent,
-      linearTrackColor: WeColors.surface2,
-      circularTrackColor: WeColors.surface2,
+    progressIndicatorTheme: ProgressIndicatorThemeData(
+      color: c.accent,
+      linearTrackColor: c.surface2,
+      circularTrackColor: c.surface2,
     ),
     iconButtonTheme: IconButtonThemeData(
       style: ButtonStyle(
         foregroundColor: WidgetStateProperty.resolveWith(
           (s) => s.contains(WidgetState.disabled)
-              ? WeColors.muted.withValues(alpha: .5)
+              ? c.muted.withValues(alpha: .5)
               : s.contains(WidgetState.hovered)
-              ? WeColors.text
-              : WeColors.muted,
+              ? c.text
+              : c.muted,
         ),
       ),
     ),
-    listTileTheme: const ListTileThemeData(
-      textColor: WeColors.text,
-      iconColor: WeColors.muted,
-      selectedColor: WeColors.accentHover,
-      selectedTileColor: Color(0x245B8CFF),
+    listTileTheme: ListTileThemeData(
+      textColor: c.text,
+      iconColor: c.muted,
+      selectedColor: c.accentHover,
+      selectedTileColor: c.accent.withValues(alpha: .14),
     ),
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: ButtonStyle(
-        side: const WidgetStatePropertyAll(BorderSide(color: WeColors.border)),
+        side: WidgetStatePropertyAll(BorderSide(color: c.border)),
         backgroundColor: WidgetStateProperty.resolveWith(
           (s) => s.contains(WidgetState.selected)
-              ? WeColors.accent.withValues(alpha: .18)
+              ? c.accent.withValues(alpha: .18)
               : null,
         ),
         foregroundColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.selected)
-              ? WeColors.accentHover
-              : WeColors.text,
+          (s) => s.contains(WidgetState.selected) ? c.accentHover : c.text,
         ),
       ),
     ),
@@ -211,36 +215,37 @@ ThemeData buildTheme() {
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-        foregroundColor: WeColors.text,
-        side: const BorderSide(color: WeColors.border),
+        foregroundColor: c.text,
+        side: BorderSide(color: c.border),
         shape: popupShape,
       ),
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
-        foregroundColor: WeColors.accentHover,
+        foregroundColor: c.accentHover,
         shape: popupShape,
       ),
     ),
   );
 }
 
-InputDecorationThemeData _inputDecoration() => InputDecorationThemeData(
-  filled: true,
-  fillColor: WeColors.surface2,
-  isDense: true,
-  contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-  hintStyle: const TextStyle(color: WeColors.muted),
-  border: OutlineInputBorder(
-    borderRadius: BorderRadius.circular(8),
-    borderSide: const BorderSide(color: WeColors.border),
-  ),
-  enabledBorder: OutlineInputBorder(
-    borderRadius: BorderRadius.circular(8),
-    borderSide: const BorderSide(color: WeColors.border),
-  ),
-  focusedBorder: OutlineInputBorder(
-    borderRadius: BorderRadius.circular(8),
-    borderSide: const BorderSide(color: WeColors.accent),
-  ),
-);
+InputDecorationThemeData _inputDecoration(LumiventColors c) =>
+    InputDecorationThemeData(
+      filled: true,
+      fillColor: c.surface2,
+      isDense: true,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      hintStyle: TextStyle(color: c.muted),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(8),
+        borderSide: BorderSide(color: c.border),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(8),
+        borderSide: BorderSide(color: c.border),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(8),
+        borderSide: BorderSide(color: c.accent),
+      ),
+    );

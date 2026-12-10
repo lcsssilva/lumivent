@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/i18n/app_strings.dart';
 import '../../../../core/i18n/app_strings_scope.dart';
-import '../../../../core/ui/we_colors.dart';
+import '../../../../core/ui/lumivent_colors.dart';
 import '../../../../core/ui/we_card.dart';
 import '../../application/effects/html_effect_runner.dart';
 import '../../application/effects/html_effect_status.dart';
@@ -64,7 +64,7 @@ class HtmlEffectPanel extends StatelessWidget {
                 Text(
                   _htmlIssue(strings, status),
                   key: const ValueKey('html-effect-status'),
-                  style: const TextStyle(color: WeColors.warn, fontSize: 12),
+                  style: TextStyle(color: context.colors.warn, fontSize: 12),
                 ),
               ],
               if (status.effectId == effectId && status.running) ...[
@@ -74,7 +74,7 @@ class HtmlEffectPanel extends StatelessWidget {
                     strings.decimal(status.fps, 0),
                     strings.decimal(status.frameMs, 1),
                   ),
-                  style: const TextStyle(color: WeColors.muted, fontSize: 12),
+                  style: TextStyle(color: context.colors.muted, fontSize: 12),
                 ),
               ],
               const SizedBox(height: 8),

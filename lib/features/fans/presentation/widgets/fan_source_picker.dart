@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/ui/we_colors.dart';
+import '../../../../core/ui/lumivent_colors.dart';
 import '../../../../core/ui/we_sizes.dart';
 import '../../domain/fan_group.dart';
 
@@ -35,7 +35,7 @@ class FanSourcePicker extends StatelessWidget {
                 const SizedBox(width: WeSizes.unit * 1.5),
                 Text(
                   o.value,
-                  style: const TextStyle(color: WeColors.muted, fontSize: 12.5),
+                  style: TextStyle(color: context.colors.muted, fontSize: 12.5),
                 ),
               ],
             ),

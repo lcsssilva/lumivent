@@ -21,6 +21,17 @@ class SettingsStringsEn extends SettingsStrings {
   @override
   String get temperatureUnit => 'Temperature unit';
   @override
+  String get theme => 'Theme';
+  @override
+  String get themeHint =>
+      'Follow the desktop or keep one palette; both work in every page.';
+  @override
+  String get themeSystem => 'System';
+  @override
+  String get themeLight => 'Light';
+  @override
+  String get themeDark => 'Dark';
+  @override
   String get effectsFps => 'Effect frames per second';
   @override
   String get effectsFpsHint => 'The AL V2 hub accepts at most ~15 FPS.';

@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../i18n/app_strings_scope.dart';
 import 'status_dot.dart';
 import 'status_pill.dart';
-import 'we_colors.dart';
+import 'lumivent_colors.dart';
 import 'we_sizes.dart';
 import 'we_card.dart';
 
@@ -26,7 +26,7 @@ class PhasePlaceholder extends StatelessWidget {
             title: s.underConstruction,
             trailing: StatusPill(
               label: s.phase(phase),
-              color: WeColors.accentHover,
+              color: context.colors.accentHover,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -37,15 +37,15 @@ class PhasePlaceholder extends StatelessWidget {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Padding(
+                        Padding(
                           padding: EdgeInsets.only(top: 6),
-                          child: StatusDot(WeColors.border, size: 6),
+                          child: StatusDot(context.colors.border, size: 6),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(
                             item,
-                            style: const TextStyle(color: WeColors.muted),
+                            style: TextStyle(color: context.colors.muted),
                           ),
                         ),
                       ],

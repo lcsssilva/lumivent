@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/i18n/app_strings.dart';
 import '../../../../core/i18n/app_strings_scope.dart';
 import '../../../../core/ui/status_dot.dart';
-import '../../../../core/ui/we_colors.dart';
+import '../../../../core/ui/lumivent_colors.dart';
 import '../../application/status/light_output_state.dart';
 import '../../application/status/light_output_status.dart';
 import '../../domain/light_device.dart';
@@ -47,16 +47,16 @@ class DeviceItem extends StatelessWidget {
     final l = strings.lighting;
 
     final (Color dot, String tip) = !supported
-        ? (WeColors.muted, l.unsupported)
+        ? (context.colors.muted, l.unsupported)
         : switch (status?.state) {
-            null => (WeColors.muted, l.waitingStatus),
-            LightOutputState.ok => (WeColors.ok, l.working),
+            null => (context.colors.muted, l.waitingStatus),
+            LightOutputState.ok => (context.colors.ok, l.working),
             LightOutputState.unavailable => (
-              WeColors.danger,
+              context.colors.danger,
               _outputDetail(strings, status!),
             ),
             LightOutputState.unsupported => (
-              WeColors.muted,
+              context.colors.muted,
               _outputDetail(strings, status!),
             ),
           };
@@ -66,9 +66,9 @@ class DeviceItem extends StatelessWidget {
       child: Container(
         key: ValueKey('device-${id.name}'),
         decoration: BoxDecoration(
-          color: selected ? WeColors.accent.withValues(alpha: .12) : null,
+          color: selected ? context.colors.accent.withValues(alpha: .12) : null,
           border: Border.all(
-            color: selected ? WeColors.accent : Colors.transparent,
+            color: selected ? context.colors.accent : Colors.transparent,
           ),
           borderRadius: BorderRadius.circular(10),
         ),
@@ -121,8 +121,8 @@ class DeviceItem extends StatelessWidget {
                     padding: const EdgeInsets.only(left: 24),
                     child: Text(
                       l.unsupported,
-                      style: const TextStyle(
-                        color: WeColors.muted,
+                      style: TextStyle(
+                        color: context.colors.muted,
                         fontSize: 12,
                       ),
                     ),
@@ -133,8 +133,8 @@ class DeviceItem extends StatelessWidget {
                       padding: const EdgeInsets.only(left: 24, bottom: 2),
                       child: Text(
                         l.unavailable,
-                        style: const TextStyle(
-                          color: WeColors.danger,
+                        style: TextStyle(
+                          color: context.colors.danger,
                           fontSize: 12,
                         ),
                       ),
@@ -145,8 +145,8 @@ class DeviceItem extends StatelessWidget {
                       child: Text(
                         l.autoHardware,
                         key: const Key('auto-badge'),
-                        style: const TextStyle(
-                          color: WeColors.muted,
+                        style: TextStyle(
+                          color: context.colors.muted,
                           fontSize: 12,
                         ),
                       ),

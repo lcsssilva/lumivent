@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/i18n/app_strings_scope.dart';
-import '../../../../core/ui/we_colors.dart';
+import '../../../../core/ui/lumivent_colors.dart';
 
 /// Shown when the installed-effect library has no effects.
 class ExploreEmptyState extends StatelessWidget {
@@ -14,10 +14,10 @@ class ExploreEmptyState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(
+          Icon(
             Icons.auto_awesome_outlined,
             size: 42,
-            color: WeColors.muted,
+            color: context.colors.muted,
           ),
           const SizedBox(height: 12),
           Text(
@@ -30,7 +30,7 @@ class ExploreEmptyState extends StatelessWidget {
             child: Text(
               explore.noEffectsBody,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: WeColors.muted, fontSize: 12.5),
+              style: TextStyle(color: context.colors.muted, fontSize: 12.5),
             ),
           ),
         ],

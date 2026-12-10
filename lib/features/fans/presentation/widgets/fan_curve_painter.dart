@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/i18n/app_strings.dart';
-import '../../../../core/ui/we_colors.dart';
+import '../../../../core/ui/lumivent_colors.dart';
 import '../../domain/fan_group_config.dart';
 import 'fan_curve_live.dart';
 import 'fan_curve_plot.dart';
@@ -13,6 +13,7 @@ class FanCurvePainter extends CustomPainter {
     this.plot,
     this.dragging,
     this.strings,
+    this.colors,
   );
 
   final FanGroupConfig group;
@@ -20,6 +21,7 @@ class FanCurvePainter extends CustomPainter {
   final FanCurvePlot plot;
   final int? dragging;
   final AppStrings strings;
+  final LumiventColors colors;
 
   double _pct(num rpm) =>
       (rpm / group.size.maxRpm * 100).clamp(0, 100).toDouble();
@@ -28,13 +30,17 @@ class FanCurvePainter extends CustomPainter {
     Canvas canvas,
     String s,
     Offset at, {
-    Color color = WeColors.muted,
+    Color? color,
     TextAlign align = TextAlign.left,
   }) {
     final tp = TextPainter(
       text: TextSpan(
         text: s,
-        style: TextStyle(fontFamily: 'Inter', color: color, fontSize: 11),
+        style: TextStyle(
+          fontFamily: 'Inter',
+          color: color ?? colors.muted,
+          fontSize: 11,
+        ),
       ),
       textDirection: TextDirection.ltr,
     )..layout();
@@ -50,7 +56,7 @@ class FanCurvePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final r = plot.rect;
     final grid = Paint()
-      ..color = WeColors.border
+      ..color = colors.border
       ..strokeWidth = 1;
 
     // Grid and axes.
@@ -78,12 +84,7 @@ class FanCurvePainter extends CustomPainter {
         Offset(r.right + 6, y),
       );
     }
-    _text(
-      canvas,
-      'rpm',
-      Offset(r.right + 6, r.top - 16),
-      color: WeColors.muted,
-    );
+    _text(canvas, 'rpm', Offset(r.right + 6, r.top - 16), color: colors.muted);
 
     canvas.save();
     canvas.clipRect(r.inflate(2));
@@ -98,7 +99,7 @@ class FanCurvePainter extends CustomPainter {
       canvas.drawPath(
         path,
         Paint()
-          ..color = WeColors.ok.withValues(alpha: .45)
+          ..color = colors.ok.withValues(alpha: .45)
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1,
       );
@@ -118,12 +119,12 @@ class FanCurvePainter extends CustomPainter {
         ..close();
       canvas.drawPath(
         fill,
-        Paint()..color = WeColors.accent.withValues(alpha: .10),
+        Paint()..color = colors.accent.withValues(alpha: .10),
       );
       canvas.drawPath(
         curve,
         Paint()
-          ..color = WeColors.accent
+          ..color = colors.accent
           ..style = PaintingStyle.stroke
           ..strokeWidth = 2
           ..strokeJoin = StrokeJoin.round,
@@ -138,7 +139,7 @@ class FanCurvePainter extends CustomPainter {
         Offset(x, r.top),
         Offset(x, r.bottom),
         Paint()
-          ..color = WeColors.warn.withValues(alpha: .7)
+          ..color = colors.warn.withValues(alpha: .7)
           ..strokeWidth = 1.5,
       );
     }
@@ -150,7 +151,7 @@ class FanCurvePainter extends CustomPainter {
         canvas,
         live.tempLabel!,
         Offset(x, r.top - 16),
-        color: WeColors.warn,
+        color: colors.warn,
         align: TextAlign.center,
       );
     }
@@ -159,11 +160,11 @@ class FanCurvePainter extends CustomPainter {
     for (final (i, p) in group.points.indexed) {
       final o = plot.toOffset(p);
       final active = dragging == i;
-      canvas.drawCircle(o, active ? 9 : 7, Paint()..color = WeColors.surface);
+      canvas.drawCircle(o, active ? 9 : 7, Paint()..color = colors.surface);
       canvas.drawCircle(
         o,
         active ? 7 : 5.5,
-        Paint()..color = active ? WeColors.accentHover : WeColors.accent,
+        Paint()..color = active ? colors.accentHover : colors.accent,
       );
     }
 
@@ -171,12 +172,12 @@ class FanCurvePainter extends CustomPainter {
     final rpm = live.rpm;
     if (t != null && rpm != null) {
       final o = Offset(plot.x(t.clamp(0, 100)), plot.y(_pct(rpm)));
-      canvas.drawCircle(o, 5, Paint()..color = WeColors.ok);
+      canvas.drawCircle(o, 5, Paint()..color = colors.ok);
       canvas.drawCircle(
         o,
         5,
         Paint()
-          ..color = WeColors.surface
+          ..color = colors.surface
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.5,
       );
@@ -187,9 +188,9 @@ class FanCurvePainter extends CustomPainter {
       final tp = TextPainter(
         text: TextSpan(
           text: label,
-          style: const TextStyle(
+          style: TextStyle(
             fontFamily: 'Inter',
-            color: WeColors.text,
+            color: colors.text,
             fontSize: 11.5,
           ),
         ),
@@ -202,12 +203,12 @@ class FanCurvePainter extends CustomPainter {
       final rect = Rect.fromLTWH(left, top, box.width, box.height);
       canvas.drawRRect(
         RRect.fromRectAndRadius(rect, const Radius.circular(6)),
-        Paint()..color = WeColors.surface2,
+        Paint()..color = colors.surface2,
       );
       canvas.drawRRect(
         RRect.fromRectAndRadius(rect, const Radius.circular(6)),
         Paint()
-          ..color = WeColors.border
+          ..color = colors.border
           ..style = PaintingStyle.stroke,
       );
       tp.paint(canvas, rect.topLeft + const Offset(8, 4));

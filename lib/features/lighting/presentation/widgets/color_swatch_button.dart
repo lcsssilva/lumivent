@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/ui/we_colors.dart';
+import '../../../../core/ui/lumivent_colors.dart';
 import '../../domain/rgb.dart';
 import 'color_picker.dart';
 import '../rgb_color.dart';
@@ -29,7 +29,7 @@ class ColorSwatchButton extends StatelessWidget {
         decoration: BoxDecoration(
           color: toColor(color),
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: WeColors.border),
+          border: Border.all(color: context.colors.border),
         ),
       ),
     ),

@@ -30,6 +30,11 @@ Preferences decodePreferences(JsonMap json) {
             .where((l) => l.name == json['language'])
             .firstOrNull ??
         defaults.language,
+    themeMode:
+        AppThemeMode.values
+            .where((m) => m.name == json['themeMode'])
+            .firstOrNull ??
+        defaults.themeMode,
   );
 }
 
@@ -38,4 +43,5 @@ JsonMap encodePreferences(Preferences preferences) => {
   'temperatureUnit': preferences.temperatureUnit.name,
   'effectsFps': preferences.effectsFps,
   'language': preferences.language.name,
+  'themeMode': preferences.themeMode.name,
 };

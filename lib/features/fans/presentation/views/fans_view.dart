@@ -5,7 +5,7 @@ import '../../../../core/i18n/app_strings.dart';
 import '../../../../core/i18n/app_strings_scope.dart';
 import '../../../../core/ui/setting_row.dart';
 import '../../../../core/ui/we_card.dart';
-import '../../../../core/ui/we_colors.dart';
+import '../../../../core/ui/lumivent_colors.dart';
 import '../../../../core/ui/we_sizes.dart';
 import '../../../monitoring/monitoring.dart';
 import '../../domain/fan_curve.dart';
@@ -47,9 +47,14 @@ class FansView extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _groupsHeaderRow(strings, ui, onApplyAll: applyToAll),
+          _groupsHeaderRow(context, strings, ui, onApplyAll: applyToAll),
           const SizedBox(height: WeSizes.unit * 1.5),
-          _groupTilesRow(strings, ui, onGroupTap: viewModel.selectGroup),
+          _groupTilesRow(
+            context,
+            strings,
+            ui,
+            onGroupTap: viewModel.selectGroup,
+          ),
           const SizedBox(height: WeSizes.unit * 2),
           WeCard(
             child: FanGroupHeader(
@@ -63,9 +68,9 @@ class FansView extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: WeSizes.unit * 2),
-          _speedCurveCard(strings, ui, viewModel),
+          _speedCurveCard(context, strings, ui, viewModel),
           const SizedBox(height: WeSizes.unit * 2),
-          _groupOptionsCard(strings, ui, viewModel),
+          _groupOptionsCard(context, strings, ui, viewModel),
         ],
       ),
     );
@@ -86,6 +91,7 @@ class FansView extends ConsumerWidget {
 
   /// Row with the groups title and the "apply to all" action.
   Widget _groupsHeaderRow(
+    BuildContext context,
     AppStrings strings,
     FansUiState ui, {
     required VoidCallback onApplyAll,
@@ -97,8 +103,8 @@ class FansView extends ConsumerWidget {
         Expanded(
           child: Text(
             f.groupsTitle,
-            style: const TextStyle(
-              color: WeColors.muted,
+            style: TextStyle(
+              color: context.colors.muted,
               fontSize: 13,
               fontWeight: FontWeight.w500,
             ),
@@ -119,6 +125,7 @@ class FansView extends ConsumerWidget {
 
   /// Row with one tile per hub group.
   Widget _groupTilesRow(
+    BuildContext context,
     AppStrings strings,
     FansUiState ui, {
     required ValueChanged<int> onGroupTap,
@@ -145,6 +152,7 @@ class FansView extends ConsumerWidget {
 
   /// Card with the speed curve: preset chips, editor, and drag hint.
   Widget _speedCurveCard(
+    BuildContext context,
     AppStrings strings,
     FansUiState ui,
     FansViewModel viewModel,
@@ -189,7 +197,7 @@ class FansView extends ConsumerWidget {
             group.preset == FanPreset.fixed
                 ? f.dragFixedHint
                 : f.dragHint(FanPresets.maxPoints),
-            style: const TextStyle(color: WeColors.muted, fontSize: 12.5),
+            style: TextStyle(color: context.colors.muted, fontSize: 12.5),
           ),
         ],
       ),
@@ -198,6 +206,7 @@ class FansView extends ConsumerWidget {
 
   /// Card with the group options: start/stop, temperature source, response.
   Widget _groupOptionsCard(
+    BuildContext context,
     AppStrings strings,
     FansUiState ui,
     FansViewModel viewModel,

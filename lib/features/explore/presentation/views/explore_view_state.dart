@@ -20,7 +20,7 @@ class _ExploreViewState extends ConsumerState<ExploreView>
       ..showSnackBar(
         SnackBar(
           content: Text(message),
-          backgroundColor: error ? WeColors.danger : null,
+          backgroundColor: error ? context.colors.danger : null,
           duration: Duration(seconds: error ? 6 : 4),
         ),
       );
@@ -139,7 +139,7 @@ class _ExploreViewState extends ConsumerState<ExploreView>
           const SizedBox(height: 2),
           Text(
             strings.explore.subtitle,
-            style: const TextStyle(color: WeColors.muted, fontSize: 12.5),
+            style: TextStyle(color: context.colors.muted, fontSize: 12.5),
           ),
           const SizedBox(height: WeSizes.unit * 2),
           _buildToolbar(strings.explore),
@@ -228,7 +228,7 @@ class _ExploreViewState extends ConsumerState<ExploreView>
           children: [
             Text(
               '${context.strings.common.technicalDetails}: $error',
-              style: const TextStyle(color: WeColors.muted),
+              style: TextStyle(color: context.colors.muted),
             ),
             const SizedBox(height: 12),
             OutlinedButton(
@@ -248,7 +248,7 @@ class _ExploreViewState extends ConsumerState<ExploreView>
       return Center(
         child: Text(
           explore.noMatch,
-          style: const TextStyle(color: WeColors.muted),
+          style: TextStyle(color: context.colors.muted),
         ),
       );
     }

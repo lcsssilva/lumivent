@@ -43,16 +43,16 @@ class _FanGroupHeaderState extends State<FanGroupHeader> {
     final s = widget.status;
     final pills = <Widget>[
       if (s != null && s.temp == null)
-        StatusPill(label: f.noTemperature, color: WeColors.warn),
+        StatusPill(label: f.noTemperature, color: context.colors.warn),
       if (widget.hubOk == false)
-        StatusPill(label: f.hubUnavailable, color: WeColors.danger),
+        StatusPill(label: f.hubUnavailable, color: context.colors.danger),
     ];
     Widget stat(String label, String value) => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           label,
-          style: const TextStyle(color: WeColors.muted, fontSize: 12),
+          style: TextStyle(color: context.colors.muted, fontSize: 12),
         ),
         const SizedBox(height: 2),
         Text(

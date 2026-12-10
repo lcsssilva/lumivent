@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/i18n/app_strings_scope.dart';
 import '../../../core/ui/status_pill.dart';
-import '../../../core/ui/we_colors.dart';
+import '../../../core/ui/lumivent_colors.dart';
 import '../../../core/ui/we_sizes.dart';
 import '../../../features/lighting/lighting.dart';
 import '../../../features/monitoring/monitoring.dart';
@@ -43,9 +43,9 @@ class TopBar extends StatelessWidget {
     return Container(
       height: WeSizes.topbarHeight,
       padding: const EdgeInsets.symmetric(horizontal: WeSizes.unit * 3),
-      decoration: const BoxDecoration(
-        color: WeColors.bg,
-        border: Border(bottom: BorderSide(color: WeColors.border)),
+      decoration: BoxDecoration(
+        color: context.colors.bg,
+        border: Border(bottom: BorderSide(color: context.colors.border)),
       ),
       child: Row(
         children: [
@@ -68,7 +68,7 @@ class TopBar extends StatelessWidget {
                   route.subtitle(context.strings),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: WeColors.muted, fontSize: 12.5),
+                  style: TextStyle(color: context.colors.muted, fontSize: 12.5),
                 ),
               ],
             ),
@@ -78,7 +78,10 @@ class TopBar extends StatelessWidget {
             const SizedBox(width: WeSizes.unit * 2),
             Tooltip(
               message: s.simulatedDataHint,
-              child: StatusPill(label: s.simulatedData, color: WeColors.warn),
+              child: StatusPill(
+                label: s.simulatedData,
+                color: context.colors.warn,
+              ),
             ),
           ],
           const SizedBox(width: WeSizes.unit * 3),
@@ -88,8 +91,8 @@ class TopBar extends StatelessWidget {
             tooltip: s.settingsTooltip,
             icon: const Icon(Icons.settings_outlined),
             color: route == AppRoute.settings
-                ? WeColors.accentHover
-                : WeColors.muted,
+                ? context.colors.accentHover
+                : context.colors.muted,
             onPressed: () => onRoute(AppRoute.settings),
           ),
         ],

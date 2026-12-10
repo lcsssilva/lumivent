@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/i18n/app_strings_scope.dart';
 import '../../../../core/ui/status_pill.dart';
-import '../../../../core/ui/we_colors.dart';
+import '../../../../core/ui/lumivent_colors.dart';
 import '../../../../core/ui/we_sizes.dart';
 import '../../../preferences/preferences.dart';
 import '../../domain/ssd_info.dart';
@@ -43,7 +43,7 @@ class SsdRow extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.save_outlined, color: WeColors.muted, size: 22),
+              Icon(Icons.save_outlined, color: context.colors.muted, size: 22),
               const SizedBox(width: WeSizes.unit * 2),
               Expanded(
                 child: Column(
@@ -56,8 +56,8 @@ class SsdRow extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       ident,
-                      style: const TextStyle(
-                        color: WeColors.muted,
+                      style: TextStyle(
+                        color: context.colors.muted,
                         fontSize: 12.5,
                       ),
                     ),
@@ -66,10 +66,10 @@ class SsdRow extends StatelessWidget {
               ),
               const SizedBox(width: WeSizes.unit * 2),
               health == null
-                  ? StatusPill(label: s.noSmart, color: WeColors.muted)
+                  ? StatusPill(label: s.noSmart, color: context.colors.muted)
                   : StatusPill(
                       label: healthLabel(health, strings),
-                      color: ssdHealthColor(health),
+                      color: ssdHealthColor(health, context.colors),
                     ),
               const SizedBox(width: WeSizes.unit * 1.5),
               OutlinedButton(
@@ -89,39 +89,59 @@ class SsdRow extends StatelessWidget {
               children: [
                 if (smart != null) SsdLifeTile(smart),
                 _tile(
+                  context,
                   s.temperature,
                   formatTemp(liveTemp ?? smart?.compositeCelsius, unit),
                 ),
                 if (smart != null) ...[
                   _tile(
+                    context,
                     s.powerOnHours,
                     '${strings.grouped(smart.powerOnHours)} h',
                   ),
-                  _tile(s.written, formatStorage(smart.bytesWritten, strings)),
-                  _tile(s.read, formatStorage(smart.bytesRead, strings)),
-                  _tile(s.powerCycles, strings.grouped(smart.powerCycles)),
                   _tile(
+                    context,
+                    s.written,
+                    formatStorage(smart.bytesWritten, strings),
+                  ),
+                  _tile(
+                    context,
+                    s.read,
+                    formatStorage(smart.bytesRead, strings),
+                  ),
+                  _tile(
+                    context,
+                    s.powerCycles,
+                    strings.grouped(smart.powerCycles),
+                  ),
+                  _tile(
+                    context,
                     s.unsafeShutdowns,
                     strings.grouped(smart.unsafeShutdowns),
                   ),
                   _tile(
+                    context,
                     s.mediaErrors,
                     strings.grouped(smart.mediaErrors),
-                    color: smart.mediaErrors > 0 ? WeColors.danger : null,
+                    color: smart.mediaErrors > 0 ? context.colors.danger : null,
                   ),
                   _tile(
+                    context,
                     s.availableSpare,
                     '${smart.availableSpare} %',
                     color: smart.availableSpare <= smart.availableSpareThreshold
-                        ? WeColors.danger
+                        ? context.colors.danger
                         : null,
                   ),
                   _tile(
+                    context,
                     s.criticalWarning,
                     smart.warnings.isEmpty
                         ? strings.common.none
                         : smart.warnings.map(s.smartWarning).join(', '),
-                    color: smart.warnings.isEmpty ? null : WeColors.danger,
+                    color: smart.warnings.isEmpty
+                        ? null
+                        : context.colors.danger,
                   ),
                 ],
               ],
@@ -132,27 +152,31 @@ class SsdRow extends StatelessWidget {
     );
   }
 
-  static Widget _tile(String label, String value, {Color? color}) =>
-      ConstrainedBox(
-        constraints: const BoxConstraints(minWidth: 96),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              label,
-              style: const TextStyle(color: WeColors.muted, fontSize: 12),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              value,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: color,
-              ),
-            ),
-          ],
+  static Widget _tile(
+    BuildContext context,
+    String label,
+    String value, {
+    Color? color,
+  }) => ConstrainedBox(
+    constraints: const BoxConstraints(minWidth: 96),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          label,
+          style: TextStyle(color: context.colors.muted, fontSize: 12),
         ),
-      );
+        const SizedBox(height: 2),
+        Text(
+          value,
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: color,
+          ),
+        ),
+      ],
+    ),
+  );
 }

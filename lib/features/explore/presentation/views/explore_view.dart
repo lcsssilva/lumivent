@@ -9,7 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/i18n/app_strings_scope.dart';
 import '../../../../core/i18n/catalogs/explore_strings.dart';
 import '../../../../core/ui/async_action.dart';
-import '../../../../core/ui/we_colors.dart';
+import '../../../../core/ui/lumivent_colors.dart';
 import '../../../../core/ui/we_sizes.dart';
 import '../../../../core/ui/we_card.dart';
 import '../../../lighting/lighting.dart';

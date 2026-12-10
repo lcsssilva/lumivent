@@ -89,6 +89,7 @@ class _LedCanvasState extends State<LedCanvas> {
                   config: widget.config,
                   selected: widget.selected,
                   time: widget.time,
+                  colors: context.colors,
                   frame: widget.frame,
                 ),
                 size: Size.infinite,

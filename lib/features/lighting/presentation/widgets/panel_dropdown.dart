@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/ui/we_colors.dart';
+import '../../../../core/ui/lumivent_colors.dart';
 
 /// Compact dropdown used by panels; a [value] not in [items] shows as empty.
 class PanelDropdown<T> extends StatelessWidget {
@@ -21,9 +21,9 @@ class PanelDropdown<T> extends StatelessWidget {
     value: items.contains(value) ? value : null,
     isDense: true,
     underline: const SizedBox.shrink(),
-    dropdownColor: WeColors.surface2,
+    dropdownColor: context.colors.surface2,
     borderRadius: BorderRadius.circular(8),
-    style: const TextStyle(fontSize: 13, color: WeColors.text),
+    style: TextStyle(fontSize: 13, color: context.colors.text),
     items: [
       for (final i in items)
         DropdownMenuItem<T>(value: i, child: Text(labelOf(i))),

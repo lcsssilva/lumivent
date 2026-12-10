@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/i18n/app_strings_scope.dart';
-import '../../../../core/ui/we_colors.dart';
+import '../../../../core/ui/lumivent_colors.dart';
 import '../../domain/nvme_smart_log.dart';
 import '../ssd_health_color.dart';
 
@@ -17,7 +17,7 @@ class SsdLifeTile extends StatelessWidget {
       children: [
         Text(
           context.strings.monitoring.remainingLife,
-          style: const TextStyle(color: WeColors.muted, fontSize: 12),
+          style: TextStyle(color: context.colors.muted, fontSize: 12),
         ),
         const SizedBox(height: 2),
         Text(
@@ -30,8 +30,8 @@ class SsdLifeTile extends StatelessWidget {
           child: LinearProgressIndicator(
             value: smart.lifeRemaining / 100,
             minHeight: 4,
-            backgroundColor: WeColors.surface2,
-            color: ssdHealthColor(smart.health),
+            backgroundColor: context.colors.surface2,
+            color: ssdHealthColor(smart.health, context.colors),
           ),
         ),
       ],

@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/i18n/app_strings_scope.dart';
-import '../../../../core/ui/we_colors.dart';
+import '../../../../core/ui/lumivent_colors.dart';
 
 /// Global "ARGB" switch: off means all LEDs are off.
 class ArgbToggle extends StatelessWidget {
@@ -26,8 +26,8 @@ class ArgbToggle extends StatelessWidget {
           padding: const EdgeInsets.only(left: 14, right: 4),
           height: 36,
           decoration: BoxDecoration(
-            color: WeColors.surface,
-            border: Border.all(color: WeColors.border),
+            color: context.colors.surface,
+            border: Border.all(color: context.colors.border),
             borderRadius: BorderRadius.circular(999),
           ),
           child: Row(
@@ -36,7 +36,7 @@ class ArgbToggle extends StatelessWidget {
               Icon(
                 off ? Icons.lightbulb_outline : Icons.lightbulb,
                 size: 16,
-                color: off ? WeColors.muted : WeColors.accentHover,
+                color: off ? context.colors.muted : context.colors.accentHover,
               ),
               const SizedBox(width: 8),
               Text(
@@ -44,7 +44,7 @@ class ArgbToggle extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w500,
-                  color: off ? WeColors.muted : WeColors.text,
+                  color: off ? context.colors.muted : context.colors.text,
                 ),
               ),
               const SizedBox(width: 4),

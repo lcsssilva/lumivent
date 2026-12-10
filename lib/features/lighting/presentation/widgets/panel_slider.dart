@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/ui/we_colors.dart';
+import '../../../../core/ui/lumivent_colors.dart';
 
 /// Label + value on one line, slider below. [background] paints a gradient
 /// behind a transparent track (hue slider).
@@ -41,7 +41,7 @@ class PanelSlider extends StatelessWidget {
             Expanded(child: Text(label, style: const TextStyle(fontSize: 13))),
             Text(
               valueText,
-              style: const TextStyle(color: WeColors.muted, fontSize: 12.5),
+              style: TextStyle(color: context.colors.muted, fontSize: 12.5),
             ),
           ],
         ),

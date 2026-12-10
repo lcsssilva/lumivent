@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/i18n/app_strings.dart';
 import '../../../../core/i18n/app_strings_scope.dart';
-import '../../../../core/ui/we_colors.dart';
+import '../../../../core/ui/lumivent_colors.dart';
 import '../../../../core/ui/we_sizes.dart';
 import '../view_models/monitoring_view_model.dart';
 import '../../domain/gpu_fan.dart';
@@ -30,11 +30,11 @@ class MonitoringView extends ConsumerWidget {
             : box.maxWidth >= 720
             ? 2
             : 1;
-        final cpu = (_cpu(v, strings), 1),
-            gpu = (_gpu(v, strings), 1),
-            mem = (_memory(v, strings), 1);
-        final board = (_board(v, strings, cols), cols >= 2 ? 2 : 1),
-            fans = (_alv2(v, strings), 1);
+        final cpu = (_cpu(context, v, strings), 1),
+            gpu = (_gpu(context, v, strings), 1),
+            mem = (_memory(context, v, strings), 1);
+        final board = (_board(context, v, strings, cols), cols >= 2 ? 2 : 1),
+            fans = (_alv2(context, v, strings), 1);
         final cards = cols == 2
             ? [cpu, gpu, mem, fans, board]
             : [cpu, gpu, mem, board, fans];
@@ -95,7 +95,7 @@ class MonitoringView extends ConsumerWidget {
     ];
   }
 
-  Widget _cpu(MonitoringViewModel v, AppStrings strings) {
+  Widget _cpu(BuildContext context, MonitoringViewModel v, AppStrings strings) {
     final s = strings.monitoring;
     return MetricCard(
       title: 'CPU',
@@ -104,7 +104,7 @@ class MonitoringView extends ConsumerWidget {
       caption: 'Tctl',
       series: v.history.series(Metrics.cpuTctl),
       seriesLabel: v.tempLabel,
-      color: WeColors.accent,
+      color: context.colors.accent,
       stats: [
         StatTile(label: 'CCD 1', value: v.temp(Metrics.cpuTccd1)),
         StatTile(
@@ -122,7 +122,7 @@ class MonitoringView extends ConsumerWidget {
     );
   }
 
-  Widget _gpu(MonitoringViewModel v, AppStrings strings) {
+  Widget _gpu(BuildContext context, MonitoringViewModel v, AppStrings strings) {
     final s = strings.monitoring;
     final used = v.now(Metrics.gpuVramUsed),
         total = v.now(Metrics.gpuVramTotal);
@@ -139,7 +139,7 @@ class MonitoringView extends ConsumerWidget {
       caption: s.junction,
       series: v.history.series(Metrics.gpuJunction),
       seriesLabel: v.tempLabel,
-      color: WeColors.ok,
+      color: context.colors.ok,
       stats: [
         StatTile(
           label: s.fan,
@@ -150,7 +150,9 @@ class MonitoringView extends ConsumerWidget {
           },
           series: v.history.series(Metrics.gpuFan),
           min: 0,
-          color: fan == GpuFanState.stoppedHot ? WeColors.danger : WeColors.ok,
+          color: fan == GpuFanState.stoppedHot
+              ? context.colors.danger
+              : context.colors.ok,
         ),
         StatTile(label: s.edge, value: v.temp(Metrics.gpuEdge)),
         StatTile(label: s.memoryLabel, value: v.temp(Metrics.gpuMem)),
@@ -160,7 +162,7 @@ class MonitoringView extends ConsumerWidget {
           series: v.history.series(Metrics.gpuUsage),
           min: 0,
           max: 100,
-          color: WeColors.ok,
+          color: context.colors.ok,
         ),
         StatTile(
           label: s.clock,
@@ -171,7 +173,7 @@ class MonitoringView extends ConsumerWidget {
           value: v.metric(Metrics.gpuPower, MetricUnit.watts, strings),
           series: v.history.series(Metrics.gpuPower),
           min: 0,
-          color: WeColors.ok,
+          color: context.colors.ok,
         ),
         if (used != null && total != null)
           StatTile(
@@ -184,7 +186,11 @@ class MonitoringView extends ConsumerWidget {
     );
   }
 
-  Widget _memory(MonitoringViewModel v, AppStrings strings) {
+  Widget _memory(
+    BuildContext context,
+    MonitoringViewModel v,
+    AppStrings strings,
+  ) {
     final s = strings.monitoring;
     final used = v.now(Metrics.memUsed), total = v.now(Metrics.memTotal);
     final percent = [
@@ -206,7 +212,7 @@ class MonitoringView extends ConsumerWidget {
       seriesMin: 0,
       seriesMax: 100,
       seriesLabel: (p) => '${p.round()} %',
-      color: WeColors.warn,
+      color: context.colors.warn,
       statColumns: 2,
       stats: [
         for (var slot = 1; slot <= 2; slot++)
@@ -216,13 +222,18 @@ class MonitoringView extends ConsumerWidget {
             series: v.history.seen(Metrics.dimmTemp(slot))
                 ? v.history.series(Metrics.dimmTemp(slot))
                 : null,
-            color: WeColors.warn,
+            color: context.colors.warn,
           ),
       ],
     );
   }
 
-  Widget _board(MonitoringViewModel v, AppStrings strings, int cols) {
+  Widget _board(
+    BuildContext context,
+    MonitoringViewModel v,
+    AppStrings strings,
+    int cols,
+  ) {
     final s = strings.monitoring;
     final temps = Metrics.boardTemps
         .where((d) => v.history.seen(d.id))
@@ -249,7 +260,7 @@ class MonitoringView extends ConsumerWidget {
                     label: s.metricLabel(d.id, d.label),
                     value: v.temp(d.id),
                     series: v.history.series(d.id),
-                    color: WeColors.accentHover,
+                    color: context.colors.accentHover,
                   ),
               ],
             ),
@@ -275,7 +286,11 @@ class MonitoringView extends ConsumerWidget {
     );
   }
 
-  Widget _alv2(MonitoringViewModel v, AppStrings strings) {
+  Widget _alv2(
+    BuildContext context,
+    MonitoringViewModel v,
+    AppStrings strings,
+  ) {
     final s = strings.monitoring;
     // Group 0 is usually empty: show it only when it has RPM.
     final groups = [

@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/i18n/app_strings_scope.dart';
-import '../../../../core/ui/we_colors.dart';
+import '../../../../core/ui/lumivent_colors.dart';
 import '../../../../core/ui/we_card.dart';
 import '../../../preferences/preferences.dart';
 import '../../domain/metrics.dart';
@@ -44,7 +44,7 @@ class SsdSection extends StatelessWidget {
           ? null
           : Text(
               s.ssdRefreshedAt(_hms(readAt)),
-              style: const TextStyle(color: WeColors.muted, fontSize: 12),
+              style: TextStyle(color: context.colors.muted, fontSize: 12),
             ),
       child: switch (ssds) {
         null => NoReading(s.readingSsds),

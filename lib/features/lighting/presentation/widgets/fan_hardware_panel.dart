@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/i18n/app_strings.dart';
 import '../../../../core/i18n/app_strings_scope.dart';
-import '../../../../core/ui/we_colors.dart';
+import '../../../../core/ui/lumivent_colors.dart';
 import '../../../../core/ui/we_card.dart';
 import '../../domain/hardware_mode/fan_hardware_mode.dart';
 import '../../domain/hardware_mode/fan_mode_name.dart';
@@ -127,7 +127,7 @@ class FanHardwarePanel extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 4),
               child: Text(
                 l.mergeActive,
-                style: const TextStyle(color: WeColors.warn, fontSize: 12),
+                style: TextStyle(color: context.colors.warn, fontSize: 12),
               ),
             ),
           ..._effectControls(strings, mode, hw, setHw, 'hw'),
@@ -227,7 +227,7 @@ class FanHardwarePanel extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 4),
               child: Text(
                 l.mergeShared,
-                style: const TextStyle(color: WeColors.warn, fontSize: 12),
+                style: TextStyle(color: context.colors.warn, fontSize: 12),
               ),
             ),
             ..._effectControls(strings, mergeMode, merge, setMerge, 'merge'),

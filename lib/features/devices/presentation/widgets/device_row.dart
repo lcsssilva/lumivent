@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/i18n/app_strings_scope.dart';
-import '../../../../core/ui/we_colors.dart';
+import '../../../../core/ui/lumivent_colors.dart';
 import '../../../../core/ui/we_sizes.dart';
 import '../../../../core/ui/status_pill.dart';
 import '../../domain/device.dart';
@@ -22,7 +22,7 @@ class DeviceRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(_icon(d.kind), color: WeColors.muted, size: 22),
+          Icon(_icon(d.kind), color: context.colors.muted, size: 22),
           const SizedBox(width: WeSizes.unit * 2),
           Expanded(
             child: Column(
@@ -35,13 +35,13 @@ class DeviceRow extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   d.model,
-                  style: const TextStyle(color: WeColors.muted, fontSize: 12.5),
+                  style: TextStyle(color: context.colors.muted, fontSize: 12.5),
                 ),
                 if (d.detail != null)
                   SelectableText(
                     d.detail!,
-                    style: const TextStyle(
-                      color: WeColors.muted,
+                    style: TextStyle(
+                      color: context.colors.muted,
                       fontSize: 12,
                       fontFamily: 'monospace',
                     ),
@@ -51,14 +51,20 @@ class DeviceRow extends StatelessWidget {
                     padding: const EdgeInsets.only(top: 4),
                     child: Text(
                       issue,
-                      style: TextStyle(color: d.status.color, fontSize: 12.5),
+                      style: TextStyle(
+                        color: d.status.color(context.colors),
+                        fontSize: 12.5,
+                      ),
                     ),
                   ),
               ],
             ),
           ),
           const SizedBox(width: WeSizes.unit * 2),
-          StatusPill(label: d.status.label(strings), color: d.status.color),
+          StatusPill(
+            label: d.status.label(strings),
+            color: d.status.color(context.colors),
+          ),
         ],
       ),
     );

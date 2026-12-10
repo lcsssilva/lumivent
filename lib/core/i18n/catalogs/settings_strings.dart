@@ -10,6 +10,11 @@ abstract class SettingsStrings {
   String get keepInTrayHint;
   String get keepInTrayUnavailable;
   String get temperatureUnit;
+  String get theme;
+  String get themeHint;
+  String get themeSystem;
+  String get themeLight;
+  String get themeDark;
   String get effectsFps;
   String get effectsFpsHint;
 

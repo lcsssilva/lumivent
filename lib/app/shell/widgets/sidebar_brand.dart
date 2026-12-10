@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/ui/we_colors.dart';
+import '../../../core/ui/lumivent_colors.dart';
 import '../../../core/ui/we_sizes.dart';
 
 class SidebarBrand extends StatelessWidget {
@@ -18,8 +18,8 @@ class SidebarBrand extends StatelessWidget {
             width: 16,
             height: 16,
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [WeColors.accentHover, WeColors.brandEnd],
+              gradient: LinearGradient(
+                colors: [context.colors.accentHover, context.colors.brandEnd],
               ),
               borderRadius: BorderRadius.circular(3),
             ),

@@ -19,6 +19,7 @@ import '../../domain/canvas/effect_frame.dart';
 import '../../domain/config/lighting_config.dart';
 import '../on_canvas.dart';
 import 'led_canvas_painter.dart';
+import '../../../../core/ui/lumivent_colors.dart';
 
 part 'led_canvas_state.dart';
 

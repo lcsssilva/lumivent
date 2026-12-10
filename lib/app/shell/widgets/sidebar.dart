@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/ui/we_colors.dart';
+import '../../../core/ui/lumivent_colors.dart';
 import '../../../core/ui/we_sizes.dart';
 import '../../../features/devices/devices.dart';
 import '../../navigation/app_route.dart';
@@ -34,7 +34,7 @@ class Sidebar extends StatelessWidget {
 
     return Container(
       width: WeSizes.sidebarWidth,
-      color: WeColors.surface,
+      color: context.colors.surface,
       padding: const EdgeInsets.symmetric(horizontal: 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

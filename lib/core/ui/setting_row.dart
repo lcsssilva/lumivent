@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'we_colors.dart';
+import 'lumivent_colors.dart';
 import 'we_sizes.dart';
 
 /// Settings row: label and description on the left, control on the right.
@@ -28,7 +28,7 @@ class SettingRow extends StatelessWidget {
               if (subtitle != null) ...[
                 const SizedBox(height: 2),
                 DefaultTextStyle.merge(
-                  style: const TextStyle(color: WeColors.muted, fontSize: 12.5),
+                  style: TextStyle(color: context.colors.muted, fontSize: 12.5),
                   child: subtitle!,
                 ),
               ],

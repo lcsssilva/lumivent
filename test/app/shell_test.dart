@@ -185,6 +185,8 @@ void main() {
     expect(find.text('Sem suporte'), findsOneWidget);
     expect(find.textContaining('OpenRGB está rodando'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Detectar novamente'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Detectar novamente'));
     expect(engine.sent.whereType<RescanDevices>(), hasLength(1));
   });

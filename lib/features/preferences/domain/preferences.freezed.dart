@@ -18,7 +18,8 @@ mixin _$Preferences {
 /// Closing the window only hides it; the app remains in the system tray.
  bool get closeToTray; TemperatureUnit get temperatureUnit;/// Frames per second for the LED loop (the AL V2 is limited to ~15).
  int get effectsFps;/// UI language; missing or unknown values fall back to English.
- AppLanguage get language;
+ AppLanguage get language;/// UI theme; missing or unknown values follow the desktop.
+ AppThemeMode get themeMode;
 /// Create a copy of Preferences
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +31,20 @@ $PreferencesCopyWith<Preferences> get copyWith => _$PreferencesCopyWithImpl<Pref
 @override
 bool operator ==(Object other) {
   final _this = this as Preferences;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Preferences&&(identical(other.closeToTray, _this.closeToTray) || other.closeToTray == _this.closeToTray)&&(identical(other.temperatureUnit, _this.temperatureUnit) || other.temperatureUnit == _this.temperatureUnit)&&(identical(other.effectsFps, _this.effectsFps) || other.effectsFps == _this.effectsFps)&&(identical(other.language, _this.language) || other.language == _this.language));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Preferences&&(identical(other.closeToTray, _this.closeToTray) || other.closeToTray == _this.closeToTray)&&(identical(other.temperatureUnit, _this.temperatureUnit) || other.temperatureUnit == _this.temperatureUnit)&&(identical(other.effectsFps, _this.effectsFps) || other.effectsFps == _this.effectsFps)&&(identical(other.language, _this.language) || other.language == _this.language)&&(identical(other.themeMode, _this.themeMode) || other.themeMode == _this.themeMode));
 }
 
 
 @override
 int get hashCode {
   final _this = this as Preferences;
-  return Object.hash(runtimeType,_this.closeToTray,_this.temperatureUnit,_this.effectsFps,_this.language);
+  return Object.hash(runtimeType,_this.closeToTray,_this.temperatureUnit,_this.effectsFps,_this.language,_this.themeMode);
 }
 
 @override
 String toString() {
   final _this = this as Preferences;
-  return 'Preferences(closeToTray: ${_this.closeToTray}, temperatureUnit: ${_this.temperatureUnit}, effectsFps: ${_this.effectsFps}, language: ${_this.language})';
+  return 'Preferences(closeToTray: ${_this.closeToTray}, temperatureUnit: ${_this.temperatureUnit}, effectsFps: ${_this.effectsFps}, language: ${_this.language}, themeMode: ${_this.themeMode})';
 }
 
 
@@ -54,7 +55,7 @@ abstract mixin class $PreferencesCopyWith<$Res>  {
   factory $PreferencesCopyWith(Preferences value, $Res Function(Preferences) _then) = _$PreferencesCopyWithImpl;
 @useResult
 $Res call({
- bool closeToTray, TemperatureUnit temperatureUnit, int effectsFps, AppLanguage language
+ bool closeToTray, TemperatureUnit temperatureUnit, int effectsFps, AppLanguage language, AppThemeMode themeMode
 });
 
 
@@ -71,13 +72,14 @@ class _$PreferencesCopyWithImpl<$Res>
 
 /// Create a copy of Preferences
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? closeToTray = null,Object? temperatureUnit = null,Object? effectsFps = null,Object? language = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? closeToTray = null,Object? temperatureUnit = null,Object? effectsFps = null,Object? language = null,Object? themeMode = null,}) {
   return _then(Preferences(
 closeToTray: null == closeToTray ? _self.closeToTray : closeToTray // ignore: cast_nullable_to_non_nullable
 as bool,temperatureUnit: null == temperatureUnit ? _self.temperatureUnit : temperatureUnit // ignore: cast_nullable_to_non_nullable
 as TemperatureUnit,effectsFps: null == effectsFps ? _self.effectsFps : effectsFps // ignore: cast_nullable_to_non_nullable
 as int,language: null == language ? _self.language : language // ignore: cast_nullable_to_non_nullable
-as AppLanguage,
+as AppLanguage,themeMode: null == themeMode ? _self.themeMode : themeMode // ignore: cast_nullable_to_non_nullable
+as AppThemeMode,
   ));
 }
 
@@ -162,10 +164,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool closeToTray,  TemperatureUnit temperatureUnit,  int effectsFps,  AppLanguage language)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool closeToTray,  TemperatureUnit temperatureUnit,  int effectsFps,  AppLanguage language,  AppThemeMode themeMode)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Preferences() when $default != null:
-return $default(_that.closeToTray,_that.temperatureUnit,_that.effectsFps,_that.language);case _:
+return $default(_that.closeToTray,_that.temperatureUnit,_that.effectsFps,_that.language,_that.themeMode);case _:
   return orElse();
 
 }
@@ -183,10 +185,10 @@ return $default(_that.closeToTray,_that.temperatureUnit,_that.effectsFps,_that.l
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool closeToTray,  TemperatureUnit temperatureUnit,  int effectsFps,  AppLanguage language)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool closeToTray,  TemperatureUnit temperatureUnit,  int effectsFps,  AppLanguage language,  AppThemeMode themeMode)  $default,) {final _that = this;
 switch (_that) {
 case _Preferences():
-return $default(_that.closeToTray,_that.temperatureUnit,_that.effectsFps,_that.language);case _:
+return $default(_that.closeToTray,_that.temperatureUnit,_that.effectsFps,_that.language,_that.themeMode);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -203,10 +205,10 @@ return $default(_that.closeToTray,_that.temperatureUnit,_that.effectsFps,_that.l
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool closeToTray,  TemperatureUnit temperatureUnit,  int effectsFps,  AppLanguage language)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool closeToTray,  TemperatureUnit temperatureUnit,  int effectsFps,  AppLanguage language,  AppThemeMode themeMode)?  $default,) {final _that = this;
 switch (_that) {
 case _Preferences() when $default != null:
-return $default(_that.closeToTray,_that.temperatureUnit,_that.effectsFps,_that.language);case _:
+return $default(_that.closeToTray,_that.temperatureUnit,_that.effectsFps,_that.language,_that.themeMode);case _:
   return null;
 
 }
@@ -218,7 +220,7 @@ return $default(_that.closeToTray,_that.temperatureUnit,_that.effectsFps,_that.l
 
 
 class _Preferences implements Preferences {
-  const _Preferences({this.closeToTray = true, this.temperatureUnit = TemperatureUnit.celsius, this.effectsFps = 30, this.language = AppLanguage.en});
+  const _Preferences({this.closeToTray = true, this.temperatureUnit = TemperatureUnit.celsius, this.effectsFps = 30, this.language = AppLanguage.en, this.themeMode = AppThemeMode.system});
   
 
 /// Closing the window only hides it; the app remains in the system tray.
@@ -228,6 +230,8 @@ class _Preferences implements Preferences {
 @override@JsonKey() final  int effectsFps;
 /// UI language; missing or unknown values fall back to English.
 @override@JsonKey() final  AppLanguage language;
+/// UI theme; missing or unknown values follow the desktop.
+@override@JsonKey() final  AppThemeMode themeMode;
 
 /// Create a copy of Preferences
 /// with the given fields replaced by the non-null parameter values.
@@ -239,18 +243,18 @@ _$PreferencesCopyWith<_Preferences> get copyWith => __$PreferencesCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Preferences&&(identical(other.closeToTray, closeToTray) || other.closeToTray == closeToTray)&&(identical(other.temperatureUnit, temperatureUnit) || other.temperatureUnit == temperatureUnit)&&(identical(other.effectsFps, effectsFps) || other.effectsFps == effectsFps)&&(identical(other.language, language) || other.language == language));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Preferences&&(identical(other.closeToTray, closeToTray) || other.closeToTray == closeToTray)&&(identical(other.temperatureUnit, temperatureUnit) || other.temperatureUnit == temperatureUnit)&&(identical(other.effectsFps, effectsFps) || other.effectsFps == effectsFps)&&(identical(other.language, language) || other.language == language)&&(identical(other.themeMode, themeMode) || other.themeMode == themeMode));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,closeToTray,temperatureUnit,effectsFps,language);
+    return Object.hash(runtimeType,closeToTray,temperatureUnit,effectsFps,language,themeMode);
 }
 
 @override
 String toString() {
-    return 'Preferences(closeToTray: $closeToTray, temperatureUnit: $temperatureUnit, effectsFps: $effectsFps, language: $language)';
+    return 'Preferences(closeToTray: $closeToTray, temperatureUnit: $temperatureUnit, effectsFps: $effectsFps, language: $language, themeMode: $themeMode)';
 }
 
 
@@ -261,7 +265,7 @@ abstract mixin class _$PreferencesCopyWith<$Res> implements $PreferencesCopyWith
   factory _$PreferencesCopyWith(_Preferences value, $Res Function(_Preferences) _then) = __$PreferencesCopyWithImpl;
 @override @useResult
 $Res call({
- bool closeToTray, TemperatureUnit temperatureUnit, int effectsFps, AppLanguage language
+ bool closeToTray, TemperatureUnit temperatureUnit, int effectsFps, AppLanguage language, AppThemeMode themeMode
 });
 
 
@@ -278,13 +282,14 @@ class __$PreferencesCopyWithImpl<$Res>
 
 /// Create a copy of Preferences
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? closeToTray = null,Object? temperatureUnit = null,Object? effectsFps = null,Object? language = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? closeToTray = null,Object? temperatureUnit = null,Object? effectsFps = null,Object? language = null,Object? themeMode = null,}) {
   return _then(_Preferences(
 closeToTray: null == closeToTray ? _self.closeToTray : closeToTray // ignore: cast_nullable_to_non_nullable
 as bool,temperatureUnit: null == temperatureUnit ? _self.temperatureUnit : temperatureUnit // ignore: cast_nullable_to_non_nullable
 as TemperatureUnit,effectsFps: null == effectsFps ? _self.effectsFps : effectsFps // ignore: cast_nullable_to_non_nullable
 as int,language: null == language ? _self.language : language // ignore: cast_nullable_to_non_nullable
-as AppLanguage,
+as AppLanguage,themeMode: null == themeMode ? _self.themeMode : themeMode // ignore: cast_nullable_to_non_nullable
+as AppThemeMode,
   ));
 }
 

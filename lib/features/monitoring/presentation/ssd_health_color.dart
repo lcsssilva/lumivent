@@ -1,10 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/ui/we_colors.dart';
+import '../../../core/ui/lumivent_colors.dart';
 import '../domain/ssd.dart';
 
-Color ssdHealthColor(SsdHealth health) => switch (health) {
-  SsdHealth.good => WeColors.ok,
-  SsdHealth.caution => WeColors.warn,
-  SsdHealth.bad => WeColors.danger,
-};
+Color ssdHealthColor(SsdHealth health, LumiventColors colors) =>
+    switch (health) {
+      SsdHealth.good => colors.ok,
+      SsdHealth.caution => colors.warn,
+      SsdHealth.bad => colors.danger,
+    };

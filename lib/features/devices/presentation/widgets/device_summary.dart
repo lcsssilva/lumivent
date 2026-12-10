@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/i18n/app_strings_scope.dart';
-import '../../../../core/ui/we_colors.dart';
+import '../../../../core/ui/lumivent_colors.dart';
 import '../../../../core/ui/status_dot.dart';
 import '../../domain/device.dart';
 import '../device_status_ui.dart';
@@ -39,8 +39,8 @@ class DeviceSummary extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
           child: Text(
             s.devicesHeader,
-            style: const TextStyle(
-              color: WeColors.muted,
+            style: TextStyle(
+              color: context.colors.muted,
               fontSize: 11,
               fontWeight: FontWeight.w600,
               letterSpacing: .8,
@@ -55,15 +55,17 @@ class DeviceSummary extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
               child: Row(
                 children: [
-                  StatusDot(status?.color ?? WeColors.muted),
+                  StatusDot(
+                    status?.color(context.colors) ?? context.colors.muted,
+                  ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
                       label,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
-                        color: WeColors.text,
+                        color: context.colors.text,
                       ),
                     ),
                   ),

@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/i18n/app_strings_scope.dart';
-import '../../../../core/ui/we_colors.dart';
+import '../../../../core/ui/lumivent_colors.dart';
 import '../../../../core/ui/we_card.dart';
 import '../../application/effects/html_effect_status.dart';
 import '../../domain/hardware_mode/hardware_equivalent.dart';
@@ -80,7 +80,7 @@ class EffectPanel extends StatelessWidget {
             Text(
               l.fixedSpeedNotice,
               key: const Key('fixed-speed-notice'),
-              style: const TextStyle(color: WeColors.muted, fontSize: 12),
+              style: TextStyle(color: context.colors.muted, fontSize: 12),
             ),
         ],
       ),

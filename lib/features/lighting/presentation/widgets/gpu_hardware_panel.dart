@@ -3,7 +3,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/i18n/app_strings_scope.dart';
-import '../../../../core/ui/we_colors.dart';
+import '../../../../core/ui/lumivent_colors.dart';
 import '../../../../core/ui/we_card.dart';
 import '../../domain/config/lighting_config.dart';
 import '../../domain/hardware_mode/gpu_hardware_config.dart';
@@ -109,7 +109,7 @@ class GpuHardwarePanel extends StatelessWidget {
             padding: const EdgeInsets.only(top: 8),
             child: Text(
               l.gpuNote,
-              style: const TextStyle(color: WeColors.muted, fontSize: 12),
+              style: TextStyle(color: context.colors.muted, fontSize: 12),
             ),
           ),
         ],

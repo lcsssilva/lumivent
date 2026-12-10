@@ -8,7 +8,7 @@ import '../rgb_color.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../core/i18n/app_strings_scope.dart';
-import '../../../../core/ui/we_colors.dart';
+import '../../../../core/ui/lumivent_colors.dart';
 import '../../domain/rgb.dart';
 import 'color_hue_painter.dart';
 import 'color_sv_painter.dart';
@@ -56,7 +56,7 @@ Future<void> showColorPickerDialog(
   builder: (ctx) {
     final strings = ctx.strings;
     return AlertDialog(
-      backgroundColor: WeColors.surface,
+      backgroundColor: context.colors.surface,
       title: Text(strings.lighting.chooseColor),
       content: SizedBox(
         width: 280,

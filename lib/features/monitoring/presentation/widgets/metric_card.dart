@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/i18n/app_strings_scope.dart';
 import '../../../../core/ui/sparkline.dart';
-import '../../../../core/ui/we_colors.dart';
+import '../../../../core/ui/lumivent_colors.dart';
 import '../../../../core/ui/we_sizes.dart';
 import '../../../../core/ui/we_card.dart';
 import 'stat_grid.dart';
@@ -20,7 +20,7 @@ class MetricCard extends StatelessWidget {
     this.seriesMin,
     this.seriesMax,
     this.seriesLabel,
-    this.color = WeColors.accent,
+    this.color,
     this.stats = const [],
     this.statColumns = 3,
     this.footer,
@@ -35,7 +35,7 @@ class MetricCard extends StatelessWidget {
 
   /// Converts a history value to text (for min/max labels).
   final String Function(double)? seriesLabel;
-  final Color color;
+  final Color? color;
   final List<Widget> stats;
   final int statColumns;
   final Widget? footer;
@@ -45,7 +45,7 @@ class MetricCard extends StatelessWidget {
     final present = series?.whereType<double>().toList() ?? const <double>[];
     return WeCard(
       title: title,
-      trailing: Icon(icon, size: 20, color: WeColors.muted),
+      trailing: Icon(icon, size: 20, color: context.colors.muted),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -68,8 +68,8 @@ class MetricCard extends StatelessWidget {
                     child: Text(
                       caption!,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: WeColors.muted,
+                      style: TextStyle(
+                        color: context.colors.muted,
                         fontSize: 12.5,
                       ),
                     ),
@@ -84,7 +84,7 @@ class MetricCard extends StatelessWidget {
               height: 56,
               min: seriesMin,
               max: seriesMax,
-              color: color,
+              color: color ?? context.colors.accent,
             ),
             const SizedBox(height: 4),
             Text(
@@ -94,7 +94,7 @@ class MetricCard extends StatelessWidget {
                       seriesLabel!(present.reduce((a, b) => a < b ? a : b)),
                       seriesLabel!(present.reduce((a, b) => a > b ? a : b)),
                     ),
-              style: const TextStyle(color: WeColors.muted, fontSize: 11.5),
+              style: TextStyle(color: context.colors.muted, fontSize: 11.5),
             ),
           ],
           if (stats.isNotEmpty) ...[

@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/i18n/app_strings_scope.dart';
-import '../../../../core/ui/we_colors.dart';
+import '../../../../core/ui/lumivent_colors.dart';
 import '../../../../core/ui/we_sizes.dart';
 import '../../domain/fan_group_config.dart';
 
@@ -31,11 +31,13 @@ class FanGroupTile extends StatelessWidget {
       opacity: hasFan || selected ? 1 : .5,
       child: Material(
         color: selected
-            ? WeColors.accent.withValues(alpha: .12)
-            : WeColors.surface,
+            ? context.colors.accent.withValues(alpha: .12)
+            : context.colors.surface,
         shape: RoundedRectangleBorder(
           borderRadius: shape,
-          side: BorderSide(color: selected ? WeColors.accent : WeColors.border),
+          side: BorderSide(
+            color: selected ? context.colors.accent : context.colors.border,
+          ),
         ),
         child: InkWell(
           key: ValueKey('group-${config.group}'),
@@ -57,8 +59,8 @@ class FanGroupTile extends StatelessWidget {
                     ),
                     Text(
                       '${config.size.diameterMm} mm',
-                      style: const TextStyle(
-                        color: WeColors.muted,
+                      style: TextStyle(
+                        color: context.colors.muted,
                         fontSize: 12,
                       ),
                     ),
@@ -72,7 +74,7 @@ class FanGroupTile extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w600,
-                    color: hasFan ? WeColors.text : WeColors.muted,
+                    color: hasFan ? context.colors.text : context.colors.muted,
                   ),
                 ),
               ],

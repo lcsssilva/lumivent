@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/i18n/app_strings_scope.dart';
+import '../../../../core/ui/lumivent_colors.dart';
 import '../../domain/fan_curve.dart';
 import '../../domain/fan_point.dart';
 import '../../domain/fan_presets.dart';

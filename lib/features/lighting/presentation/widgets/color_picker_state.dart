@@ -97,7 +97,7 @@ class _ColorPickerState extends State<ColorPicker> {
               decoration: BoxDecoration(
                 color: toColor(_rgb),
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: WeColors.border),
+                border: Border.all(color: context.colors.border),
               ),
             ),
             const SizedBox(width: 12),
@@ -143,7 +143,7 @@ class _ColorPickerState extends State<ColorPicker> {
                   decoration: BoxDecoration(
                     color: toColor(q),
                     borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: WeColors.border),
+                    border: Border.all(color: context.colors.border),
                   ),
                 ),
               ),

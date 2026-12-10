@@ -14,8 +14,22 @@ void main() {
       closeToTray: false,
       temperatureUnit: TemperatureUnit.fahrenheit,
       effectsFps: 60,
+      themeMode: AppThemeMode.light,
     );
     expect(decodePreferences(encodePreferences(p)), p);
+    expect(encodePreferences(p)['themeMode'], 'light');
+  });
+
+  test('an unknown theme follows the desktop', () {
+    expect(
+      decodePreferences({'themeMode': 'sepia'}).themeMode,
+      AppThemeMode.system,
+    );
+    expect(decodePreferences({}).themeMode, AppThemeMode.system);
+    expect(
+      decodePreferences({'themeMode': 'dark'}).themeMode,
+      AppThemeMode.dark,
+    );
   });
 
   test('missing, unknown, or wrongly typed fields use defaults', () {

@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lumivent/features/preferences/application/preferences_notifier.dart';
 import 'package:lumivent/core/engine/isolate_engine.dart';
 import 'package:lumivent/core/ui/theme.dart';
-import 'package:lumivent/core/ui/we_colors.dart';
+import 'package:lumivent/core/ui/lumivent_colors.dart';
 import 'package:lumivent/features/lighting/application/lighting_notifier.dart';
 import 'package:lumivent/features/lighting/application/status/light_output_state.dart';
 import 'package:lumivent/features/lighting/application/messages/set_argb_off.dart';
@@ -64,7 +64,7 @@ void main() {
         container: container,
         child: withPortuguese(
           MaterialApp(
-            theme: buildTheme(),
+            theme: buildTheme(Brightness.dark),
             home: const Scaffold(body: LightingView()),
           ),
         ),
@@ -375,7 +375,7 @@ void main() {
         matching: find.byType(Container),
       ),
     );
-    expect((dot.decoration as BoxDecoration).color, WeColors.danger);
+    expect((dot.decoration as BoxDecoration).color, LumiventColors.dark.danger);
     expect(
       find.byTooltip(
         'Bloqueado por segurança: Sem permissão para acessar o dispositivo',
@@ -619,7 +619,7 @@ void main() {
         container: container,
         child: withPortuguese(
           MaterialApp(
-            theme: buildTheme(),
+            theme: buildTheme(Brightness.dark),
             home: Scaffold(
               body: Consumer(
                 builder: (context, ref, _) => ArgbToggle(

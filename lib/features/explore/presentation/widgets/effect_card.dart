@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/i18n/app_strings_scope.dart';
 import '../../../../core/ui/status_pill.dart';
-import '../../../../core/ui/we_colors.dart';
+import '../../../../core/ui/lumivent_colors.dart';
 import '../../../../core/ui/we_sizes.dart';
 import '../../../lighting/lighting.dart';
 import 'effect_tag.dart';
@@ -33,16 +33,16 @@ class EffectCard extends StatelessWidget {
     final strings = context.strings;
     final explore = strings.explore;
     final badgeColor = switch (effect.compatibility.support) {
-      EffectSupport.compatible => WeColors.ok,
-      EffectSupport.partial => WeColors.warn,
-      EffectSupport.unsupported => WeColors.danger,
+      EffectSupport.compatible => context.colors.ok,
+      EffectSupport.partial => context.colors.warn,
+      EffectSupport.unsupported => context.colors.danger,
     };
     return Container(
       decoration: BoxDecoration(
-        color: WeColors.surface,
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(WeSizes.radius),
         border: Border.all(
-          color: applied ? WeColors.accent : WeColors.border,
+          color: applied ? context.colors.accent : context.colors.border,
           width: applied ? 1.5 : 1,
         ),
       ),
@@ -66,7 +66,7 @@ class EffectCard extends StatelessWidget {
                       EffectSupport.unsupported => explore.unsupported,
                     },
                     color: badgeColor,
-                    background: WeColors.bg.withValues(alpha: .82),
+                    background: context.colors.bg.withValues(alpha: .82),
                   ),
                 ),
                 if (applied)
@@ -75,8 +75,8 @@ class EffectCard extends StatelessWidget {
                     top: 8,
                     child: StatusPill(
                       label: explore.appliedBadge,
-                      color: WeColors.accent,
-                      background: WeColors.bg.withValues(alpha: .82),
+                      color: context.colors.accent,
+                      background: context.colors.bg.withValues(alpha: .82),
                     ),
                   ),
               ],
@@ -109,7 +109,7 @@ class EffectCard extends StatelessWidget {
                         },
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: WeColors.muted, fontSize: 12),
+                    style: TextStyle(color: context.colors.muted, fontSize: 12),
                   ),
                   const SizedBox(height: 6),
                   SizedBox(
@@ -136,8 +136,8 @@ class EffectCard extends StatelessWidget {
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: WeColors.danger,
+                      style: TextStyle(
+                        color: context.colors.danger,
                         fontSize: 11,
                       ),
                     ),
@@ -166,10 +166,10 @@ class EffectCard extends StatelessWidget {
                         key: ValueKey('remove-${effect.id}'),
                         onPressed: onRemove,
                         tooltip: explore.removeFromLibrary,
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.delete_outline,
                           size: 18,
-                          color: WeColors.muted,
+                          color: context.colors.muted,
                         ),
                       ),
                     ],

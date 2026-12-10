@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/i18n/app_strings.dart';
-import '../../../core/ui/we_colors.dart';
+import '../../../core/ui/lumivent_colors.dart';
 import '../domain/device.dart';
 import '../domain/device_info.dart';
 
@@ -19,13 +19,13 @@ extension DeviceStatusUi on DeviceStatus {
     };
   }
 
-  Color get color => switch (this) {
-    DeviceStatus.ok => WeColors.ok,
-    DeviceStatus.missing || DeviceStatus.unsupported => WeColors.muted,
+  Color color(LumiventColors colors) => switch (this) {
+    DeviceStatus.ok => colors.ok,
+    DeviceStatus.missing || DeviceStatus.unsupported => colors.muted,
     DeviceStatus.noPermission ||
     DeviceStatus.unavailable ||
-    DeviceStatus.blocked => WeColors.warn,
-    DeviceStatus.error => WeColors.danger,
+    DeviceStatus.blocked => colors.warn,
+    DeviceStatus.error => colors.danger,
   };
 }
 

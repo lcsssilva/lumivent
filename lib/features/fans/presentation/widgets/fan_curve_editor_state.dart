@@ -91,6 +91,7 @@ class _FanCurveEditorState extends State<FanCurveEditor> {
               plot,
               _dragging,
               context.strings,
+              context.colors,
             ),
           ),
         );
