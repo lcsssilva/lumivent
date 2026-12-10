@@ -3,6 +3,7 @@
 // in the engine isolate every 1 second; only small files are read.
 import 'dart:io';
 
+import '../domain/board_sensor_layout.dart';
 import '../domain/metrics.dart';
 import '../domain/sensor_source.dart';
 import 'hwmon.dart';
@@ -22,12 +23,14 @@ class SysfsSensorSource implements SensorSource {
   final int rescanEvery;
 
   List<Hwmon> _hwmons = const [];
+  BoardSensorLayout? _board;
   int _reads = 0;
   ({int idle, int total})? _lastCpu;
 
   @override
   Map<String, double> read() {
     if (_reads++ % rescanEvery == 0) _hwmons = _scanHwmon();
+    final board = _board ??= _readBoardLayout();
     final out = <String, double>{};
     final dimms = <Hwmon>[];
     Hwmon? gpu;
@@ -39,9 +42,25 @@ class SysfsSensorSource implements SensorSource {
           // With an active iGPU there are two amdgpu devices: keep the one with more VRAM (the discrete GPU).
           if (gpu == null || _vramTotal(hw) > _vramTotal(gpu)) gpu = hw;
         case 'it8689':
-          _readBoard(hw, out, tempOffset: 0, temps: 6, fanOffset: 0, fans: 5);
+          _readBoard(
+            hw,
+            board,
+            out,
+            tempOffset: 0,
+            temps: 6,
+            fanOffset: 0,
+            fans: 5,
+          );
         case 'it8792':
-          _readBoard(hw, out, tempOffset: 6, temps: 3, fanOffset: 5, fans: 3);
+          _readBoard(
+            hw,
+            board,
+            out,
+            tempOffset: 6,
+            temps: 3,
+            fanOffset: 5,
+            fans: 3,
+          );
         case 'spd5118':
           dimms.add(hw);
         case 'nvme':
@@ -67,6 +86,13 @@ class SysfsSensorSource implements SensorSource {
 
   @override
   void dispose() {}
+
+  /// DMI identity, read once: unreadable files mean an unknown board, which
+  /// gets the neutral layout.
+  BoardSensorLayout _readBoardLayout() => BoardSensorLayout.forBoard(
+    vendor: _str('$sysfsRoot/class/dmi/id/board_vendor'),
+    name: _str('$sysfsRoot/class/dmi/id/board_name'),
+  );
 
   List<Hwmon> _scanHwmon() {
     final dir = Directory('$sysfsRoot/class/hwmon');
@@ -129,10 +155,11 @@ class SysfsSensorSource implements SensorSource {
     }
   }
 
-  /// Super I/O: fixed indexes (it87 provides no labels). −55 °C or 127 °C =
-  /// input without a sensor.
+  /// Super I/O: fixed indexes (it87 provides no labels), named by [board].
+  /// −55 °C or 127 °C = input without a sensor.
   void _readBoard(
     Hwmon hw,
+    BoardSensorLayout board,
     Map<String, double> out, {
     required int tempOffset,
     required int temps,
@@ -142,12 +169,12 @@ class SysfsSensorSource implements SensorSource {
     for (var i = 0; i < temps; i++) {
       final t = _num('${hw.path}/temp${i + 1}_input');
       if (t != null && t > -40000 && t < 127000) {
-        out[Metrics.boardTemps[tempOffset + i].id] = t / 1000;
+        out[board.temps[tempOffset + i].id] = t / 1000;
       }
     }
     for (var i = 0; i < fans; i++) {
       final rpm = _num('${hw.path}/fan${i + 1}_input');
-      if (rpm != null) out[Metrics.boardFans[fanOffset + i].id] = rpm;
+      if (rpm != null) out[board.fans[fanOffset + i].id] = rpm;
     }
   }
 

@@ -59,8 +59,19 @@ class MonitoringStringsPt extends MonitoringStrings {
   String metricLabel(String id, String fallback) => switch (id) {
     'board.cpu' => 'CPU (soquete)',
     'board.fan.cpu' => 'Bomba (CPU_FAN)',
-    _ => fallback,
+    _ => _neutralBoardLabel(id) ?? fallback,
   };
+
+  // Neutral positional IDs of boards other than the verified one.
+  static String? _neutralBoardLabel(String id) {
+    final temp = _boardTempNumber.firstMatch(id)?[1];
+    if (temp != null) return 'Temperatura $temp';
+    final fan = _boardFanNumber.firstMatch(id)?[1];
+    return fan == null ? null : 'Fan $fan';
+  }
+
+  static final _boardTempNumber = RegExp(r'^board\.temp(\d+)$');
+  static final _boardFanNumber = RegExp(r'^board\.fan(\d+)$');
   @override
   String get storage => 'Armazenamento';
   @override

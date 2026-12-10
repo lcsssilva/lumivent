@@ -6,6 +6,7 @@ import '../../../../core/i18n/app_strings_scope.dart';
 import '../../../../core/ui/lumivent_colors.dart';
 import '../../../../core/ui/we_sizes.dart';
 import '../view_models/monitoring_view_model.dart';
+import '../../domain/board_sensor_layout.dart';
 import '../../domain/gpu_fan.dart';
 import '../../domain/metrics.dart';
 import '../sensor_format.dart';
@@ -235,10 +236,10 @@ class MonitoringView extends ConsumerWidget {
     int cols,
   ) {
     final s = strings.monitoring;
-    final temps = Metrics.boardTemps
+    final temps = BoardSensorLayout.knownTemps
         .where((d) => v.history.seen(d.id))
         .toList();
-    final fans = Metrics.boardFans
+    final fans = BoardSensorLayout.knownFans
         .where((d) => v.history.everPositive(d.id))
         .toList();
     final columns = cols >= 2 ? 5 : 3;

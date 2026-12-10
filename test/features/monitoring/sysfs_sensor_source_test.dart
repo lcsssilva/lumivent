@@ -26,6 +26,24 @@ void main() {
     files.forEach((k, v) => write('sys/class/hwmon/hwmon$n/$k', '$v'));
   }
 
+  void dmi(String vendor, String name) {
+    write('sys/class/dmi/id/board_vendor', vendor);
+    write('sys/class/dmi/id/board_name', name);
+  }
+
+  void boardChips() {
+    hwmon(3, 'it8689', 'devices/platform/it87.2624', {
+      'temp1_input': 37000,
+      'temp3_input': 54000,
+      'fan1_input': 2051,
+      'fan2_input': 0,
+    });
+    hwmon(4, 'it8792', 'devices/platform/it87.2656', {
+      'temp1_input': 39000,
+      'fan3_input': 900,
+    });
+  }
+
   void stat(List<int> f) =>
       write('proc/stat', 'cpu  ${f.join(' ')} 0 0\ncpu0 1 2 3');
 
@@ -56,6 +74,7 @@ void main() {
       'temp1_input': 30000,
     });
     write('sys/devices/pci0/0000:12:00.0/mem_info_vram_total', '536870912');
+    dmi('Gigabyte Technology Co., Ltd.', 'B650E AORUS MASTER');
     hwmon(3, 'it8689', 'devices/platform/it87.2624', {
       'temp1_input': 37000,
       'temp2_input': 46000,
@@ -136,5 +155,41 @@ void main() {
 
   test('empty sysfs does not crash', () {
     expect(SysfsSensorSource(sysfsRoot: sys, procRoot: proc).read(), isEmpty);
+  });
+
+  group('motherboard sensor names', () {
+    Map<String, double> board() =>
+        SysfsSensorSource(sysfsRoot: sys, procRoot: proc).read();
+
+    test('other board with the same chips gets neutral IDs', () {
+      dmi('ASUSTeK COMPUTER INC.', 'ROG STRIX B650E-F');
+      boardChips();
+      final v = board();
+      expect(v['board.temp1'], 37);
+      expect(v['board.temp3'], 54);
+      expect(v['board.temp7'], 39, reason: 'IT8792E continues the numbering');
+      expect(v['board.fan1'], 2051);
+      expect(v['board.fan2'], 0);
+      expect(v['board.fan8'], 900);
+      expect(v.keys.where((k) => k.startsWith('board.')), hasLength(6));
+      expect(v.containsKey('board.cpu'), isFalse);
+      expect(v.containsKey('board.fan.cpu'), isFalse);
+    });
+
+    test('missing DMI files are treated as an unknown board', () {
+      boardChips();
+      final v = board();
+      expect(v['board.fan1'], 2051);
+      expect(v.containsKey('board.fan.cpu'), isFalse);
+    });
+
+    test('reference board keeps the reference IDs', () {
+      dmi('Gigabyte Technology Co., Ltd.', 'B650E AORUS MASTER');
+      boardChips();
+      final v = board();
+      expect(v['board.fan.cpu'], 2051);
+      expect(v['board.cpu'], 54);
+      expect(v.containsKey('board.fan1'), isFalse);
+    });
   });
 }

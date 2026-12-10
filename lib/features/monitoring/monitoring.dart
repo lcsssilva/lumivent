@@ -12,6 +12,7 @@ export 'application/messages/sensor_history_replay.dart'
     show SensorHistoryReplay;
 export 'application/messages/sensors_updated.dart' show SensorsUpdated;
 export 'application/messages/ssds_updated.dart' show SsdsUpdated;
+export 'domain/board_sensor_layout.dart' show BoardSensorLayout;
 export 'domain/metric_def.dart' show MetricDef;
 export 'domain/metrics.dart' show MetricUnit, Metrics;
 export 'domain/sensor_history.dart' show SensorHistory;
