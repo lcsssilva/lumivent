@@ -18,6 +18,13 @@
 // 10. `Controller` names only hardware controllers (infrastructure/drivers/).
 // 11. Widgets receive data and callbacks: only views (and the app root) read
 //     providers, so widgets/ has no Consumer widgets or WidgetRef.
+//
+// Hardware boundary rules (docs/rules/flutter-architecture.md §3.1):
+// 12. A feature's infrastructure/ is reached only from its own feature and
+//     lib/app/. A public API that re-exports infrastructure/ is imported only
+//     from lib/app/ and its own feature.
+// 13. core/platform/ (HidApi, SmBus, RawI2cBus) is imported only from feature
+//     infrastructure/, lib/app/, and core/platform/ itself.
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -55,6 +62,57 @@ String? _layer(String path) {
   return parts.length > 2 && parts[0] == 'features' ? parts[2] : null;
 }
 
+/// Features whose public API (`features/<f>/<f>.dart`) re-exports one of their
+/// own `infrastructure/` files, so importing that API brings the driver in.
+Set<String> _barrelsExposingInfrastructure(String libRoot) {
+  final out = <String>{};
+  final features = Directory('$libRoot/features')
+      .listSync()
+      .whereType<Directory>();
+  for (final dir in features) {
+    final name = dir.uri.pathSegments.where((s) => s.isNotEmpty).last;
+    final api = File('${dir.path}/$name.dart');
+    if (api.existsSync() &&
+        _imports(api, libRoot).any(
+          (imp) => _feature(imp) == name && _layer(imp) == 'infrastructure',
+        )) {
+      out.add(name);
+    }
+  }
+  return out;
+}
+
+/// Reviewed dependencies that rules 12 would otherwise flag, keyed as
+/// `importer → import` (the same text as the violation). They record existing
+/// structure, not approval for new code: remove an entry once it is fixed.
+const _knownExceptions = {
+  // Entry point of the HTML effect worker isolate, started before bootstrap.
+  'main.dart → features/lighting/infrastructure/html_effects/effect_worker.dart',
+  // Existing consumers of the devices API, which re-exports drivers
+  // (features/devices/devices.dart). Pending: narrow the API or split it.
+  'features/lighting/lighting_module.dart → features/devices/devices.dart',
+  'features/lighting/infrastructure/light_io/light_io_core.dart → features/devices/devices.dart',
+  'features/lighting/infrastructure/light_io/isolate_light_io.dart → features/devices/devices.dart',
+  'features/lighting/infrastructure/alv2_fan_hardware_modes.dart → features/devices/devices.dart',
+  'features/lighting/infrastructure/light_io/device_light_outputs.dart → features/devices/devices.dart',
+  'features/monitoring/monitoring_module.dart → features/devices/devices.dart',
+  'features/monitoring/infrastructure/alv2_rpm_source.dart → features/devices/devices.dart',
+  'features/system/application/diagnostics_providers.dart → features/devices/devices.dart',
+  'features/system/infrastructure/linux_diagnostics.dart → features/devices/devices.dart',
+  'features/fans/fans_module.dart → features/devices/devices.dart',
+  'features/fans/infrastructure/alv2_fan_driver.dart → features/devices/devices.dart',
+  // Existing consumers of the monitoring API, which re-exports the NVMe
+  // helper lookup (features/monitoring/monitoring.dart). Pending: same as above.
+  'features/lighting/application/effects/html_effect_runner.dart → features/monitoring/monitoring.dart',
+  'features/system/infrastructure/linux_diagnostics.dart → features/monitoring/monitoring.dart',
+  'features/fans/fans_module.dart → features/monitoring/monitoring.dart',
+  'features/fans/application/fan_temp_metric.dart → features/monitoring/monitoring.dart',
+  'features/fans/infrastructure/metrics_fan_temperatures.dart → features/monitoring/monitoring.dart',
+  'features/fans/presentation/views/fans_view.dart → features/monitoring/monitoring.dart',
+  'features/fans/presentation/view_models/fans_ui_state.dart → features/monitoring/monitoring.dart',
+  'features/fans/presentation/view_models/fans_view_model.dart → features/monitoring/monitoring.dart',
+};
+
 final _classDeclaration = RegExp(
   r'^\s*(?:(?:abstract|sealed|final|base|interface|mixin)\s+)*class\s+(\w+)',
   multiLine: true,
@@ -91,6 +149,7 @@ void main() {
       .whereType<File>()
       .where((f) => f.path.endsWith('.dart'))
       .toList();
+  final barrels = _barrelsExposingInfrastructure(libRoot);
   final violations = <String>[];
 
   for (final file in files) {
@@ -117,6 +176,39 @@ void main() {
         if (imp != 'features/$impFeature/$impFeature.dart') {
           fail('3: use only the public API');
         }
+      }
+
+      // Rule 12, direct: a feature's infrastructure/ is reached only from its
+      // own feature and lib/app/. Cross-feature imports are rule 3 and core/ is
+      // rule 1, so this covers the files at lib/ root (for example main.dart).
+      final known = '$self → $imp';
+      if (selfFeature == null &&
+          !self.startsWith('app/') &&
+          !self.startsWith('core/') &&
+          isLocal &&
+          impFeature != null &&
+          _layer(imp) == 'infrastructure' &&
+          !_knownExceptions.contains(known)) {
+        fail('12: infrastructure is reached only from its feature or app/');
+      }
+      // Rule 12, through the public API: a barrel that re-exports infrastructure/
+      // is imported only from lib/app/ and its own feature.
+      if (isLocal &&
+          impFeature != null &&
+          imp == 'features/$impFeature/$impFeature.dart' &&
+          barrels.contains(impFeature) &&
+          selfFeature != impFeature &&
+          !self.startsWith('app/') &&
+          !self.startsWith('core/') &&
+          !_knownExceptions.contains(known)) {
+        fail('12: public API re-exports infrastructure/; import it from app/');
+      }
+      // Rule 13: core/platform/ transports are used by infrastructure only.
+      if (imp.startsWith('core/platform/') &&
+          !self.startsWith('core/platform/') &&
+          !self.startsWith('app/') &&
+          !(selfFeature != null && selfLayer == 'infrastructure')) {
+        fail('13: core/platform is for infrastructure only');
       }
       if (selfFeature == null || impFeature != selfFeature && isLocal) {
         if (selfLayer == 'domain' && isLocal) {
