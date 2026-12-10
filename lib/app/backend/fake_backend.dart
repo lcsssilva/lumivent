@@ -51,6 +51,7 @@ class FakeBackend implements EngineApi {
   var _rgbCommandFailed = false;
   var _fanCommandFailed = false;
   var _closed = false;
+  Future<void>? _shutdownFuture;
 
   @override
   Stream<EngineEvent> get events => _events.stream;
@@ -260,19 +261,29 @@ class FakeBackend implements EngineApi {
     _ => 'unknown',
   };
 
+  /// Records the event immediately and delivers it on a microtask, like the
+  /// real engine, which answers through its port. Nothing is delivered during
+  /// a provider build or reentrantly from `send`.
   void _emit(EngineEvent event) {
     if (_closed) return;
     _last[event.runtimeType] = event;
-    _events.add(event);
+    scheduleMicrotask(() {
+      if (!_closed) _events.add(event);
+    });
   }
 
   @override
-  Future<void> shutdown() async {
-    if (_closed) return;
+  Future<void> shutdown() => _shutdownFuture ??= _shutdown();
+
+  Future<void> _shutdown() async {
     _timer?.cancel();
     _reconnect?.cancel();
-    _emit(const EngineStopped());
+    // Let events already scheduled reach their listeners before the stream
+    // closes; the stop event goes out after them.
+    await Future<void>.microtask(() {});
     _closed = true;
+    _last[EngineStopped] = const EngineStopped();
+    _events.add(const EngineStopped());
     await _events.close();
   }
 }

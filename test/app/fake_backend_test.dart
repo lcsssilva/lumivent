@@ -3,6 +3,8 @@ import 'package:lumivent/app/backend/fake_backend.dart';
 import 'package:lumivent/app/backend/fake_scenario.dart';
 import 'package:lumivent/app/backend/fake_scenario_profile.dart';
 import 'package:lumivent/core/backend/command_result.dart';
+import 'package:lumivent/core/engine/engine_event.dart';
+import 'package:lumivent/core/engine/engine_stopped.dart';
 import 'package:lumivent/features/devices/devices.dart';
 import 'package:lumivent/features/fans/fans.dart';
 import 'package:lumivent/features/lighting/lighting.dart';
@@ -104,6 +106,34 @@ void main() {
       containsAll(<String>['setLightingFps', 'rescanDevices']),
     );
     expect(backend.results.every((r) => r.isOk), isTrue);
+  });
+
+  test('events are delivered asynchronously, never inside send', () async {
+    final backend = start(FakeScenario.allConnected);
+    final received = <EngineEvent>[];
+    final subscription = backend.events.listen(received.add);
+    addTearDown(subscription.cancel);
+
+    backend.send(const SetLightingFps(60));
+    // Late subscribers still see the last event immediately.
+    expect(backend.lastEvent<LightingStatus>(), isNotNull);
+    expect(received, isEmpty);
+
+    await Future<void>.delayed(Duration.zero);
+    expect(received, isNotEmpty);
+    expect(received.whereType<LightingStatus>(), isNotEmpty);
+  });
+
+  test('shutdown is idempotent and closes the event stream once', () async {
+    final backend = FakeBackend(FakeScenario.allConnected);
+    final stopped = <EngineEvent>[];
+    final subscription = backend.events.listen(stopped.add);
+    addTearDown(subscription.cancel);
+
+    await Future.wait([backend.shutdown(), backend.shutdown()]);
+    await backend.shutdown();
+
+    expect(stopped.whereType<EngineStopped>(), hasLength(1));
   });
 
   test('the reconnect scenario comes back after ten seconds', () {

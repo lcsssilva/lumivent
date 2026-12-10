@@ -22,7 +22,6 @@ ProviderContainer appContainer(
   List<Override> overrides = const [],
 }) => ProviderContainer(
   overrides: [
-    ...overrides,
     engineProvider.overrideWithValue(engine),
     configStoreProvider.overrideWithValue(store),
     ...PreferencesModule.overrides(store),
@@ -32,5 +31,7 @@ ProviderContainer appContainer(
     autostartServiceProvider.overrideWithValue(autostart),
     environmentDiagnosticsProvider.overrideWithValue(NoDiagnostics()),
     desktopActionsProvider.overrideWithValue(FakeDesktop()),
+    // Caller overrides win, so a test can replace the engine or the backend.
+    ...overrides,
   ],
 );
