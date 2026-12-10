@@ -1,12 +1,15 @@
+import 'package:lumivent/features/preferences/preferences_infrastructure.dart'
+    show PreferencesModule;
+import 'package:lumivent/features/lighting/lighting_infrastructure.dart'
+    show LightingModule;
+import 'package:lumivent/features/fans/fans_infrastructure.dart'
+    show FansModule;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:lumivent/app/desktop/desktop_actions.dart';
 import 'package:lumivent/app/ui_language_binding.dart';
 import 'package:lumivent/core/engine/isolate_engine.dart';
 import 'package:lumivent/core/persistence/config_store.dart';
-import 'package:lumivent/features/fans/fans.dart';
-import 'package:lumivent/features/lighting/lighting.dart';
-import 'package:lumivent/features/preferences/preferences.dart';
 import 'package:lumivent/features/system/system.dart';
 
 import '../fake_engine.dart';

@@ -1,3 +1,10 @@
+import 'package:lumivent/features/preferences/preferences_infrastructure.dart'
+    show PreferencesModule;
+import 'package:lumivent/features/lighting/lighting_infrastructure.dart'
+    show LightingModule;
+import 'package:lumivent/features/fans/fans_infrastructure.dart'
+    show FansModule;
+
 import 'dart:convert';
 import 'dart:io';
 

@@ -25,8 +25,6 @@ export 'domain/ssd.dart' show SsdErrorKind, SsdHealth;
 export 'domain/ssd_info.dart' show SsdInfo;
 export 'domain/ssd_reader.dart' show SsdReader;
 export 'domain/ssd_smart_error.dart' show SsdSmartError;
-export 'infrastructure/nvme_ssd_reader.dart' show findNvmeSmartHelper;
-export 'monitoring_module.dart';
 export 'presentation/sensor_format.dart' show formatTemp;
 export 'presentation/views/monitoring_view.dart' show MonitoringView;
 export 'presentation/widgets/topbar_sensors.dart' show TopbarSensors;

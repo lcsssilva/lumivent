@@ -1,4 +1,5 @@
-import '../../devices/devices.dart' show Alv2LightMode, Alv2LightScope;
+import '../../devices/devices_infrastructure.dart'
+    show Alv2LightMode, Alv2LightScope;
 import '../domain/hardware_mode/fan_hardware_mode.dart';
 import '../domain/hardware_mode/fan_mode_name.dart';
 

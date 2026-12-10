@@ -65,7 +65,6 @@ export 'domain/effects/effect_param.dart';
 export 'domain/effects/effect_values.dart';
 export 'domain/native_effects/native_effect.dart';
 export 'domain/rgb.dart';
-export 'lighting_module.dart';
 export 'presentation/widgets/argb_toggle.dart' show ArgbToggle;
 export 'presentation/lighting_labels.dart'
     show effectIssueLabel, outputIssueLabel;

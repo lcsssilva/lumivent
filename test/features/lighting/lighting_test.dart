@@ -1,3 +1,6 @@
+import 'package:lumivent/features/lighting/lighting_infrastructure.dart'
+    show LightingModule;
+
 import 'dart:async';
 import 'dart:io';
 

@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
-import '../../../devices/devices.dart';
+import '../../../devices/devices_infrastructure.dart';
 import '../../domain/hardware_mode/fan_mode_name.dart';
 import '../../domain/canvas/led_layout.dart' show ledsPerFan;
 import '../../domain/light_device.dart';

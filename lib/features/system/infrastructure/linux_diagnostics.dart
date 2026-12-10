@@ -2,8 +2,9 @@
 import 'dart:io';
 
 import '../../../core/platform/smbus.dart';
-import '../../devices/devices.dart' show furyBusName;
-import '../../monitoring/monitoring.dart' show findNvmeSmartHelper;
+import '../../devices/devices_infrastructure.dart' show furyBusName;
+import '../../monitoring/monitoring_infrastructure.dart'
+    show findNvmeSmartHelper;
 import '../domain/diagnostics/diagnostics.dart';
 import '../domain/diagnostics/udev_rules_data.dart';
 import '../domain/diagnostics/board_sensors_data.dart';

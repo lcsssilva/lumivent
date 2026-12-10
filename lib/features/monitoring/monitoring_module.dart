@@ -1,4 +1,4 @@
-import '../devices/devices.dart' show Alv2HubProxy;
+import '../devices/devices_infrastructure.dart' show Alv2HubProxy;
 import 'application/monitoring_engine_module.dart';
 import 'infrastructure/alv2_rpm_source.dart';
 import 'infrastructure/nvme_ssd_reader.dart';

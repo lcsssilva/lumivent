@@ -1,6 +1,13 @@
 // Notifiers save without awaiting: the store notifies the user, and each
 // notifier logs the technical details (section, cause, and stack trace) of
 // a failed save.
+import 'package:lumivent/features/preferences/preferences_infrastructure.dart'
+    show PreferencesModule;
+import 'package:lumivent/features/lighting/lighting_infrastructure.dart'
+    show LightingModule;
+import 'package:lumivent/features/fans/fans_infrastructure.dart'
+    show FansModule;
+
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';

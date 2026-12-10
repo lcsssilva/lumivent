@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:isolate';
 
-import '../../../devices/devices.dart';
+import '../../../devices/devices_infrastructure.dart';
 import 'light_io_command.dart';
 import 'light_io_request.dart';
 import 'light_io_reply.dart';

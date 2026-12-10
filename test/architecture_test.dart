@@ -2,7 +2,9 @@
 //
 //  1. core/ does not know app/ or features/.
 //  2. features/ do not know app/.
-//  3. A module uses another only through its public API: features/<m>/<m>.dart.
+//  3. A module uses another only through its public API: features/<m>/<m>.dart,
+//     or, from its infrastructure/ and module file only, through its
+//     infrastructure API features/<m>/<m>_infrastructure.dart.
 //  4. domain/ is pure Dart: no Flutter, Riverpod, IO, FFI, isolates, or
 //     dependencies on application/infrastructure/presentation or core/.
 //  5. application/ does not depend on infrastructure/ or presentation/.
@@ -21,8 +23,11 @@
 //
 // Hardware boundary rules (docs/rules/flutter-architecture.md §3.1):
 // 12. A feature's infrastructure/ is reached only from its own feature and
-//     lib/app/. A public API that re-exports infrastructure/ is imported only
-//     from lib/app/ and its own feature.
+//     lib/app/. The public API <m>.dart reaches, transitively, no
+//     infrastructure/ file, <m>_module.dart, or <m>_infrastructure.dart; the
+//     infrastructure API <m>_infrastructure.dart exports only its own
+//     infrastructure/ and module and is imported only from other features'
+//     infrastructure/ and module files, lib/app/, and lib/main.dart.
 // 13. core/platform/ (HidApi, SmBus, RawI2cBus) is imported only from feature
 //     infrastructure/, lib/app/, and core/platform/ itself.
 import 'dart:io';
@@ -62,56 +67,13 @@ String? _layer(String path) {
   return parts.length > 2 && parts[0] == 'features' ? parts[2] : null;
 }
 
-/// Features whose public API (`features/<f>/<f>.dart`) re-exports one of their
-/// own `infrastructure/` files, so importing that API brings the driver in.
-Set<String> _barrelsExposingInfrastructure(String libRoot) {
-  final out = <String>{};
-  final features = Directory('$libRoot/features')
-      .listSync()
-      .whereType<Directory>();
-  for (final dir in features) {
-    final name = dir.uri.pathSegments.where((s) => s.isNotEmpty).last;
-    final api = File('${dir.path}/$name.dart');
-    if (api.existsSync() &&
-        _imports(api, libRoot).any(
-          (imp) => _feature(imp) == name && _layer(imp) == 'infrastructure',
-        )) {
-      out.add(name);
-    }
-  }
-  return out;
-}
-
-/// Reviewed dependencies that rules 12 would otherwise flag, keyed as
-/// `importer → import` (the same text as the violation). They record existing
-/// structure, not approval for new code: remove an entry once it is fixed.
-const _knownExceptions = {
-  // Entry point of the HTML effect worker isolate, started before bootstrap.
-  'main.dart → features/lighting/infrastructure/html_effects/effect_worker.dart',
-  // Existing consumers of the devices API, which re-exports drivers
-  // (features/devices/devices.dart). Pending: narrow the API or split it.
-  'features/lighting/lighting_module.dart → features/devices/devices.dart',
-  'features/lighting/infrastructure/light_io/light_io_core.dart → features/devices/devices.dart',
-  'features/lighting/infrastructure/light_io/isolate_light_io.dart → features/devices/devices.dart',
-  'features/lighting/infrastructure/alv2_fan_hardware_modes.dart → features/devices/devices.dart',
-  'features/lighting/infrastructure/light_io/device_light_outputs.dart → features/devices/devices.dart',
-  'features/monitoring/monitoring_module.dart → features/devices/devices.dart',
-  'features/monitoring/infrastructure/alv2_rpm_source.dart → features/devices/devices.dart',
-  'features/system/application/diagnostics_providers.dart → features/devices/devices.dart',
-  'features/system/infrastructure/linux_diagnostics.dart → features/devices/devices.dart',
-  'features/fans/fans_module.dart → features/devices/devices.dart',
-  'features/fans/infrastructure/alv2_fan_driver.dart → features/devices/devices.dart',
-  // Existing consumers of the monitoring API, which re-exports the NVMe
-  // helper lookup (features/monitoring/monitoring.dart). Pending: same as above.
-  'features/lighting/application/effects/html_effect_runner.dart → features/monitoring/monitoring.dart',
-  'features/system/infrastructure/linux_diagnostics.dart → features/monitoring/monitoring.dart',
-  'features/fans/fans_module.dart → features/monitoring/monitoring.dart',
-  'features/fans/application/fan_temp_metric.dart → features/monitoring/monitoring.dart',
-  'features/fans/infrastructure/metrics_fan_temperatures.dart → features/monitoring/monitoring.dart',
-  'features/fans/presentation/views/fans_view.dart → features/monitoring/monitoring.dart',
-  'features/fans/presentation/view_models/fans_ui_state.dart → features/monitoring/monitoring.dart',
-  'features/fans/presentation/view_models/fans_view_model.dart → features/monitoring/monitoring.dart',
-};
+/// Names of the features, from the directories under `lib/features/`.
+List<String> _featureNames(String libRoot) => [
+  for (final dir in Directory(
+    '$libRoot/features',
+  ).listSync().whereType<Directory>())
+    dir.uri.pathSegments.where((s) => s.isNotEmpty).last,
+];
 
 final _classDeclaration = RegExp(
   r'^\s*(?:(?:abstract|sealed|final|base|interface|mixin)\s+)*class\s+(\w+)',
@@ -149,7 +111,6 @@ void main() {
       .whereType<File>()
       .where((f) => f.path.endsWith('.dart'))
       .toList();
-  final barrels = _barrelsExposingInfrastructure(libRoot);
   final violations = <String>[];
 
   for (final file in files) {
@@ -173,7 +134,12 @@ void main() {
       if (selfFeature != null &&
           impFeature != null &&
           impFeature != selfFeature) {
-        if (imp != 'features/$impFeature/$impFeature.dart') {
+        if (imp == 'features/$impFeature/${impFeature}_infrastructure.dart') {
+          if (selfLayer != 'infrastructure' &&
+              self != 'features/$selfFeature/${selfFeature}_module.dart') {
+            fail('3: infrastructure API only from infrastructure/ or module');
+          }
+        } else if (imp != 'features/$impFeature/$impFeature.dart') {
           fail('3: use only the public API');
         }
       }
@@ -181,27 +147,27 @@ void main() {
       // Rule 12, direct: a feature's infrastructure/ is reached only from its
       // own feature and lib/app/. Cross-feature imports are rule 3 and core/ is
       // rule 1, so this covers the files at lib/ root (for example main.dart).
-      final known = '$self → $imp';
       if (selfFeature == null &&
           !self.startsWith('app/') &&
           !self.startsWith('core/') &&
           isLocal &&
           impFeature != null &&
-          _layer(imp) == 'infrastructure' &&
-          !_knownExceptions.contains(known)) {
+          _layer(imp) == 'infrastructure') {
         fail('12: infrastructure is reached only from its feature or app/');
       }
-      // Rule 12, through the public API: a barrel that re-exports infrastructure/
-      // is imported only from lib/app/ and its own feature.
+      // Rule 12, infrastructure API: imported from lib/app/ and lib/main.dart
+      // outside the features (core/ is rule 1) and never from its own feature.
       if (isLocal &&
           impFeature != null &&
-          imp == 'features/$impFeature/$impFeature.dart' &&
-          barrels.contains(impFeature) &&
-          selfFeature != impFeature &&
-          !self.startsWith('app/') &&
-          !self.startsWith('core/') &&
-          !_knownExceptions.contains(known)) {
-        fail('12: public API re-exports infrastructure/; import it from app/');
+          imp == 'features/$impFeature/${impFeature}_infrastructure.dart') {
+        if (selfFeature == impFeature) {
+          fail('12: a feature does not import its own infrastructure API');
+        } else if (selfFeature == null &&
+            !self.startsWith('app/') &&
+            !self.startsWith('core/') &&
+            self != 'main.dart') {
+          fail('12: infrastructure API only from app/ or main.dart');
+        }
       }
       // Rule 13: core/platform/ transports are used by infrastructure only.
       if (imp.startsWith('core/platform/') &&
@@ -245,6 +211,67 @@ void main() {
   test('imports follow the modular architecture', () {
     expect(violations, isEmpty, reason: violations.join('\n'));
   });
+
+  test('public APIs reach no infrastructure, module, or infrastructure API', () {
+    final violations = <String>[];
+    for (final name in _featureNames(libRoot)) {
+      // Breadth-first walk of imports and exports from the public API, keeping
+      // the chain that reached each file.
+      final root = 'features/$name/$name.dart';
+      final chains = <String, List<String>>{
+        root: [root],
+      };
+      final queue = [root];
+      while (queue.isNotEmpty) {
+        final current = queue.removeAt(0);
+        final file = File('$libRoot/$current');
+        if (!file.existsSync()) continue;
+        for (final imp in _imports(file, libRoot)) {
+          if (imp.startsWith('package:') || imp.startsWith('dart:')) continue;
+          if (chains.containsKey(imp)) continue;
+          chains[imp] = [...chains[current]!, imp];
+          queue.add(imp);
+        }
+      }
+      for (final entry in chains.entries) {
+        final path = entry.key;
+        final parts = path.split('/');
+        final feature = _feature(path);
+        // Only the feature-root files: `*_engine_module.dart` is application.
+        final isRootModule =
+            feature != null &&
+            parts.length == 3 &&
+            (parts[2] == '${feature}_module.dart' ||
+                parts[2] == '${feature}_infrastructure.dart');
+        if (_layer(path) == 'infrastructure' || isRootModule) {
+          violations.add(entry.value.join(' → '));
+        }
+      }
+    }
+    expect(violations, isEmpty, reason: violations.join('\n'));
+  });
+
+  test(
+    'infrastructure APIs re-export only their own infrastructure and module',
+    () {
+      final violations = <String>[];
+      for (final name in _featureNames(libRoot)) {
+        final infra = File(
+          '$libRoot/features/$name/${name}_infrastructure.dart',
+        );
+        if (!infra.existsSync()) continue;
+        for (final imp in _imports(infra, libRoot)) {
+          final ownInfrastructure =
+              _feature(imp) == name && _layer(imp) == 'infrastructure';
+          if (!ownInfrastructure &&
+              imp != 'features/$name/${name}_module.dart') {
+            violations.add('${name}_infrastructure.dart exports $imp');
+          }
+        }
+      }
+      expect(violations, isEmpty, reason: violations.join('\n'));
+    },
+  );
 
   test('every module has the public API features/<m>/<m>.dart', () {
     final modules = Directory('$libRoot/features')

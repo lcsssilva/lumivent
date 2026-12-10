@@ -26,4 +26,3 @@ export 'domain/diagnostics/diagnostic_check.dart';
 export 'domain/diagnostics/environment_diagnostics.dart';
 export 'presentation/widgets/diagnostics_card.dart' show DiagnosticsCard;
 export 'presentation/widgets/startup_card.dart' show StartupCard;
-export 'system_module.dart';

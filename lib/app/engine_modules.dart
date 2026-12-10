@@ -1,9 +1,12 @@
 // Modules that run inside the engine. Executed in the engine isolate.
+import '../features/monitoring/monitoring_infrastructure.dart'
+    show MonitoringModule;
+import '../features/lighting/lighting_infrastructure.dart' show LightingModule;
+import '../features/fans/fans_infrastructure.dart' show FansModule;
 import '../core/engine/engine_module.dart';
 import '../features/devices/devices.dart';
-import '../features/fans/fans.dart';
-import '../features/lighting/lighting.dart';
-import '../features/monitoring/monitoring.dart';
+import '../features/devices/devices_infrastructure.dart'
+    show Alv2HubProxy, HardwareDeviceDetector;
 import 'engine_init.dart';
 
 List<EngineModule> buildEngineModules(EngineInit init) {

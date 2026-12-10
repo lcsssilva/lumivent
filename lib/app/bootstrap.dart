@@ -4,6 +4,12 @@
 // The window calls use window_manager's bridge to nativeapi (`legacy.dart`);
 // see `desktop_integration.dart`.
 // ignore_for_file: deprecated_member_use
+import '../features/system/system_infrastructure.dart' show SystemModule;
+import '../features/preferences/preferences_infrastructure.dart'
+    show PreferencesModule;
+import '../features/lighting/lighting_infrastructure.dart' show LightingModule;
+import '../features/fans/fans_infrastructure.dart' show FansModule;
+
 import 'dart:async';
 import 'dart:io';
 
@@ -20,7 +26,6 @@ import 'backend/fake_scenario.dart';
 import '../features/fans/fans.dart';
 import '../features/lighting/lighting.dart';
 import '../features/preferences/preferences.dart';
-import '../features/system/system.dart';
 import 'we_app.dart';
 import 'desktop/desktop_actions.dart';
 import 'desktop/desktop_integration.dart';

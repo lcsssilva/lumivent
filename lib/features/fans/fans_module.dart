@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/misc.dart' show Override;
 
 import '../../core/persistence/config_store.dart';
-import '../devices/devices.dart' show Alv2HubProxy;
+import '../devices/devices_infrastructure.dart' show Alv2HubProxy;
 import '../monitoring/monitoring.dart' show SensorSample;
 import 'application/fans_notifier.dart';
 import 'application/fans_engine_module.dart';

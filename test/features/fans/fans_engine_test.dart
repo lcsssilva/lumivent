@@ -1,3 +1,6 @@
+import 'package:lumivent/features/fans/fans_infrastructure.dart'
+    show FansModule;
+
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';

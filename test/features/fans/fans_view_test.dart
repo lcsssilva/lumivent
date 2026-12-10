@@ -1,3 +1,6 @@
+import 'package:lumivent/features/preferences/preferences_infrastructure.dart'
+    show PreferencesModule;
+
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
@@ -8,7 +11,6 @@ import 'package:lumivent/core/persistence/config_store.dart';
 import 'package:lumivent/core/ui/theme.dart';
 import 'package:lumivent/features/fans/fans.dart';
 import 'package:lumivent/features/monitoring/monitoring.dart';
-import 'package:lumivent/features/preferences/preferences.dart';
 
 import '../../fake_engine.dart';
 

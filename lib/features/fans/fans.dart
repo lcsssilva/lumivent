@@ -23,5 +23,4 @@ export 'domain/fans_repository.dart';
 export 'domain/fan_response.dart';
 export 'domain/fan_step.dart';
 export 'domain/fan_smoother.dart';
-export 'fans_module.dart' show FansModule;
 export 'presentation/views/fans_view.dart' show FansView;

@@ -1,3 +1,6 @@
+import 'package:lumivent/features/preferences/preferences_infrastructure.dart'
+    show PreferencesModule;
+
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
