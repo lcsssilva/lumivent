@@ -226,7 +226,7 @@ class FakeOutputs implements LightOutputs {
 
   @override
   String? blockedReason(LightDeviceId id) => switch (id) {
-    LightDeviceId.gpu => gpuOk ? null : 'GPU de teste indisponível',
+    LightDeviceId.gpu => gpuOk ? null : 'test GPU unavailable',
     _ when id.isRam => blocked,
     _ => null,
   };

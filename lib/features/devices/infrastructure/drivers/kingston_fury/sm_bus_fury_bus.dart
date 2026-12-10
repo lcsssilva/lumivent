@@ -13,7 +13,7 @@ class SmBusFuryBus implements FuryBus {
   static SmBusFuryBus openByName({String sysfsRoot = '/sys'}) {
     final path = findI2cBusByName(furyBusName, sysfsRoot: sysfsRoot);
     if (path == null) {
-      throw SmbusException('adaptador "$furyBusName" ausente', 2);
+      throw SmbusException('adapter "$furyBusName" not found', 2);
     }
     return SmBusFuryBus(SmBus.open(path));
   }
