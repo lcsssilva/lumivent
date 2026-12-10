@@ -1,0 +1,121 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lumivent/app/backend/fake_backend.dart';
+import 'package:lumivent/app/backend/fake_scenario.dart';
+import 'package:lumivent/app/backend/fake_scenario_profile.dart';
+import 'package:lumivent/core/backend/command_result.dart';
+import 'package:lumivent/features/devices/devices.dart';
+import 'package:lumivent/features/fans/fans.dart';
+import 'package:lumivent/features/lighting/lighting.dart';
+import 'package:lumivent/features/monitoring/monitoring.dart';
+
+void main() {
+  FakeBackend start(FakeScenario scenario) {
+    final backend = FakeBackend(scenario);
+    addTearDown(backend.shutdown);
+    return backend;
+  }
+
+  test('the connected scenario reports healthy devices and sensors', () {
+    final backend = start(FakeScenario.allConnected);
+    final devices = backend.lastEvent<DevicesChanged>()!.snapshot;
+    expect(devices.devices, hasLength(4));
+    expect(devices.devices.every((d) => d.status == DeviceStatus.ok), isTrue);
+
+    final sample = backend.lastEvent<SensorsUpdated>()!.sample;
+    expect(sample[Metrics.cpuTctl], isNotNull);
+    expect(sample[Metrics.gpuJunction], isNotNull);
+
+    final lighting = backend.lastEvent<LightingStatus>()!;
+    expect(
+      lighting.devices.values.every((s) => s.state == LightOutputState.ok),
+      isTrue,
+    );
+
+    final fans = backend.lastEvent<FansStatus>()!;
+    expect(fans.hubOk, isTrue);
+    expect(fans.groups, hasLength(3));
+  });
+
+  test('the history request replays old readings', () async {
+    final backend = start(FakeScenario.allConnected);
+    final replay = backend.events
+        .where((e) => e is SensorHistoryReplay)
+        .cast<SensorHistoryReplay>()
+        .first;
+    backend.send(const RequestSensorHistory());
+    final samples = (await replay).samples;
+    expect(samples, hasLength(60));
+    expect(samples.last[Metrics.cpuTctl], isNotNull);
+  });
+
+  test('sensorWithoutReading has no values instead of zeros', () {
+    final backend = start(FakeScenario.sensorWithoutReading);
+    final sample = backend.lastEvent<SensorsUpdated>()!.sample;
+    expect(sample.values, isEmpty);
+    expect(sample[Metrics.cpuTctl], isNull);
+  });
+
+  test('fanStopped is 0 RPM, not a missing reading', () {
+    final backend = start(FakeScenario.fanStopped);
+    final fans = backend.lastEvent<FansStatus>()!;
+    expect(fans.groups.every((g) => g.targetRpm == 0), isTrue);
+    final sample = backend.lastEvent<SensorsUpdated>()!.sample;
+    expect(sample[Metrics.gpuFan], 0);
+  });
+
+  test('a refused RGB command is reported and visible in the status', () {
+    final backend = start(FakeScenario.rgbCommandFailure);
+    backend.send(const SetArgbOff(false));
+    expect(backend.results.last.command, 'setArgbOff');
+    expect(backend.results.last.error, CommandError.rejected);
+    final status = backend.lastEvent<LightingStatus>()!;
+    expect(
+      status.devices.values.any((s) => s.state == LightOutputState.unavailable),
+      isTrue,
+    );
+  });
+
+  test('a refused fan command marks the hub as failed', () {
+    final backend = start(FakeScenario.fanCommandFailure);
+    backend.send(SetFansConfig(FansConfig.defaults()));
+    expect(backend.results.last.error, CommandError.unavailable);
+    expect(backend.lastEvent<FansStatus>()!.hubOk, isFalse);
+  });
+
+  test('the unavailable backend stays silent and times out commands', () {
+    final backend = start(FakeScenario.backendUnavailable);
+    expect(backend.lastEvent<DevicesChanged>(), isNull);
+    expect(backend.lastEvent<SensorsUpdated>(), isNull);
+    expect(backend.lastEvent<LightingStatus>(), isNull);
+
+    backend.send(const RequestSensorHistory());
+    expect(backend.results.last.command, 'requestSensorHistory');
+    expect(backend.results.last.error, CommandError.timeout);
+    expect(backend.lastEvent<SensorHistoryReplay>(), isNull);
+  });
+
+  test('each command is reported under its own name', () {
+    final backend = start(FakeScenario.allConnected);
+    backend
+      ..send(const SetLightingFps(60))
+      ..send(const RescanDevices());
+    expect(
+      backend.results.map((r) => r.command),
+      containsAll(<String>['setLightingFps', 'rescanDevices']),
+    );
+    expect(backend.results.every((r) => r.isOk), isTrue);
+  });
+
+  test('the reconnect scenario comes back after ten seconds', () {
+    final profile = FakeScenarioProfile.of(FakeScenario.recoveryAfterReconnect);
+    expect(profile.devicesConnected, isFalse);
+    expect(profile.reconnectAfter, const Duration(seconds: 10));
+    expect(profile.recovered.devicesConnected, isTrue);
+  });
+
+  test('scenario names are the stable environment values', () {
+    expect(fakeScenarioByName('gpuUnavailable'), FakeScenario.gpuUnavailable);
+    expect(fakeScenarioByName('made-up'), FakeScenario.allConnected);
+    expect(fakeScenarioByName(null), FakeScenario.allConnected);
+  });
+}

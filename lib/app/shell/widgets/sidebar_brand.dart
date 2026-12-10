@@ -19,7 +19,7 @@ class SidebarBrand extends StatelessWidget {
             height: 16,
             decoration: BoxDecoration(
               gradient: const LinearGradient(
-                colors: [WeColors.accentHover, Color(0xFF5B3CFF)],
+                colors: [WeColors.accentHover, WeColors.brandEnd],
               ),
               borderRadius: BorderRadius.circular(3),
             ),

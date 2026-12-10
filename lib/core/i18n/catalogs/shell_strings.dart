@@ -19,6 +19,10 @@ abstract class ShellStrings {
   String get devicesHeader;
   String get detecting;
 
+  /// Badge shown while the simulated backend is active.
+  String get simulatedData;
+  String get simulatedDataHint;
+
   // System tray.
   String get hideWindow;
   String get showWindow;

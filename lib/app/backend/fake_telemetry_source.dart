@@ -1,0 +1,357 @@
+import 'dart:math' as math;
+
+import '../../core/backend/sensor_reading.dart';
+import '../../features/devices/devices.dart';
+import '../../features/monitoring/monitoring.dart';
+import 'fake_scenario_profile.dart';
+
+/// Deterministic hardware data for one [FakeScenarioProfile].
+///
+/// Energies and temperatures follow a slow sine so charts move without random
+/// values (tests can assert exact readings). Readings the profile marks as
+/// unavailable keep `value == null`; they are never reported as zero.
+class FakeTelemetrySource {
+  FakeTelemetrySource(this.profile);
+
+  final FakeScenarioProfile profile;
+
+  static const nvme = 'nvme0';
+
+  List<SensorReading> readings(int tick, DateTime at) {
+    final wave = math.sin(tick / 8);
+    if (!profile.sensorsReadable) {
+      return [
+        for (final id in [
+          Metrics.cpuTctl,
+          Metrics.gpuJunction,
+          Metrics.memUsed,
+        ])
+          SensorReading.unavailable(
+            id: id,
+            unit: _unitOf(id),
+            readAt: at,
+            source: 'simulated',
+          ),
+      ];
+    }
+    final cpu = 52 + 6 * wave;
+    return [
+      SensorReading(
+        id: Metrics.cpuTctl,
+        unit: ReadingUnit.celsius,
+        readAt: at,
+        value: cpu,
+        source: 'simulated/k10temp',
+      ),
+      SensorReading(
+        id: Metrics.cpuTccd1,
+        unit: ReadingUnit.celsius,
+        readAt: at,
+        value: cpu - 4,
+        source: 'simulated/k10temp',
+      ),
+      SensorReading(
+        id: Metrics.cpuClock,
+        unit: ReadingUnit.megahertz,
+        readAt: at,
+        value: 4300 + 120 * wave,
+        source: 'simulated/cpufreq',
+      ),
+      SensorReading(
+        id: Metrics.cpuUsage,
+        unit: ReadingUnit.percent,
+        readAt: at,
+        value: 18 + 12 * wave.abs(),
+        source: 'simulated/proc-stat',
+      ),
+      ..._gpuReadings(wave, at),
+      SensorReading(
+        id: Metrics.memUsed,
+        unit: ReadingUnit.bytes,
+        readAt: at,
+        value: 12 * _gib,
+        source: 'simulated/meminfo',
+      ),
+      SensorReading(
+        id: Metrics.memTotal,
+        unit: ReadingUnit.bytes,
+        readAt: at,
+        value: 32 * _gib,
+        source: 'simulated/meminfo',
+      ),
+      for (final slot in [1, 2])
+        SensorReading(
+          id: Metrics.dimmTemp(slot),
+          unit: ReadingUnit.celsius,
+          readAt: at,
+          value: 58 - slot + wave,
+          source: 'simulated/spd5118',
+        ),
+      for (final (i, def) in Metrics.boardTemps.indexed)
+        SensorReading(
+          id: def.id,
+          unit: _unitOfDef(def),
+          readAt: at,
+          value: 34 + i + 2 * wave,
+          source: 'simulated/it8689e',
+        ),
+      ..._boardFans(at),
+      ..._hubFans(tick, at),
+      SensorReading(
+        id: Metrics.ssdTemp(nvme),
+        unit: ReadingUnit.celsius,
+        readAt: at,
+        value: 38 + wave,
+        source: 'simulated/hwmon',
+      ),
+    ];
+  }
+
+  List<SensorReading> _gpuReadings(double wave, DateTime at) {
+    if (!profile.gpuConnected) {
+      return [
+        for (final id in [
+          Metrics.gpuJunction,
+          Metrics.gpuEdge,
+          Metrics.gpuMem,
+          Metrics.gpuUsage,
+          Metrics.gpuClock,
+          Metrics.gpuFan,
+          Metrics.gpuPower,
+          Metrics.gpuVramUsed,
+          Metrics.gpuVramTotal,
+        ])
+          SensorReading.unavailable(
+            id: id,
+            unit: _unitOf(id),
+            readAt: at,
+            source: 'simulated/amdgpu',
+          ),
+      ];
+    }
+    return [
+      SensorReading(
+        id: Metrics.gpuEdge,
+        unit: ReadingUnit.celsius,
+        readAt: at,
+        value: 45 + 3 * wave,
+        source: 'simulated/amdgpu',
+      ),
+      SensorReading(
+        id: Metrics.gpuJunction,
+        unit: ReadingUnit.celsius,
+        readAt: at,
+        value: 58 + 5 * wave,
+        source: 'simulated/amdgpu',
+      ),
+      SensorReading(
+        id: Metrics.gpuMem,
+        unit: ReadingUnit.celsius,
+        readAt: at,
+        value: 60 + 4 * wave,
+        source: 'simulated/amdgpu',
+      ),
+      SensorReading(
+        id: Metrics.gpuUsage,
+        unit: ReadingUnit.percent,
+        readAt: at,
+        value: 32 + 18 * wave.abs(),
+        source: 'simulated/amdgpu',
+      ),
+      SensorReading(
+        id: Metrics.gpuClock,
+        unit: ReadingUnit.megahertz,
+        readAt: at,
+        value: 2200.0 + 250 * wave,
+        source: 'simulated/amdgpu',
+      ),
+      SensorReading(
+        id: Metrics.gpuFan,
+        unit: ReadingUnit.rpm,
+        readAt: at,
+        value: profile.fanStopped ? 0.0 : 900 + 40 * wave,
+        source: 'simulated/amdgpu',
+      ),
+      SensorReading(
+        id: Metrics.gpuPower,
+        unit: ReadingUnit.watts,
+        readAt: at,
+        value: 95 + 15 * wave,
+        source: 'simulated/amdgpu',
+      ),
+      SensorReading(
+        id: Metrics.gpuVramUsed,
+        unit: ReadingUnit.bytes,
+        readAt: at,
+        value: 3.5 * _gib,
+        source: 'simulated/amdgpu',
+      ),
+      SensorReading(
+        id: Metrics.gpuVramTotal,
+        unit: ReadingUnit.bytes,
+        readAt: at,
+        value: 8 * _gib,
+        source: 'simulated/amdgpu',
+      ),
+    ];
+  }
+
+  List<SensorReading> _boardFans(DateTime at) => [
+    for (final (i, def) in Metrics.boardFans.indexed)
+      if (i == 0 && !profile.coolerConnected)
+        SensorReading.unavailable(
+          id: def.id,
+          unit: ReadingUnit.rpm,
+          readAt: at,
+          source: 'simulated/it8689e',
+        )
+      else
+        SensorReading(
+          id: def.id,
+          unit: ReadingUnit.rpm,
+          readAt: at,
+          value: (i == 0 ? 2200 : 780 + i * 20).toDouble(),
+          source: 'simulated/it8689e',
+        ),
+  ];
+
+  List<SensorReading> _hubFans(int tick, DateTime at) {
+    if (!profile.hubConnected) {
+      return [
+        for (var group = 0; group < 4; group++)
+          SensorReading.unavailable(
+            id: Metrics.alv2Rpm(group),
+            unit: ReadingUnit.rpm,
+            readAt: at,
+            source: 'simulated/alv2',
+          ),
+      ];
+    }
+    return [
+      // Group 0 is empty in the simulated hub; the UI hides it.
+      for (var group = 1; group < 4; group++)
+        SensorReading(
+          id: Metrics.alv2Rpm(group),
+          unit: ReadingUnit.rpm,
+          readAt: at,
+          value: profile.fanStopped
+              ? 0.0
+              : (1000 + group * 100 + tick % 10).toDouble(),
+          source: 'simulated/alv2',
+        ),
+    ];
+  }
+
+  DeviceSnapshot devices(DateTime at) {
+    final connected = profile.devicesConnected;
+    DeviceInfo device({
+      required String id,
+      required DeviceKind kind,
+      required DeviceLabel label,
+      required String model,
+      required bool present,
+    }) => DeviceInfo(
+      id: id,
+      kind: kind,
+      label: label,
+      model: model,
+      status: connected && present ? DeviceStatus.ok : DeviceStatus.missing,
+    );
+
+    return DeviceSnapshot(
+      devices: [
+        device(
+          id: 'simulated-alv2-hub',
+          kind: DeviceKind.fans,
+          label: DeviceLabel.alv2Fans,
+          model: 'UNI FAN AL V2 hub (simulated)',
+          present: profile.hubConnected,
+        ),
+        device(
+          id: 'simulated-board',
+          kind: DeviceKind.motherboard,
+          label: DeviceLabel.boardAndCase,
+          model: 'B650E AORUS MASTER (simulated)',
+          present: connected,
+        ),
+        device(
+          id: 'simulated-memory',
+          kind: DeviceKind.memory,
+          label: DeviceLabel.memoryModules,
+          model: 'Kingston Fury DDR5 (simulated)',
+          present: connected,
+        ),
+        device(
+          id: 'simulated-gpu',
+          kind: DeviceKind.gpu,
+          label: DeviceLabel.graphicsCard,
+          model: 'RX 9060 XT (simulated)',
+          present: profile.gpuConnected,
+        ),
+      ],
+      conflicts: const [],
+      scannedAt: at,
+    );
+  }
+
+  List<SsdInfo> ssds() => [
+    SsdInfo(
+      controller: nvme,
+      model: 'Simulated NVMe 1TB',
+      serial: 'SIM0000000001',
+      firmware: '1.0',
+      capacityBytes: 1000204886016,
+      smart: profile.sensorsReadable
+          ? const NvmeSmartLog(
+              criticalWarning: 0,
+              compositeKelvin: 311,
+              availableSpare: 100,
+              availableSpareThreshold: 10,
+              percentageUsed: 4,
+              dataUnitsRead: 123456,
+              dataUnitsWritten: 98765,
+              hostReadCommands: 1000000,
+              hostWriteCommands: 500000,
+              controllerBusyMinutes: 120,
+              powerCycles: 300,
+              powerOnHours: 4200,
+              unsafeShutdowns: 20,
+              mediaErrors: 0,
+              errorLogEntries: 0,
+              warningTempMinutes: 0,
+              criticalTempMinutes: 0,
+              sensorsKelvin: [311, 0, 0, 0, 0, 0, 0, 0],
+            )
+          : null,
+      smartError: profile.sensorsReadable
+          ? null
+          : const SsdSmartError(
+              SsdErrorKind.helperMissing,
+              message: 'simulated: helper not installed',
+            ),
+    ),
+  ];
+
+  static const _gib = 1073741824.0;
+
+  static ReadingUnit _unitOfDef(MetricDef def) => switch (def.unit) {
+    MetricUnit.celsius => ReadingUnit.celsius,
+    MetricUnit.percent => ReadingUnit.percent,
+    MetricUnit.megahertz => ReadingUnit.megahertz,
+    MetricUnit.rpm => ReadingUnit.rpm,
+    MetricUnit.watts => ReadingUnit.watts,
+    MetricUnit.bytes => ReadingUnit.bytes,
+  };
+
+  static ReadingUnit _unitOf(String id) => switch (id) {
+    Metrics.cpuClock || Metrics.gpuClock => ReadingUnit.megahertz,
+    Metrics.cpuUsage || Metrics.gpuUsage => ReadingUnit.percent,
+    Metrics.gpuFan => ReadingUnit.rpm,
+    Metrics.gpuPower => ReadingUnit.watts,
+    Metrics.memUsed ||
+    Metrics.memTotal ||
+    Metrics.gpuVramUsed ||
+    Metrics.gpuVramTotal => ReadingUnit.bytes,
+    _ => ReadingUnit.celsius,
+  };
+}

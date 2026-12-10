@@ -2,15 +2,33 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/i18n/app_strings.dart';
 
+/// A destination of the app: its URL, sidebar icon, and catalog labels.
+///
+/// The enum names the page; [path] is what the router matches. A new
+/// destination adds a value here and a route in `router.dart`, so the sidebar,
+/// the address, and the page cannot disagree.
 enum AppRoute {
-  monitoring(Icons.monitor_heart_outlined),
-  lighting(Icons.auto_awesome_outlined),
-  fans(Icons.toys_outlined),
-  explore(Icons.explore_outlined),
-  settings(Icons.settings_outlined);
+  monitoring(Icons.monitor_heart_outlined, '/monitoring'),
+  lighting(Icons.auto_awesome_outlined, '/lighting'),
+  fans(Icons.toys_outlined, '/fans'),
+  explore(Icons.explore_outlined, '/explore'),
+  settings(Icons.settings_outlined, '/settings');
 
-  const AppRoute(this.icon);
+  const AppRoute(this.icon, this.path);
   final IconData icon;
+  final String path;
+
+  /// The destination for a router location. An unknown address opens
+  /// Monitoring instead of an error page, which a desktop window never needs.
+  static AppRoute fromLocation(String location) {
+    final path = location.endsWith('/') && location.length > 1
+        ? location.substring(0, location.length - 1)
+        : location;
+    for (final route in values) {
+      if (route.path == path) return route;
+    }
+    return monitoring;
+  }
 }
 
 extension AppRouteStrings on AppRoute {

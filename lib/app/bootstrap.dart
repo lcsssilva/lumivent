@@ -14,6 +14,9 @@ import 'package:window_manager/legacy.dart';
 import '../core/engine/isolate_engine.dart';
 import '../core/engine/engine_api.dart';
 import '../core/persistence/config_store.dart';
+import 'backend/backend_mode.dart';
+import 'backend/fake_backend.dart';
+import 'backend/fake_scenario.dart';
 import '../features/fans/fans.dart';
 import '../features/lighting/lighting.dart';
 import '../features/preferences/preferences.dart';
@@ -37,10 +40,23 @@ Future<void> bootstrap(List<String> args) async {
   final fans = FansModule.repository(store).load();
   // The LED loop starts at the saved FPS, before the main container exists.
   final fps = PreferencesModule.repository(store).load().effectsFps;
-  final engine = await IsolateEngine.spawn(
-    buildEngineModules,
-    EngineInit(lighting: lighting, lightingFps: fps, fans: fans),
-  );
+  final backendMode = backendModeFromEnvironment();
+  final EngineApi engine;
+  if (backendMode == BackendMode.fake) {
+    final scenario = fakeScenarioByName(
+      Platform.environment['LUMIVENT_SCENARIO'],
+    );
+    stderr.writeln(
+      'Lumivent: simulated backend (${scenario.name}); '
+      'no hardware is read or controlled',
+    );
+    engine = FakeBackend(scenario);
+  } else {
+    engine = await IsolateEngine.spawn(
+      buildEngineModules,
+      EngineInit(lighting: lighting, lightingFps: fps, fans: fans),
+    );
+  }
 
   ProviderContainer? container;
   DesktopIntegration? desktop;
@@ -49,6 +65,7 @@ Future<void> bootstrap(List<String> args) async {
       overrides: [
         configStoreProvider.overrideWithValue(store),
         engineProvider.overrideWithValue(engine),
+        backendModeProvider.overrideWithValue(backendMode),
         ...PreferencesModule.overrides(store),
         ...LightingModule.overrides(store),
         ...FansModule.overrides(store),

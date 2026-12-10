@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lumivent/app/navigation/app_route.dart';
 import 'package:lumivent/app/shell/view_models/shell_ui_state.dart';
 import 'package:lumivent/app/shell/view_models/shell_view_model.dart';
 import 'package:lumivent/core/persistence/config_store.dart';
@@ -37,12 +36,6 @@ void main() {
 
   ShellViewModel viewModel() => container.read(shellViewModelProvider.notifier);
   ShellUiState ui() => container.read(shellViewModelProvider);
-
-  test('navigation changes the route', () {
-    expect(ui().route, AppRoute.monitoring);
-    viewModel().go(AppRoute.fans);
-    expect(ui().route, AppRoute.fans);
-  });
 
   test('the ARGB switch is sent to the engine and shown', () {
     expect(ui().argbOff, isFalse);

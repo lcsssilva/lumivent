@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lumivent/app/we_app.dart';
 import 'package:lumivent/app/bootstrap_failure_app.dart';
 import 'package:lumivent/app/navigation/app_route.dart';
-import 'package:lumivent/app/navigation/route_notifier.dart';
+import 'package:lumivent/app/navigation/router.dart';
 import 'package:lumivent/app/shell/widgets/top_bar.dart';
 import 'package:lumivent/app/ui_language_binding.dart';
 import 'package:lumivent/core/i18n/app_strings.dart';
@@ -172,13 +172,13 @@ void main() {
     engine.emit(DevicesChanged(_snapshot));
     await tester.pump();
     // Outside Monitoring, which also has a "GPU" card.
-    container.read(routeProvider.notifier).go(AppRoute.explore);
+    container.read(routerProvider).go(AppRoute.explore.path);
     await tester.pumpAndSettle();
     expect(find.text('AL V2'), findsOneWidget);
     expect(find.text('RAM'), findsOneWidget);
     expect(find.text('GPU'), findsOneWidget);
 
-    container.read(routeProvider.notifier).go(AppRoute.settings);
+    container.read(routerProvider).go(AppRoute.settings.path);
     await tester.pumpAndSettle();
     expect(find.text('firmware v0.4 · /dev/hidraw8'), findsOneWidget);
     expect(find.text('Sem permissão'), findsOneWidget);
@@ -204,7 +204,7 @@ void main() {
 
   testWidgets('autostart is enabled by the switch', (tester) async {
     await pumpApp(tester);
-    container.read(routeProvider.notifier).go(AppRoute.settings);
+    container.read(routerProvider).go(AppRoute.settings.path);
     await tester.pumpAndSettle();
     final sw = find.descendant(
       of: find
@@ -224,7 +224,7 @@ void main() {
     tester,
   ) async {
     await pumpApp(tester);
-    container.read(routeProvider.notifier).go(AppRoute.settings);
+    container.read(routerProvider).go(AppRoute.settings.path);
     await tester.pumpAndSettle();
     expect(find.text('Idioma'), findsOneWidget);
 
@@ -290,7 +290,7 @@ void main() {
         engine.emit(DevicesChanged(_snapshot));
 
         for (final route in AppRoute.values) {
-          container.read(routeProvider.notifier).go(route);
+          container.read(routerProvider).go(route.path);
           await tester.pump();
           await tester.pump(const Duration(milliseconds: 500));
           expect(tester.takeException(), isNull, reason: route.name);
@@ -324,7 +324,7 @@ void main() {
     await pumpApp(tester);
 
     for (final route in AppRoute.values) {
-      container.read(routeProvider.notifier).go(route);
+      container.read(routerProvider).go(route.path);
       // Some pages animate continuously; a single frame is enough to check the
       // shell labels without waiting for the page to settle.
       await tester.pump();

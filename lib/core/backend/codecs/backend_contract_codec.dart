@@ -1,0 +1,170 @@
+// JSON shapes of the local backend contract.
+//
+// Used by the simulated backend today and by the future IPC transport. The
+// decoders are tolerant with untrusted input: an invalid field is dropped
+// instead of being guessed, and an available reading without a finite value
+// is rejected rather than converted to zero.
+
+import '../command_result.dart';
+import '../device_descriptor.dart';
+import '../sensor_reading.dart';
+import '../telemetry_snapshot.dart';
+
+Map<String, Object?> encodeSensorReading(SensorReading reading) => {
+  'id': reading.id,
+  'unit': reading.unit.name,
+  'at': reading.readAt.toUtc().toIso8601String(),
+  'availability': reading.availability.name,
+  'value': ?reading.value,
+  'source': ?reading.source,
+};
+
+SensorReading? decodeSensorReading(Object? json) {
+  final map = _map(json);
+  final id = map?['id'];
+  final unit = _enum(ReadingUnit.values, map?['unit']);
+  final at = _date(map?['at']);
+  final availability = _enum(ReadingAvailability.values, map?['availability']);
+  if (map == null ||
+      id is! String ||
+      id.isEmpty ||
+      unit == null ||
+      at == null ||
+      availability == null) {
+    return null;
+  }
+  final rawValue = map['value'];
+  final value = rawValue is num && rawValue.isFinite
+      ? rawValue.toDouble()
+      : null;
+  if (availability == ReadingAvailability.available && value == null) {
+    return null;
+  }
+  final source = map['source'];
+  return SensorReading(
+    id: id,
+    unit: unit,
+    readAt: at,
+    value: value,
+    availability: availability,
+    source: source is String ? source : null,
+  );
+}
+
+Map<String, Object?> encodeDeviceDescriptor(DeviceDescriptor device) => {
+  'id': device.id,
+  'kind': device.kind.name,
+  'model': device.model,
+  'status': device.status.name,
+  if (device.vendor != null) 'vendor': device.vendor,
+  if (device.detail != null) 'detail': device.detail,
+  'capabilities': [
+    for (final capability in device.capabilities) capability.name,
+  ],
+};
+
+DeviceDescriptor? decodeDeviceDescriptor(Object? json) {
+  final map = _map(json);
+  final id = map?['id'];
+  final kind = _enum(HardwareDeviceKind.values, map?['kind']);
+  final model = map?['model'];
+  final status = _enum(HardwareConnectionStatus.values, map?['status']);
+  if (map == null ||
+      id is! String ||
+      id.isEmpty ||
+      kind == null ||
+      model is! String ||
+      status == null) {
+    return null;
+  }
+  final vendor = map['vendor'];
+  final detail = map['detail'];
+  final rawCapabilities = map['capabilities'];
+  return DeviceDescriptor(
+    id: id,
+    kind: kind,
+    model: model,
+    vendor: vendor is String ? vendor : null,
+    status: status,
+    detail: detail is String ? detail : null,
+    capabilities: {
+      if (rawCapabilities is List)
+        for (final name in rawCapabilities)
+          ?_enum(HardwareCapability.values, name),
+    },
+  );
+}
+
+Map<String, Object?> encodeCommandResult(CommandResult result) => {
+  'command': result.command,
+  'ok': result.isOk,
+  if (result.error != null) 'error': result.error!.name,
+  'message': ?result.message,
+  'detail': ?result.detail,
+};
+
+CommandResult? decodeCommandResult(Object? json) {
+  final map = _map(json);
+  final command = map?['command'];
+  final ok = map?['ok'];
+  if (map == null || command is! String || command.isEmpty || ok is! bool) {
+    return null;
+  }
+  if (ok) {
+    final detail = map['detail'];
+    return CommandResult.ok(command, detail: detail is String ? detail : null);
+  }
+  final error = _enum(CommandError.values, map['error']);
+  if (error == null) return null;
+  final message = map['message'];
+  final detail = map['detail'];
+  return CommandResult.failure(
+    command,
+    error,
+    message: message is String ? message : null,
+    detail: detail is String ? detail : null,
+  );
+}
+
+Map<String, Object?> encodeTelemetrySnapshot(TelemetrySnapshot snapshot) => {
+  'sequence': snapshot.sequence,
+  'at': snapshot.capturedAt.toUtc().toIso8601String(),
+  'readings': [
+    for (final reading in snapshot.readings) encodeSensorReading(reading),
+  ],
+};
+
+TelemetrySnapshot? decodeTelemetrySnapshot(Object? json) {
+  final map = _map(json);
+  final sequence = map?['sequence'];
+  final at = _date(map?['at']);
+  if (map == null || sequence is! int || at == null) return null;
+  final rawReadings = map['readings'];
+  return TelemetrySnapshot(
+    sequence: sequence,
+    capturedAt: at,
+    readings: [
+      if (rawReadings is List)
+        for (final raw in rawReadings) ?decodeSensorReading(raw),
+    ],
+  );
+}
+
+Map<String, Object?>? _map(Object? json) {
+  if (json is! Map) return null;
+  return {
+    for (final entry in json.entries)
+      if (entry.key is String) entry.key as String: entry.value,
+  };
+}
+
+T? _enum<T extends Enum>(List<T> values, Object? name) {
+  if (name is! String) return null;
+  for (final value in values) {
+    if (value.name == name) return value;
+  }
+  return null;
+}
+
+DateTime? _date(Object? value) =>
+    value is String ? DateTime.tryParse(value) : null;

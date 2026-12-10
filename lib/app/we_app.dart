@@ -5,7 +5,7 @@ import '../core/i18n/app_strings.dart';
 import '../core/i18n/app_strings_scope.dart';
 import '../core/i18n/strings_provider.dart';
 import '../core/ui/theme.dart';
-import 'shell/views/shell_view.dart';
+import 'navigation/router.dart';
 
 class WeApp extends ConsumerWidget {
   const WeApp({super.key});
@@ -15,14 +15,14 @@ class WeApp extends ConsumerWidget {
     final strings = ref.watch(stringsProvider);
     return AppStringsScope(
       strings: strings,
-      child: MaterialApp(
+      child: MaterialApp.router(
         title: 'Lumivent',
         debugShowCheckedModeBanner: false,
         theme: buildTheme(),
         locale: strings.locale,
         supportedLocales: AppStrings.supportedLocales,
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        home: const ShellView(),
+        routerConfig: ref.watch(routerProvider),
       ),
     );
   }

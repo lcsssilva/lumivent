@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/i18n/app_strings_scope.dart';
+import '../../../core/ui/status_pill.dart';
 import '../../../core/ui/we_colors.dart';
 import '../../../core/ui/we_sizes.dart';
 import '../../../features/lighting/lighting.dart';
@@ -15,6 +16,7 @@ class TopBar extends StatelessWidget {
     required this.latestSensors,
     required this.temperatureUnit,
     required this.argbOff,
+    required this.simulated,
     required this.onRoute,
     required this.onArgbOff,
   });
@@ -27,6 +29,9 @@ class TopBar extends StatelessWidget {
 
   /// Whether all ARGB is off.
   final bool argbOff;
+
+  /// Whether the simulated backend is answering (no hardware is touched).
+  final bool simulated;
   final ValueChanged<AppRoute> onRoute;
 
   /// Turns all ARGB off (`true`) or back on (`false`).
@@ -69,6 +74,13 @@ class TopBar extends StatelessWidget {
             ),
           ),
           TopbarSensors(latest: latestSensors, unit: temperatureUnit),
+          if (simulated) ...[
+            const SizedBox(width: WeSizes.unit * 2),
+            Tooltip(
+              message: s.simulatedDataHint,
+              child: StatusPill(label: s.simulatedData, color: WeColors.warn),
+            ),
+          ],
           const SizedBox(width: WeSizes.unit * 3),
           ArgbToggle(off: argbOff, onChanged: onArgbOff),
           const SizedBox(width: WeSizes.unit),

@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:lumivent/app/desktop/desktop_actions.dart';
 import 'package:lumivent/app/ui_language_binding.dart';
 import 'package:lumivent/core/engine/isolate_engine.dart';
@@ -17,9 +18,11 @@ import 'no_diagnostics.dart';
 ProviderContainer appContainer(
   ConfigStore store,
   FakeEngine engine,
-  FakeAutostart autostart,
-) => ProviderContainer(
+  FakeAutostart autostart, {
+  List<Override> overrides = const [],
+}) => ProviderContainer(
   overrides: [
+    ...overrides,
     engineProvider.overrideWithValue(engine),
     configStoreProvider.overrideWithValue(store),
     ...PreferencesModule.overrides(store),

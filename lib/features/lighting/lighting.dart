@@ -29,6 +29,8 @@ export 'application/messages/lighting_status.dart' show LightingStatus;
 export 'application/status/loop_stats.dart' show LoopStats;
 export 'application/messages/set_argb_off.dart' show SetArgbOff;
 export 'application/messages/set_lighting_config.dart' show SetLightingConfig;
+export 'application/messages/set_html_effect_frame.dart'
+    show SetHtmlEffectFrame;
 export 'application/effects/html_effect_runner.dart'
     show HtmlEffectIssue, HtmlEffectRunner, htmlEffectRunnerProvider;
 export 'application/effects/html_effect_status.dart' show HtmlEffectStatus;

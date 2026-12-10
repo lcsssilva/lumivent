@@ -30,6 +30,12 @@ class ShellStringsEn extends ShellStrings {
   @override
   String get detecting => 'Detecting…';
   @override
+  String get simulatedData => 'Simulated data';
+  @override
+  String get simulatedDataHint =>
+      'No hardware is being read or controlled. Restart without '
+      'LUMIVENT_BACKEND=fake to use the real devices.';
+  @override
   String get hideWindow => 'Hide window';
   @override
   String get showWindow => 'Show window';

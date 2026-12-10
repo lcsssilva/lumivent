@@ -52,3 +52,5 @@ The `preferences` section:
 | `LUMIVENT_LIGHTING_TRACE=1` | prints timings and latencies of the lighting loop |
 | `LUMIVENT_NVME_SMART` | alternative path to the SMART helper |
 | `LUMIVENT_HTML_EFFECT_WORKER=isolate` | runs HTML effects in an isolate instead of a separate worker process (debugging) |
+| `LUMIVENT_BACKEND=fake` | replaces the hardware backend with deterministic simulated data; the top bar shows a "Simulated data" badge and no device is opened |
+| `LUMIVENT_SCENARIO` | with `LUMIVENT_BACKEND=fake`, selects the scenario: `allConnected`, `noDevices`, `gpuUnavailable`, `coolerDisconnected`, `fanStopped`, `sensorWithoutReading`, `backendUnavailable`, `rgbCommandFailure`, `fanCommandFailure`, `recoveryAfterReconnect` |

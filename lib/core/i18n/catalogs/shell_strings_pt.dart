@@ -31,6 +31,12 @@ class ShellStringsPt extends ShellStrings {
   @override
   String get detecting => 'Detectando…';
   @override
+  String get simulatedData => 'Dados simulados';
+  @override
+  String get simulatedDataHint =>
+      'Nenhum hardware está sendo lido ou controlado. Reinicie sem '
+      'LUMIVENT_BACKEND=fake para usar os dispositivos reais.';
+  @override
   String get hideWindow => 'Ocultar janela';
   @override
   String get showWindow => 'Mostrar janela';

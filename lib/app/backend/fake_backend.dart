@@ -1,0 +1,278 @@
+import 'dart:async';
+import 'dart:io';
+
+import '../../core/backend/command_result.dart';
+import '../../core/backend/telemetry_snapshot.dart';
+import '../../core/engine/engine_api.dart';
+import '../../core/engine/engine_command.dart';
+import '../../core/engine/engine_event.dart';
+import '../../core/engine/engine_stopped.dart';
+import '../../core/engine/shutdown_engine.dart';
+import '../../features/devices/devices.dart';
+import '../../features/fans/fans.dart';
+import '../../features/lighting/lighting.dart';
+import '../../features/monitoring/monitoring.dart';
+import 'fake_scenario.dart';
+import 'fake_scenario_profile.dart';
+import 'fake_telemetry_source.dart';
+
+/// Simulated [EngineApi]: same commands and events as the isolate engine, with
+/// deterministic data and no hardware access.
+///
+/// It is selected only by `LUMIVENT_BACKEND=fake`; nothing here runs in a
+/// normal installation. Commands still produce a [CommandResult], so the
+/// failure paths (refused RGB or fan writes, timeout) are exercised before the
+/// Rust backend exists.
+class FakeBackend implements EngineApi {
+  FakeBackend(this.scenario, {this.period = const Duration(seconds: 1)}) {
+    _profile = FakeScenarioProfile.of(scenario);
+    _source = FakeTelemetrySource(_profile);
+    // The unavailable scenario still answers commands (with a timeout), so its
+    // telemetry source is created but never published.
+    if (!_silent) _configure(_profile);
+  }
+
+  /// The backend does not answer: no event is published and every command
+  /// fails with a timeout.
+  bool get _silent => scenario == FakeScenario.backendUnavailable;
+
+  final FakeScenario scenario;
+  final Duration period;
+  final _events = StreamController<EngineEvent>.broadcast();
+  final _last = <Type, EngineEvent>{};
+  final commands = <EngineCommand>[];
+  final results = <CommandResult>[];
+
+  late FakeScenarioProfile _profile;
+  late FakeTelemetrySource _source;
+  Timer? _timer;
+  Timer? _reconnect;
+  var _tick = 0;
+  var _rgbCommandFailed = false;
+  var _fanCommandFailed = false;
+  var _closed = false;
+
+  @override
+  Stream<EngineEvent> get events => _events.stream;
+
+  @override
+  T? lastEvent<T extends EngineEvent>() => _last[T] as T?;
+
+  void _configure(FakeScenarioProfile profile) {
+    _timer?.cancel();
+    _profile = profile;
+    _source = FakeTelemetrySource(profile);
+    final now = DateTime.now();
+    _emit(DevicesChanged(_source.devices(now)));
+    _emit(SsdsUpdated(_source.ssds(), now));
+    _emitSample(0, now);
+    _emitStatuses();
+    if (profile.telemetryRunning) {
+      _timer = Timer.periodic(
+        period,
+        (_) => _emitSample(++_tick, DateTime.now()),
+      );
+    }
+    final reconnect = profile.reconnectAfter;
+    if (reconnect != null) {
+      _reconnect = Timer(reconnect, () {
+        _emit(DevicesChanged(_source.devices(DateTime.now())));
+        _configure(_profile.recovered);
+      });
+    }
+  }
+
+  void _emitSample(int tick, DateTime at) {
+    final snapshot = TelemetrySnapshot(
+      sequence: tick,
+      capturedAt: at,
+      readings: _source.readings(tick, at),
+    );
+    _emit(SensorsUpdated(SensorSample(at, snapshot.availableValues)));
+  }
+
+  void _emitStatuses() {
+    _emit(_lightingStatus());
+    _emit(_fansStatus());
+  }
+
+  LightingStatus _lightingStatus() {
+    LightOutputStatus status(LightDeviceId id) {
+      final connected = switch (id) {
+        _ when id.isFan => _profile.hubConnected,
+        LightDeviceId.gpu => _profile.gpuConnected,
+        _ => _profile.devicesConnected,
+      };
+      if (!connected) {
+        final issue = switch (id) {
+          _ when id.isFan => LightOutputIssue.hub,
+          LightDeviceId.gpu => LightOutputIssue.gpu,
+          LightDeviceId.chassis ||
+          LightDeviceId.motherboard => LightOutputIssue.ite,
+          _ => LightOutputIssue.ram,
+        };
+        return LightOutputStatus(LightOutputState.unavailable, issue: issue);
+      }
+      if (_rgbCommandFailed) {
+        return const LightOutputStatus(
+          LightOutputState.unavailable,
+          issue: LightOutputIssue.blocked,
+          args: ['simulated command failure'],
+        );
+      }
+      return const LightOutputStatus(LightOutputState.ok);
+    }
+
+    return LightingStatus({
+      for (final id in LightDeviceId.values) id: status(id),
+    }, fps: _profile.telemetryRunning ? 30 : 0);
+  }
+
+  FansStatus _fansStatus() {
+    if (!_profile.hubConnected) {
+      return const FansStatus([], hubOk: false);
+    }
+    return FansStatus(
+      [
+        for (var group = 1; group < 4; group++)
+          FanGroupStatus(
+            group: group,
+            temp: (52 + group).toDouble(),
+            rawTemp: (52 + group).toDouble(),
+            targetRpm: _profile.fanStopped ? 0 : 1000 + group * 100,
+            duty: _profile.fanStopped ? null : 70 + group * 5,
+          ),
+      ],
+      hubOk: !_fanCommandFailed,
+      syncOff: _fanCommandFailed,
+    );
+  }
+
+  @override
+  void send(EngineCommand command) {
+    if (_closed) return;
+    commands.add(command);
+    final result = _silent
+        ? CommandResult.failure(
+            _commandName(command),
+            CommandError.timeout,
+            message: 'simulated backend unavailable',
+          )
+        : _execute(command);
+    results.add(result);
+    if (!result.isOk) {
+      stderr.writeln(
+        'fake backend: ${result.command}: ${result.error}: '
+        '${result.message ?? result.detail ?? ''}',
+      );
+    }
+  }
+
+  CommandResult _execute(EngineCommand command) => switch (command) {
+    RequestSensorHistory() => _replayHistory(),
+    RescanDevices() => _rescan(),
+    SetArgbOff(:final off) => _setArgb(off, command: 'setArgbOff'),
+    SetLightingConfig(:final config) => _setArgb(
+      config.argbOff,
+      command: 'setLightingConfig',
+    ),
+    SetFansConfig() => _setFans(),
+    final EngineCommand other
+        when other is SetLightingFps ||
+            other is SetHtmlEffectFrame ||
+            other is IdentifyFanGroup =>
+      CommandResult.ok(_commandName(other)),
+    ShutdownEngine() => _shutdownFromCommand(),
+    _ => const CommandResult.failure(
+      'unknown',
+      CommandError.unsupported,
+      message: 'command not handled by the simulated backend',
+    ),
+  };
+
+  CommandResult _replayHistory() {
+    final now = DateTime.now();
+    final samples = [
+      for (var i = 60; i > 0; i--)
+        SensorSample(
+          now.subtract(Duration(seconds: i)),
+          TelemetrySnapshot(
+            sequence: 0,
+            capturedAt: now,
+            readings: _source.readings(i, now.subtract(Duration(seconds: i))),
+          ).availableValues,
+        ),
+    ];
+    _emit(SensorHistoryReplay(samples));
+    return const CommandResult.ok('requestSensorHistory');
+  }
+
+  CommandResult _rescan() {
+    _emit(DevicesChanged(_source.devices(DateTime.now())));
+    return const CommandResult.ok('rescanDevices');
+  }
+
+  CommandResult _setArgb(bool off, {required String command}) {
+    if (_profile.rgbCommandsFail) {
+      _rgbCommandFailed = true;
+      _emitStatuses();
+      return CommandResult.failure(
+        command,
+        CommandError.rejected,
+        message: 'simulated controller refusal',
+      );
+    }
+    _emit(ArgbStateChanged(off));
+    _emitStatuses();
+    return CommandResult.ok(command);
+  }
+
+  CommandResult _setFans() {
+    if (_profile.fanCommandsFail) {
+      _fanCommandFailed = true;
+      _emitStatuses();
+      return const CommandResult.failure(
+        'setFansConfig',
+        CommandError.unavailable,
+        message: 'simulated hub refusal',
+      );
+    }
+    _fanCommandFailed = false;
+    _emit(_fansStatus());
+    return const CommandResult.ok('setFansConfig');
+  }
+
+  CommandResult _shutdownFromCommand() {
+    unawaited(shutdown());
+    return const CommandResult.ok('shutdownEngine');
+  }
+
+  String _commandName(EngineCommand command) => switch (command) {
+    RequestSensorHistory() => 'requestSensorHistory',
+    RescanDevices() => 'rescanDevices',
+    SetArgbOff() => 'setArgbOff',
+    SetLightingConfig() => 'setLightingConfig',
+    SetFansConfig() => 'setFansConfig',
+    SetLightingFps() => 'setLightingFps',
+    SetHtmlEffectFrame() => 'setHtmlEffectFrame',
+    IdentifyFanGroup() => 'identifyFanGroup',
+    ShutdownEngine() => 'shutdownEngine',
+    _ => 'unknown',
+  };
+
+  void _emit(EngineEvent event) {
+    if (_closed) return;
+    _last[event.runtimeType] = event;
+    _events.add(event);
+  }
+
+  @override
+  Future<void> shutdown() async {
+    if (_closed) return;
+    _timer?.cancel();
+    _reconnect?.cancel();
+    _emit(const EngineStopped());
+    _closed = true;
+    await _events.close();
+  }
+}

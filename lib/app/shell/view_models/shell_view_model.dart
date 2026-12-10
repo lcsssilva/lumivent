@@ -4,25 +4,27 @@ import '../../../features/devices/devices.dart';
 import '../../../features/lighting/lighting.dart';
 import '../../../features/monitoring/monitoring.dart';
 import '../../../features/preferences/preferences.dart';
+import '../../backend/backend_mode.dart';
 import '../../navigation/app_route.dart';
-import '../../navigation/route_notifier.dart';
+import '../../navigation/router.dart';
 import 'shell_ui_state.dart';
 
-/// Presentation state of the shell frame (sidebar and top bar): navigation
-/// and the global ARGB switch.
+/// Presentation state of the shell frame (sidebar and top bar): readings and
+/// the global ARGB switch. The current page belongs to the router.
 class ShellViewModel extends Notifier<ShellUiState> {
   @override
   ShellUiState build() => ShellUiState(
-    route: ref.watch(routeProvider),
     temperatureUnit: ref.watch(
       preferencesProvider.select((p) => p.temperatureUnit),
     ),
     argbOff: ref.watch(lightingProvider.select((c) => c.argbOff)),
+    simulated: ref.watch(backendModeProvider) == BackendMode.fake,
     latestSensors: ref.watch(monitoringProvider.select((m) => m.latest)),
     devices: ref.watch(devicesProvider),
   );
 
-  void go(AppRoute route) => ref.read(routeProvider.notifier).go(route);
+  /// Opens a destination through the router, so the address and the page agree.
+  void go(AppRoute route) => ref.read(routerProvider).go(route.path);
 
   /// Turns all ARGB off (`true`) or back on (`false`).
   void setArgbOff(bool off) =>

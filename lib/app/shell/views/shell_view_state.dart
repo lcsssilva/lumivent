@@ -23,7 +23,7 @@ class _ShellViewState extends ConsumerState<ShellView> {
             change.ambiguous
                 ? s.fanPortAmbiguous(change.port)
                 : from != null
-                ? s.fanPortMoved(from, change.port)
+                ? s.fanPortMoved(change.port, from)
                 : s.fanPortAdded(change.port),
           ),
         ),
@@ -31,7 +31,7 @@ class _ShellViewState extends ConsumerState<ShellView> {
     });
     final ui = ref.watch(shellViewModelProvider);
     final viewModel = ref.read(shellViewModelProvider.notifier);
-    final route = ui.route;
+    final route = AppRoute.fromLocation(GoRouterState.of(context).uri.path);
     return Scaffold(
       body: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -47,18 +47,11 @@ class _ShellViewState extends ConsumerState<ShellView> {
                   latestSensors: ui.latestSensors,
                   temperatureUnit: ui.temperatureUnit,
                   argbOff: ui.argbOff,
+                  simulated: ui.simulated,
                   onRoute: viewModel.go,
                   onArgbOff: viewModel.setArgbOff,
                 ),
-                Expanded(
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 150),
-                    child: KeyedSubtree(
-                      key: ValueKey(route),
-                      child: _page(route),
-                    ),
-                  ),
-                ),
+                Expanded(child: widget.child),
               ],
             ),
           ),
@@ -66,12 +59,4 @@ class _ShellViewState extends ConsumerState<ShellView> {
       ),
     );
   }
-
-  static Widget _page(AppRoute route) => switch (route) {
-    AppRoute.monitoring => const MonitoringView(),
-    AppRoute.lighting => const LightingView(),
-    AppRoute.fans => const FansView(),
-    AppRoute.explore => const ExploreView(),
-    AppRoute.settings => const SettingsView(),
-  };
 }

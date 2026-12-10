@@ -1,0 +1,46 @@
+/// Simulated backend scenarios.
+///
+/// Only the simulated backend uses them; the real backend never reports a
+/// scenario. The name is stable because it is selected with
+/// `LUMIVENT_SCENARIO`.
+enum FakeScenario {
+  /// Every supported device connected and healthy.
+  allConnected,
+
+  /// No device detected.
+  noDevices,
+
+  /// Everything except the GPU.
+  gpuUnavailable,
+
+  /// Everything except the water cooler/pump reading.
+  coolerDisconnected,
+
+  /// The fan hub reports a stopped fan as 0 RPM.
+  fanStopped,
+
+  /// Devices exist but sensors have no reading.
+  sensorWithoutReading,
+
+  /// The backend does not answer.
+  backendUnavailable,
+
+  /// RGB commands are refused by the controller.
+  rgbCommandFailure,
+
+  /// Fan commands are refused by the hub.
+  fanCommandFailure,
+
+  /// Devices start missing and come back after a few seconds.
+  recoveryAfterReconnect,
+}
+
+/// Selects a scenario by its stable name; unknown or missing names fall back
+/// to [FakeScenario.allConnected].
+FakeScenario fakeScenarioByName(String? name) {
+  if (name == null) return FakeScenario.allConnected;
+  for (final scenario in FakeScenario.values) {
+    if (scenario.name == name) return scenario;
+  }
+  return FakeScenario.allConnected;
+}
