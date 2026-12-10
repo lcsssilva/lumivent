@@ -9,6 +9,7 @@ import '../command_result.dart';
 import '../device_descriptor.dart';
 import '../sensor_reading.dart';
 import '../telemetry_snapshot.dart';
+import 'json_fields.dart';
 
 Map<String, Object?> encodeSensorReading(SensorReading reading) => {
   'id': reading.id,
@@ -20,11 +21,14 @@ Map<String, Object?> encodeSensorReading(SensorReading reading) => {
 };
 
 SensorReading? decodeSensorReading(Object? json) {
-  final map = _map(json);
+  final map = jsonMap(json);
   final id = map?['id'];
-  final unit = _enum(ReadingUnit.values, map?['unit']);
-  final at = _date(map?['at']);
-  final availability = _enum(ReadingAvailability.values, map?['availability']);
+  final unit = jsonEnum(ReadingUnit.values, map?['unit']);
+  final at = jsonDate(map?['at']);
+  final availability = jsonEnum(
+    ReadingAvailability.values,
+    map?['availability'],
+  );
   if (map == null ||
       id is! String ||
       id.isEmpty ||
@@ -67,11 +71,11 @@ Map<String, Object?> encodeDeviceDescriptor(DeviceDescriptor device) => {
 };
 
 DeviceDescriptor? decodeDeviceDescriptor(Object? json) {
-  final map = _map(json);
+  final map = jsonMap(json);
   final id = map?['id'];
-  final kind = _enum(HardwareDeviceKind.values, map?['kind']);
+  final kind = jsonEnum(HardwareDeviceKind.values, map?['kind']);
   final model = map?['model'];
-  final status = _enum(HardwareConnectionStatus.values, map?['status']);
+  final status = jsonEnum(HardwareConnectionStatus.values, map?['status']);
   if (map == null ||
       id is! String ||
       id.isEmpty ||
@@ -93,7 +97,7 @@ DeviceDescriptor? decodeDeviceDescriptor(Object? json) {
     capabilities: {
       if (rawCapabilities is List)
         for (final name in rawCapabilities)
-          ?_enum(HardwareCapability.values, name),
+          ?jsonEnum(HardwareCapability.values, name),
     },
   );
 }
@@ -107,7 +111,7 @@ Map<String, Object?> encodeCommandResult(CommandResult result) => {
 };
 
 CommandResult? decodeCommandResult(Object? json) {
-  final map = _map(json);
+  final map = jsonMap(json);
   final command = map?['command'];
   final ok = map?['ok'];
   if (map == null || command is! String || command.isEmpty || ok is! bool) {
@@ -117,7 +121,7 @@ CommandResult? decodeCommandResult(Object? json) {
     final detail = map['detail'];
     return CommandResult.ok(command, detail: detail is String ? detail : null);
   }
-  final error = _enum(CommandError.values, map['error']);
+  final error = jsonEnum(CommandError.values, map['error']);
   if (error == null) return null;
   final message = map['message'];
   final detail = map['detail'];
@@ -138,9 +142,9 @@ Map<String, Object?> encodeTelemetrySnapshot(TelemetrySnapshot snapshot) => {
 };
 
 TelemetrySnapshot? decodeTelemetrySnapshot(Object? json) {
-  final map = _map(json);
+  final map = jsonMap(json);
   final sequence = map?['sequence'];
-  final at = _date(map?['at']);
+  final at = jsonDate(map?['at']);
   if (map == null || sequence is! int || at == null) return null;
   final rawReadings = map['readings'];
   return TelemetrySnapshot(
@@ -152,22 +156,3 @@ TelemetrySnapshot? decodeTelemetrySnapshot(Object? json) {
     ],
   );
 }
-
-Map<String, Object?>? _map(Object? json) {
-  if (json is! Map) return null;
-  return {
-    for (final entry in json.entries)
-      if (entry.key is String) entry.key as String: entry.value,
-  };
-}
-
-T? _enum<T extends Enum>(List<T> values, Object? name) {
-  if (name is! String) return null;
-  for (final value in values) {
-    if (value.name == name) return value;
-  }
-  return null;
-}
-
-DateTime? _date(Object? value) =>
-    value is String ? DateTime.tryParse(value) : null;

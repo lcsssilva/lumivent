@@ -2,6 +2,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lumivent/app/backend/fake_backend.dart';
 import 'package:lumivent/app/backend/fake_scenario.dart';
 import 'package:lumivent/app/backend/fake_scenario_profile.dart';
+import 'package:lumivent/app/backend/fans_mapping.dart';
+import 'package:lumivent/app/backend/lighting_mapping.dart';
+import 'package:lumivent/app/backend/ssd_mapping.dart';
+import 'package:lumivent/core/backend/codecs/fans_telemetry_codec.dart';
+import 'package:lumivent/core/backend/codecs/lighting_telemetry_codec.dart';
+import 'package:lumivent/core/backend/codecs/nvme_health_codec.dart';
 import 'package:lumivent/core/backend/command_result.dart';
 import 'package:lumivent/core/engine/engine_event.dart';
 import 'package:lumivent/core/engine/engine_stopped.dart';
@@ -217,5 +223,62 @@ void main() {
     expect(fakeScenarioByName('gpuUnavailable'), FakeScenario.gpuUnavailable);
     expect(fakeScenarioByName('made-up'), FakeScenario.allConnected);
     expect(fakeScenarioByName(null), FakeScenario.allConnected);
+  });
+
+  group('statuses go through the transport models', () {
+    test('fans status equals the converted wire document', () {
+      final backend = start(FakeScenario.allConnected);
+      final event = backend.lastEvent<FansStatus>()!;
+      final wire = encodeFansTelemetry(fansTelemetryOf(event));
+      final back = fansStatusFrom(decodeFansTelemetry(wire)!);
+      expect(back.hubOk, event.hubOk);
+      expect(back.syncOff, isTrue);
+      expect(back.groups.map((g) => g.group), [1, 2, 3]);
+      expect(back.groups.first.duty, 75);
+      expect(back.groups.first.targetRpm, 1100);
+      expect(back.groups.first.temp, 53);
+      expect(back.groups.first.failsafe, isFalse);
+    });
+
+    test('a stopped hub reports no groups and hubOk false', () {
+      final backend = start(FakeScenario.noDevices);
+      final fans = backend.lastEvent<FansStatus>()!;
+      expect(fans.groups, isEmpty);
+      expect(fans.hubOk, isFalse);
+    });
+
+    test('lighting status covers every device and survives the wire', () {
+      final backend = start(FakeScenario.gpuUnavailable);
+      final event = backend.lastEvent<LightingStatus>()!;
+      expect(event.devices.keys, LightDeviceId.values);
+      final back = lightingStatusFrom(
+        decodeLightingTelemetry(
+          encodeLightingTelemetry(lightingTelemetryOf(event)),
+        )!,
+      );
+      expect(back.devices, event.devices);
+      expect(back.devices[LightDeviceId.gpu]!.issue, LightOutputIssue.gpu);
+      expect(back.devices[LightDeviceId.chassis]!.state, LightOutputState.ok);
+      expect(back.fps, event.fps);
+    });
+
+    test(
+      'ssds come from the NVMe inventory with the fault when unreadable',
+      () {
+        final readable = start(FakeScenario.allConnected);
+        final ok = readable.lastEvent<SsdsUpdated>()!.ssds.single;
+        expect(ok.smart!.compositeKelvin, 311);
+        expect(ok.smartError, isNull);
+
+        final blind = start(FakeScenario.sensorWithoutReading);
+        final bad = blind.lastEvent<SsdsUpdated>()!.ssds.single;
+        expect(bad.smart, isNull);
+        expect(bad.smartError!.kind, SsdErrorKind.helperMissing);
+        final wire = encodeNvmeInventory(
+          nvmeInventoryOf(blind.lastEvent<SsdsUpdated>()!),
+        );
+        expect(decodeNvmeInventory(wire)!.ssds.single.smart, isNull);
+      },
+    );
   });
 }

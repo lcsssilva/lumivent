@@ -1,5 +1,9 @@
 import 'dart:math' as math;
 
+import '../../core/backend/nvme_fault.dart';
+import '../../core/backend/nvme_health.dart';
+import '../../core/backend/nvme_inventory.dart';
+import '../../core/backend/nvme_smart_data.dart';
 import '../../core/backend/sensor_reading.dart';
 import '../../features/devices/devices.dart';
 import '../../features/monitoring/monitoring.dart';
@@ -300,43 +304,46 @@ class FakeTelemetrySource {
     );
   }
 
-  List<SsdInfo> ssds() => [
-    SsdInfo(
-      controller: nvme,
-      model: 'Simulated NVMe 1TB',
-      serial: 'SIM0000000001',
-      firmware: '1.0',
-      capacityBytes: 1000204886016,
-      smart: profile.sensorsReadable
-          ? const NvmeSmartLog(
-              criticalWarning: 0,
-              compositeKelvin: 311,
-              availableSpare: 100,
-              availableSpareThreshold: 10,
-              percentageUsed: 4,
-              dataUnitsRead: 123456,
-              dataUnitsWritten: 98765,
-              hostReadCommands: 1000000,
-              hostWriteCommands: 500000,
-              controllerBusyMinutes: 120,
-              powerCycles: 300,
-              powerOnHours: 4200,
-              unsafeShutdowns: 20,
-              mediaErrors: 0,
-              errorLogEntries: 0,
-              warningTempMinutes: 0,
-              criticalTempMinutes: 0,
-              sensorsKelvin: [311, 0, 0, 0, 0, 0, 0, 0],
-            )
-          : null,
-      smartError: profile.sensorsReadable
-          ? null
-          : const SsdSmartError(
-              SsdErrorKind.helperMissing,
-              message: 'simulated: helper not installed',
-            ),
-    ),
-  ];
+  NvmeInventory ssds(DateTime at) => NvmeInventory(
+    readAt: at,
+    ssds: [
+      NvmeHealth(
+        controller: nvme,
+        model: 'Simulated NVMe 1TB',
+        serial: 'SIM0000000001',
+        firmware: '1.0',
+        capacityBytes: 1000204886016,
+        smart: profile.sensorsReadable
+            ? const NvmeSmartData(
+                criticalWarning: 0,
+                compositeKelvin: 311,
+                availableSpare: 100,
+                availableSpareThreshold: 10,
+                percentageUsed: 4,
+                dataUnitsRead: 123456,
+                dataUnitsWritten: 98765,
+                hostReadCommands: 1000000,
+                hostWriteCommands: 500000,
+                controllerBusyMinutes: 120,
+                powerCycles: 300,
+                powerOnHours: 4200,
+                unsafeShutdowns: 20,
+                mediaErrors: 0,
+                errorLogEntries: 0,
+                warningTempMinutes: 0,
+                criticalTempMinutes: 0,
+                sensorsKelvin: [311, 0, 0, 0, 0, 0, 0, 0],
+              )
+            : null,
+        fault: profile.sensorsReadable
+            ? null
+            : const NvmeFault(
+                NvmeFaultKind.helperMissing,
+                message: 'simulated: helper not installed',
+              ),
+      ),
+    ],
+  );
 
   static const _gib = 1073741824.0;
 

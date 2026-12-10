@@ -2,6 +2,10 @@ import 'dart:async';
 import 'dart:io';
 
 import '../../core/backend/command_result.dart';
+import '../../core/backend/fan_group_telemetry.dart';
+import '../../core/backend/fans_telemetry.dart';
+import '../../core/backend/lighting_telemetry.dart';
+import '../../core/backend/rgb_device_status.dart';
 import '../../core/backend/telemetry_snapshot.dart';
 import '../../core/engine/engine_api.dart';
 import '../../core/engine/engine_command.dart';
@@ -15,7 +19,10 @@ import '../../features/monitoring/monitoring.dart';
 import 'fake_scenario.dart';
 import 'fake_scenario_profile.dart';
 import 'fake_telemetry_source.dart';
+import 'fans_mapping.dart';
+import 'lighting_mapping.dart';
 import 'reading_mapping.dart';
+import 'ssd_mapping.dart';
 
 /// Simulated [EngineApi]: same commands and events as the isolate engine, with
 /// deterministic data and no hardware access.
@@ -66,7 +73,7 @@ class FakeBackend implements EngineApi {
     _source = FakeTelemetrySource(profile);
     final now = DateTime.now();
     _emit(DevicesChanged(_source.devices(now)));
-    _emit(SsdsUpdated(_source.ssds(), now));
+    _emit(ssdsUpdatedFrom(_source.ssds(now)));
     _emitSample(0, now);
     _emitStatuses();
     if (profile.telemetryRunning) {
@@ -99,7 +106,7 @@ class FakeBackend implements EngineApi {
   }
 
   LightingStatus _lightingStatus() {
-    LightOutputStatus status(LightDeviceId id) {
+    RgbDeviceStatus status(LightDeviceId id) {
       final connected = switch (id) {
         _ when id.isFan => _profile.hubConnected,
         LightDeviceId.gpu => _profile.gpuConnected,
@@ -107,52 +114,62 @@ class FakeBackend implements EngineApi {
       };
       if (!connected) {
         final issue = switch (id) {
-          _ when id.isFan => LightOutputIssue.hub,
-          LightDeviceId.gpu => LightOutputIssue.gpu,
+          _ when id.isFan => RgbOutputIssue.hub,
+          LightDeviceId.gpu => RgbOutputIssue.gpu,
           LightDeviceId.chassis ||
-          LightDeviceId.motherboard => LightOutputIssue.ite,
-          _ => LightOutputIssue.ram,
+          LightDeviceId.motherboard => RgbOutputIssue.ite,
+          _ => RgbOutputIssue.ram,
         };
-        return LightOutputStatus(LightOutputState.unavailable, issue: issue);
-      }
-      if (_rgbCommandFailed) {
-        return const LightOutputStatus(
-          LightOutputState.unavailable,
-          issue: LightOutputIssue.blocked,
-          args: ['simulated command failure'],
+        return RgbDeviceStatus(
+          device: id.name,
+          state: RgbOutputState.unavailable,
+          issue: issue,
         );
       }
-      return const LightOutputStatus(LightOutputState.ok);
+      if (_rgbCommandFailed) {
+        return RgbDeviceStatus(
+          device: id.name,
+          state: RgbOutputState.unavailable,
+          issue: RgbOutputIssue.blocked,
+          args: const ['simulated command failure'],
+        );
+      }
+      return RgbDeviceStatus(device: id.name, state: RgbOutputState.ok);
     }
 
-    return LightingStatus({
-      for (final id in LightDeviceId.values) id: status(id),
-    }, fps: _profile.telemetryRunning ? 30 : 0);
+    return lightingStatusFrom(
+      LightingTelemetry(
+        devices: [for (final id in LightDeviceId.values) status(id)],
+        fps: _profile.telemetryRunning ? 30 : 0,
+      ),
+    );
   }
 
   FansStatus _fansStatus() {
     if (!_profile.hubConnected) {
-      return const FansStatus([], hubOk: false);
+      return fansStatusFrom(const FansTelemetry(groups: [], hubOk: false));
     }
     // Unreadable sensors leave the group untouched, like the engine: no
     // temperature, no target, no duty. A refused write still means the hub is
     // connected and its motherboard sync was disabled at init.
     final readable = _profile.sensorsReadable;
-    return FansStatus(
-      [
-        for (var group = 1; group < 4; group++)
-          FanGroupStatus(
-            group: group,
-            temp: readable ? (52 + group).toDouble() : null,
-            rawTemp: readable ? (52 + group).toDouble() : null,
-            targetRpm: readable
-                ? (_profile.fanStopped ? 0 : 1000 + group * 100)
-                : null,
-            duty: readable && !_profile.fanStopped ? 70 + group * 5 : null,
-          ),
-      ],
-      hubOk: !_fanCommandFailed,
-      syncOff: true,
+    return fansStatusFrom(
+      FansTelemetry(
+        groups: [
+          for (var group = 1; group < 4; group++)
+            FanGroupTelemetry(
+              group: group,
+              temperature: readable ? (52 + group).toDouble() : null,
+              rawTemperature: readable ? (52 + group).toDouble() : null,
+              targetRpm: readable
+                  ? (_profile.fanStopped ? 0 : 1000 + group * 100)
+                  : null,
+              duty: readable && !_profile.fanStopped ? 70 + group * 5 : null,
+            ),
+        ],
+        hubOk: !_fanCommandFailed,
+        syncOff: true,
+      ),
     );
   }
 
