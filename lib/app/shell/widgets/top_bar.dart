@@ -14,6 +14,7 @@ class TopBar extends StatelessWidget {
     super.key,
     required this.route,
     required this.latestSensors,
+    this.sensorsStale = false,
     required this.temperatureUnit,
     required this.argbOff,
     required this.simulated,
@@ -25,6 +26,9 @@ class TopBar extends StatelessWidget {
 
   /// Latest sensor reading, `null` before the first one.
   final SensorSample? latestSensors;
+
+  /// Sampling stopped: the readings are old.
+  final bool sensorsStale;
   final TemperatureUnit temperatureUnit;
 
   /// Whether all ARGB is off.
@@ -73,7 +77,11 @@ class TopBar extends StatelessWidget {
               ],
             ),
           ),
-          TopbarSensors(latest: latestSensors, unit: temperatureUnit),
+          TopbarSensors(
+            latest: latestSensors,
+            unit: temperatureUnit,
+            stale: sensorsStale,
+          ),
           if (simulated) ...[
             const SizedBox(width: WeSizes.unit * 2),
             Tooltip(

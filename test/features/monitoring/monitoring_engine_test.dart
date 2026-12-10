@@ -15,6 +15,7 @@ import 'fake_source.dart';
 import 'fake_ssds.dart';
 import 'rpm_transport.dart';
 import 'scripted_link.dart';
+import 'scripted_source.dart';
 import 'seq_rpm_transport.dart';
 
 void main() {
@@ -61,6 +62,32 @@ void main() {
 
     m.stop();
     expect(a.disposed && b.disposed, isTrue);
+  });
+
+  test('engine: an implausible value is invalid, not a reading', () async {
+    final source = ScriptedSource({
+      Metrics.cpuTctl: 255,
+      Metrics.gpuFan: 0,
+      Metrics.cpuUsage: 140,
+    });
+    final events = <EngineEvent>[];
+    final m = MonitoringEngineModule(
+      () => [source],
+      () => FakeSsds(),
+      period: const Duration(hours: 1),
+      ssdPeriod: const Duration(hours: 1),
+    )..start(events.add);
+    addTearDown(m.stop);
+
+    final sample = events.whereType<SensorsUpdated>().single.sample;
+    expect(sample.values, {Metrics.gpuFan: 0}, reason: '0 rpm is a real stop');
+    expect(sample.invalid, {Metrics.cpuTctl, Metrics.cpuUsage});
+    expect(m.latest, same(sample));
+
+    m.handle(const RequestSensorHistory());
+    final replay = events.whereType<SensorHistoryReplay>().single.samples;
+    expect(replay.single.invalid, sample.invalid);
+    expect(replay.single[Metrics.cpuTctl], isNull);
   });
 
   test('engine: retries quickly without SMART and returns to the long cycle with SMART', () async {

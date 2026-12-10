@@ -4,6 +4,7 @@ library;
 
 export 'application/monitoring_notifier.dart'
     show MonitoringNotifier, monitoringProvider;
+export 'application/sensors_stale_notifier.dart' show sensorsStaleProvider;
 export 'application/monitoring_state.dart' show MonitoringState;
 export 'application/monitoring_engine_module.dart' show MonitoringEngineModule;
 export 'application/messages/request_sensor_history.dart'
@@ -16,7 +17,8 @@ export 'domain/board_sensor_layout.dart' show BoardSensorLayout;
 export 'domain/metric_def.dart' show MetricDef;
 export 'domain/metrics.dart' show MetricUnit, Metrics;
 export 'domain/sensor_history.dart' show SensorHistory;
-export 'domain/sensor_sample.dart' show SensorSample;
+export 'domain/sensor_sample.dart'
+    show SensorSample, sensorSamplePeriod, sensorStaleAfter;
 export 'domain/sensor_source.dart' show SensorSource;
 export 'domain/nvme_smart_log.dart' show NvmeSmartLog;
 export 'domain/ssd.dart' show SsdErrorKind, SsdHealth;

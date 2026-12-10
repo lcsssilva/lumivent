@@ -11,6 +11,7 @@ class FakeScenarioProfile {
     this.sensorsReadable = true,
     this.telemetryRunning = true,
     this.fanStopped = false,
+    this.invalidCpuReading = false,
     this.rgbCommandsFail = false,
     this.fanCommandsFail = false,
     this.reconnectAfter,
@@ -32,6 +33,9 @@ class FakeScenarioProfile {
 
   /// Hub fans report 0 RPM (stopped) instead of being unavailable.
   final bool fanStopped;
+
+  /// The CPU temperature sensor reports an implausible value.
+  final bool invalidCpuReading;
   final bool rgbCommandsFail;
   final bool fanCommandsFail;
 
@@ -57,6 +61,12 @@ class FakeScenarioProfile {
     FakeScenario.fanStopped => const FakeScenarioProfile(fanStopped: true),
     FakeScenario.sensorWithoutReading => const FakeScenarioProfile(
       sensorsReadable: false,
+    ),
+    FakeScenario.invalidReading => const FakeScenarioProfile(
+      invalidCpuReading: true,
+    ),
+    FakeScenario.telemetryStalled => const FakeScenarioProfile(
+      telemetryRunning: false,
     ),
     FakeScenario.backendUnavailable => const FakeScenarioProfile(
       devicesConnected: false,

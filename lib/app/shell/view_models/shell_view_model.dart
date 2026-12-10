@@ -20,6 +20,7 @@ class ShellViewModel extends Notifier<ShellUiState> {
     argbOff: ref.watch(lightingProvider.select((c) => c.argbOff)),
     simulated: ref.watch(backendModeProvider) == BackendMode.fake,
     latestSensors: ref.watch(monitoringProvider.select((m) => m.latest)),
+    sensorsStale: ref.watch(sensorsStaleProvider),
     devices: ref.watch(devicesProvider),
   );
 

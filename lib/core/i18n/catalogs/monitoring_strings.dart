@@ -84,4 +84,11 @@ abstract class MonitoringStrings {
   String ssdHelperFailed(String error);
   String ssdHelperExit(int code, String stderr);
   String get ssdInvalidResponse;
+
+  // Reading states.
+  /// Shown instead of a value the sensor reported outside its plausible range.
+  String get invalidReading;
+
+  /// Banner shown while sampling has stopped and the values are old.
+  String get staleReadings;
 }

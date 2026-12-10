@@ -141,4 +141,25 @@ void main() {
     await tester.pump();
     expect(find.text('126 °F'), findsOneWidget);
   });
+
+  testWidgets('an invalid reading and an old sample are shown distinctly', (
+    tester,
+  ) async {
+    await pump(tester);
+    // The sample is months old for the real clock, so the values are stale.
+    engine.emit(
+      SensorsUpdated(
+        SensorSample.checked(DateTime(2026), {
+          Metrics.cpuTctl: 255,
+          Metrics.gpuJunction: 47,
+        }),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('inválido'), findsOneWidget);
+    expect(find.text('47 °C'), findsOneWidget);
+    expect(find.textContaining('Desatualizado'), findsOneWidget);
+    expect(find.text('255 °C'), findsNothing);
+  });
 }

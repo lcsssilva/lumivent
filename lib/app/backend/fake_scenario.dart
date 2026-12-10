@@ -22,6 +22,12 @@ enum FakeScenario {
   /// Devices exist but sensors have no reading.
   sensorWithoutReading,
 
+  /// The CPU temperature sensor answers an impossible value (255 °C).
+  invalidReading,
+
+  /// Telemetry stops after the first sample, so the values go stale.
+  telemetryStalled,
+
   /// The backend does not answer.
   backendUnavailable,
 

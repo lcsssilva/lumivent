@@ -38,6 +38,32 @@ abstract final class Metrics {
   /// Composite temperature of an SSD (`nvme0`, `nvme1`…).
   static String ssdTemp(String controller) => 'ssd.$controller';
 
+  /// Unit of metric [id], `null` for an ID this module does not define.
+  static MetricUnit? unitOf(String id) {
+    switch (id) {
+      case cpuTctl || cpuTccd1 || gpuEdge || gpuJunction || gpuMem:
+        return MetricUnit.celsius;
+      case cpuClock || gpuClock:
+        return MetricUnit.megahertz;
+      case cpuUsage || gpuUsage:
+        return MetricUnit.percent;
+      case gpuFan:
+        return MetricUnit.rpm;
+      case gpuPower:
+        return MetricUnit.watts;
+      case gpuVramUsed || gpuVramTotal || memUsed || memTotal:
+        return MetricUnit.bytes;
+    }
+    if (id.startsWith('mem.dimm') || id.startsWith('ssd.')) {
+      return MetricUnit.celsius;
+    }
+    if (id.startsWith('alv2.g') || id.startsWith('board.fan')) {
+      return MetricUnit.rpm;
+    }
+    if (id.startsWith('board.')) return MetricUnit.celsius;
+    return null;
+  }
+
   // Board temperature IDs, named so consumers do not depend on the position
   // in [boardTemps].
   static const boardSystem1 = 'board.system1';

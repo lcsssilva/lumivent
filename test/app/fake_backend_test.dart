@@ -57,6 +57,42 @@ void main() {
     expect(sample[Metrics.cpuTctl], isNull);
   });
 
+  test(
+    'invalidReading reports the CPU sensor as invalid, not as 255',
+    () async {
+      final backend = start(FakeScenario.invalidReading);
+      final sample = backend.lastEvent<SensorsUpdated>()!.sample;
+      expect(sample[Metrics.cpuTctl], isNull);
+      expect(sample.isInvalid(Metrics.cpuTctl), isTrue);
+      expect(sample[Metrics.cpuTccd1], isNotNull, reason: 'others stay valid');
+
+      final replay = backend.events
+          .where((e) => e is SensorHistoryReplay)
+          .cast<SensorHistoryReplay>()
+          .first;
+      backend.send(const RequestSensorHistory());
+      expect((await replay).samples.last.isInvalid(Metrics.cpuTctl), isTrue);
+    },
+  );
+
+  test('telemetryStalled publishes one sample and then stops', () async {
+    final backend = FakeBackend(
+      FakeScenario.telemetryStalled,
+      period: const Duration(milliseconds: 10),
+    );
+    addTearDown(backend.shutdown);
+    var updates = 0;
+    backend.events.listen((e) {
+      if (e is SensorsUpdated) updates++;
+    });
+    await Future<void>.delayed(const Duration(milliseconds: 80));
+    expect(updates, 1);
+    expect(
+      backend.lastEvent<SensorsUpdated>()!.sample[Metrics.cpuTctl],
+      isNotNull,
+    );
+  });
+
   test('fanStopped is 0 RPM, not a missing reading', () {
     final backend = start(FakeScenario.fanStopped);
     final fans = backend.lastEvent<FansStatus>()!;

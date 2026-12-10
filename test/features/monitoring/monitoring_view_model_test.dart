@@ -14,9 +14,11 @@ import '../../fake_engine.dart';
 MonitoringViewModel _viewModel(
   Map<String, double> reading, {
   TemperatureUnit unit = TemperatureUnit.celsius,
+  bool stale = false,
 }) => MonitoringViewModel(
-  history: SensorHistory.from([SensorSample(DateTime(2026), reading)]),
+  history: SensorHistory.from([SensorSample.checked(DateTime(2026), reading)]),
   temperatureUnit: unit,
+  stale: stale,
 );
 
 void main() {
@@ -24,15 +26,35 @@ void main() {
     final v = _viewModel({
       Metrics.cpuTctl: 50,
     }, unit: TemperatureUnit.fahrenheit);
-    expect(v.temp(Metrics.cpuTctl), '122 °F');
+    expect(v.temp(Metrics.cpuTctl, AppStrings.en), '122 °F');
     expect(v.tempLabel(100), '212 °F');
   });
 
   test('a missing reading shows a dash', () {
     final v = _viewModel(const {});
     expect(v.now(Metrics.cpuTctl), isNull);
-    expect(v.temp(Metrics.cpuTctl), '—');
+    expect(v.temp(Metrics.cpuTctl, AppStrings.en), '—');
     expect(v.metric(Metrics.cpuUsage, MetricUnit.percent, AppStrings.en), '—');
+  });
+
+  test('an implausible reading is named invalid, not shown as a number', () {
+    final v = _viewModel({Metrics.cpuTctl: 255, Metrics.cpuUsage: 140});
+    expect(v.isInvalid(Metrics.cpuTctl), isTrue);
+    expect(v.now(Metrics.cpuTctl), isNull);
+    expect(v.temp(Metrics.cpuTctl, AppStrings.en), 'invalid');
+    expect(v.temp(Metrics.cpuTctl, AppStrings.pt), 'inválido');
+    expect(
+      v.metric(Metrics.cpuUsage, MetricUnit.percent, AppStrings.en),
+      'invalid',
+    );
+    // A metric without any reading stays a dash.
+    expect(v.isInvalid(Metrics.gpuEdge), isFalse);
+    expect(v.temp(Metrics.gpuEdge, AppStrings.en), '—');
+  });
+
+  test('stale is carried from the freshness state', () {
+    expect(_viewModel(const {}).stale, isFalse);
+    expect(_viewModel(const {}, stale: true).stale, isTrue);
   });
 
   test('metrics use the separators of the given catalog', () {
@@ -68,6 +90,13 @@ void main() {
     expect(v.now(Metrics.cpuTctl), 61);
     expect(v.temperatureUnit, TemperatureUnit.celsius);
     expect(v.ssds, isNull);
+    expect(v.stale, isTrue, reason: 'a months-old sample is not current');
+
+    engine.emit(
+      SensorsUpdated(SensorSample(DateTime.now(), {Metrics.cpuTctl: 62})),
+    );
+    await Future<void>.delayed(Duration.zero);
+    expect(container.read(monitoringViewModelProvider).stale, isFalse);
 
     final readAt = DateTime(2026, 10, 23, 8);
     engine.emit(

@@ -45,6 +45,7 @@ class _ShellViewState extends ConsumerState<ShellView> {
                 TopBar(
                   route: route,
                   latestSensors: ui.latestSensors,
+                  sensorsStale: ui.sensorsStale,
                   temperatureUnit: ui.temperatureUnit,
                   argbOff: ui.argbOff,
                   simulated: ui.simulated,

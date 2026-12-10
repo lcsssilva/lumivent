@@ -4,6 +4,7 @@ import '../../core/backend/sensor_reading.dart';
 import '../../features/devices/devices.dart';
 import '../../features/monitoring/monitoring.dart';
 import 'fake_scenario_profile.dart';
+import 'reading_mapping.dart';
 
 /// Deterministic hardware data for one [FakeScenarioProfile].
 ///
@@ -40,7 +41,12 @@ class FakeTelemetrySource {
         id: Metrics.cpuTctl,
         unit: ReadingUnit.celsius,
         readAt: at,
-        value: cpu,
+        // The sensor answers an impossible value: reported as invalid, with the
+        // raw number kept only as diagnostic data.
+        value: profile.invalidCpuReading ? 255 : cpu,
+        availability: profile.invalidCpuReading
+            ? ReadingAvailability.invalid
+            : ReadingAvailability.available,
         source: 'simulated/k10temp',
       ),
       SensorReading(
@@ -90,7 +96,7 @@ class FakeTelemetrySource {
       for (final (i, def) in Metrics.boardTemps.indexed)
         SensorReading(
           id: def.id,
-          unit: _unitOfDef(def),
+          unit: readingUnitOf(def.unit),
           readAt: at,
           value: 34 + i + 2 * wave,
           source: 'simulated/it8689e',
@@ -334,24 +340,6 @@ class FakeTelemetrySource {
 
   static const _gib = 1073741824.0;
 
-  static ReadingUnit _unitOfDef(MetricDef def) => switch (def.unit) {
-    MetricUnit.celsius => ReadingUnit.celsius,
-    MetricUnit.percent => ReadingUnit.percent,
-    MetricUnit.megahertz => ReadingUnit.megahertz,
-    MetricUnit.rpm => ReadingUnit.rpm,
-    MetricUnit.watts => ReadingUnit.watts,
-    MetricUnit.bytes => ReadingUnit.bytes,
-  };
-
-  static ReadingUnit _unitOf(String id) => switch (id) {
-    Metrics.cpuClock || Metrics.gpuClock => ReadingUnit.megahertz,
-    Metrics.cpuUsage || Metrics.gpuUsage => ReadingUnit.percent,
-    Metrics.gpuFan => ReadingUnit.rpm,
-    Metrics.gpuPower => ReadingUnit.watts,
-    Metrics.memUsed ||
-    Metrics.memTotal ||
-    Metrics.gpuVramUsed ||
-    Metrics.gpuVramTotal => ReadingUnit.bytes,
-    _ => ReadingUnit.celsius,
-  };
+  static ReadingUnit _unitOf(String id) =>
+      readingUnitOf(Metrics.unitOf(id) ?? MetricUnit.celsius);
 }

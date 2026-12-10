@@ -10,6 +10,7 @@ class ShellUiState {
     required this.argbOff,
     required this.simulated,
     this.latestSensors,
+    this.sensorsStale = false,
     this.devices,
   });
 
@@ -23,6 +24,9 @@ class ShellUiState {
 
   /// Latest sensor reading, `null` before the first one.
   final SensorSample? latestSensors;
+
+  /// Sampling stopped: [latestSensors] is old.
+  final bool sensorsStale;
 
   /// Last device detection, `null` while the first scan runs.
   final DeviceSnapshot? devices;

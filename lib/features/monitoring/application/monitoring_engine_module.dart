@@ -22,7 +22,7 @@ class MonitoringEngineModule implements EngineModule {
   MonitoringEngineModule(
     this._openSources,
     this._openSsds, {
-    this.period = const Duration(seconds: 1),
+    this.period = sensorSamplePeriod,
     this.ssdPeriod = const Duration(seconds: 60),
     this.ssdRetry = const Duration(seconds: 10),
   });
@@ -84,7 +84,7 @@ class MonitoringEngineModule implements EngineModule {
         _errors[i] = '$e';
       }
     }
-    final sample = SensorSample(DateTime.now(), values);
+    final sample = SensorSample.checked(DateTime.now(), values);
     _latest = sample;
     _history = _history.added(sample);
     _emit(SensorsUpdated(sample));

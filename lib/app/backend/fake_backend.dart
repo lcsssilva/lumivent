@@ -15,6 +15,7 @@ import '../../features/monitoring/monitoring.dart';
 import 'fake_scenario.dart';
 import 'fake_scenario_profile.dart';
 import 'fake_telemetry_source.dart';
+import 'reading_mapping.dart';
 
 /// Simulated [EngineApi]: same commands and events as the isolate engine, with
 /// deterministic data and no hardware access.
@@ -89,7 +90,7 @@ class FakeBackend implements EngineApi {
       capturedAt: at,
       readings: _source.readings(tick, at),
     );
-    _emit(SensorsUpdated(SensorSample(at, snapshot.availableValues)));
+    _emit(SensorsUpdated(sensorSampleFrom(snapshot)));
   }
 
   void _emitStatuses() {
@@ -201,13 +202,12 @@ class FakeBackend implements EngineApi {
       for (var i = 60; i > 0; i--)
         () {
           final at = now.subtract(Duration(seconds: i));
-          return SensorSample(
-            at,
+          return sensorSampleFrom(
             TelemetrySnapshot(
               sequence: 61 - i,
               capturedAt: at,
               readings: _source.readings(i, at),
-            ).availableValues,
+            ),
           );
         }(),
     ];

@@ -47,13 +47,25 @@ class MonitoringView extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                ..._rows(cards, cols, box.maxWidth - 2 * pad),
-                const SizedBox(height: WeSizes.unit * 2),
-                SsdSection(
-                  ssds: v.ssds,
-                  readAt: v.ssdsReadAt,
-                  latest: v.history.latest,
-                  unit: v.temperatureUnit,
+                if (v.stale) ...[
+                  NoReading(strings.monitoring.staleReadings),
+                  const SizedBox(height: WeSizes.unit),
+                ],
+                Opacity(
+                  opacity: v.stale ? .5 : 1,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      ..._rows(cards, cols, box.maxWidth - 2 * pad),
+                      const SizedBox(height: WeSizes.unit * 2),
+                      SsdSection(
+                        ssds: v.ssds,
+                        readAt: v.ssdsReadAt,
+                        latest: v.history.latest,
+                        unit: v.temperatureUnit,
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -101,13 +113,13 @@ class MonitoringView extends ConsumerWidget {
     return MetricCard(
       title: 'CPU',
       icon: Icons.memory_outlined,
-      headline: v.temp(Metrics.cpuTctl),
+      headline: v.temp(Metrics.cpuTctl, strings),
       caption: 'Tctl',
       series: v.history.series(Metrics.cpuTctl),
       seriesLabel: v.tempLabel,
       color: context.colors.accent,
       stats: [
-        StatTile(label: 'CCD 1', value: v.temp(Metrics.cpuTccd1)),
+        StatTile(label: 'CCD 1', value: v.temp(Metrics.cpuTccd1, strings)),
         StatTile(
           label: s.averageClock,
           value: v.metric(Metrics.cpuClock, MetricUnit.megahertz, strings),
@@ -136,7 +148,7 @@ class MonitoringView extends ConsumerWidget {
     return MetricCard(
       title: s.gpu,
       icon: Icons.videogame_asset_outlined,
-      headline: v.temp(Metrics.gpuJunction),
+      headline: v.temp(Metrics.gpuJunction, strings),
       caption: s.junction,
       series: v.history.series(Metrics.gpuJunction),
       seriesLabel: v.tempLabel,
@@ -155,8 +167,8 @@ class MonitoringView extends ConsumerWidget {
               ? context.colors.danger
               : context.colors.ok,
         ),
-        StatTile(label: s.edge, value: v.temp(Metrics.gpuEdge)),
-        StatTile(label: s.memoryLabel, value: v.temp(Metrics.gpuMem)),
+        StatTile(label: s.edge, value: v.temp(Metrics.gpuEdge, strings)),
+        StatTile(label: s.memoryLabel, value: v.temp(Metrics.gpuMem, strings)),
         StatTile(
           label: s.usage,
           value: v.metric(Metrics.gpuUsage, MetricUnit.percent, strings),
@@ -205,7 +217,9 @@ class MonitoringView extends ConsumerWidget {
     return MetricCard(
       title: s.memory,
       icon: Icons.storage_outlined,
-      headline: used == null ? dash : formatGiB(used, strings),
+      headline: used == null
+          ? (v.isInvalid(Metrics.memUsed) ? s.invalidReading : dash)
+          : formatGiB(used, strings),
       caption: total == null || used == null
           ? null
           : s.memoryOf(formatGiB(total, strings), (used / total * 100).round()),
@@ -219,7 +233,7 @@ class MonitoringView extends ConsumerWidget {
         for (var slot = 1; slot <= 2; slot++)
           StatTile(
             label: s.memoryStick(slot),
-            value: v.temp(Metrics.dimmTemp(slot)),
+            value: v.temp(Metrics.dimmTemp(slot), strings),
             series: v.history.seen(Metrics.dimmTemp(slot))
                 ? v.history.series(Metrics.dimmTemp(slot))
                 : null,
@@ -259,7 +273,7 @@ class MonitoringView extends ConsumerWidget {
                 for (final d in temps)
                   StatTile(
                     label: s.metricLabel(d.id, d.label),
-                    value: v.temp(d.id),
+                    value: v.temp(d.id, strings),
                     series: v.history.series(d.id),
                     color: context.colors.accentHover,
                   ),

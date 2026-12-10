@@ -148,4 +148,9 @@ class MonitoringStringsEn extends MonitoringStrings {
       'the helper exited with $code: $stderr';
   @override
   String get ssdInvalidResponse => 'invalid response from the helper';
+  @override
+  String get invalidReading => 'invalid';
+  @override
+  String get staleReadings =>
+      'Outdated: the sensors stopped updating, so these values are not current.';
 }

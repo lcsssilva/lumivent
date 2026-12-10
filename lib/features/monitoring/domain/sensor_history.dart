@@ -43,8 +43,9 @@ class SensorHistory {
   /// Values for [id] in order, with `null` where there was no reading.
   List<double?> series(String id) => [for (final s in samples) s[id]];
 
-  /// Has the metric ever been read in history?
-  bool seen(String id) => samples.any((s) => s.values.containsKey(id));
+  /// Has the metric ever been read in history (even if implausibly)?
+  bool seen(String id) =>
+      samples.any((s) => s.values.containsKey(id) || s.invalid.contains(id));
 
   /// Is any reading of [id] above zero (fan connected)?
   bool everPositive(String id) => samples.any((s) => (s[id] ?? 0) > 0);
