@@ -1,0 +1,298 @@
+import 'dart:io';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lumivent/app/backend/fake_backend.dart';
+import 'package:lumivent/app/backend/fake_scenario.dart';
+import 'package:lumivent/app/we_app.dart';
+import 'package:lumivent/core/engine/engine_api.dart';
+import 'package:lumivent/core/engine/engine_command.dart';
+import 'package:lumivent/core/engine/engine_event.dart';
+import 'package:lumivent/core/engine/isolate_engine.dart';
+import 'package:lumivent/core/i18n/app_strings.dart';
+import 'package:lumivent/core/persistence/config_store.dart';
+import 'package:lumivent/features/devices/devices.dart';
+import 'package:lumivent/features/fans/fans.dart';
+import 'package:lumivent/features/fans/presentation/view_models/fans_view_model.dart';
+import 'package:lumivent/features/lighting/application/lighting_notifier.dart';
+import 'package:lumivent/features/lighting/domain/hardware_mode/fan_hardware_mode.dart';
+import 'package:lumivent/features/lighting/lighting.dart';
+import 'package:lumivent/features/lighting/presentation/view_models/lighting_view_model.dart';
+import 'package:lumivent/features/monitoring/application/sensors_stale_notifier.dart';
+import 'package:lumivent/features/monitoring/monitoring.dart';
+import 'package:lumivent/features/monitoring/presentation/view_models/monitoring_view_model.dart';
+import 'package:lumivent/features/preferences/application/preferences_notifier.dart';
+import 'package:lumivent/features/preferences/infrastructure/preferences_codec.dart';
+import 'package:lumivent/features/preferences/preferences.dart';
+
+import '../fake_engine.dart';
+import '../features/fans/memory_fans_repository.dart';
+import '../support/memory_lighting_repository.dart';
+import '../support/memory_preferences_repository.dart';
+import '../support/scripted_engine.dart';
+import 'app_container.dart';
+import 'fake_autostart.dart';
+
+/// One engine source the same Views and ViewModels run against. Adding the
+/// IPC backend is one more entry in [_sources].
+typedef _Source = ({
+  String name,
+
+  /// A healthy engine, or one whose CPU sensor answers an implausible value.
+  EngineApi Function({bool invalidCpu}) create,
+
+  /// Commands the engine received.
+  List<EngineCommand> Function(EngineApi) commands,
+});
+
+/// Longer than any test: the simulated backend's sampling timer never fires.
+const _idle = Duration(hours: 1);
+
+final _sources = <_Source>[
+  (
+    name: 'scripted engine (events built directly)',
+    create: ({invalidCpu = false}) => ScriptedEngine(invalidCpu: invalidCpu),
+    commands: (e) => (e as FakeEngine).sent,
+  ),
+  (
+    name: 'FakeBackend (events built through the transport models)',
+    create: ({invalidCpu = false}) => FakeBackend(
+      invalidCpu ? FakeScenario.invalidReading : FakeScenario.allConnected,
+      period: _idle,
+    ),
+    commands: (e) => (e as FakeBackend).commands,
+  ),
+];
+
+const _modes = [FanHardwareMode(name: 'Wave', hasSpeed: true, colorCount: 1)];
+
+/// Everything but the engine, which is the only thing that differs between
+/// sources. Fresh memory repositories for every test.
+List<Override> _overrides() => [
+  fansRepositoryProvider.overrideWithValue(MemoryFansRepository()),
+  lightingRepositoryProvider.overrideWithValue(
+    MemoryLightingRepository()..config = LightingConfig(argbOff: true),
+  ),
+  fanHardwareModesProvider.overrideWithValue(_modes),
+  preferencesRepositoryProvider.overrideWithValue(
+    MemoryPreferencesRepository(),
+  ),
+];
+
+/// Counts the events of type [T] the source delivers.
+int Function() _countOf<T extends EngineEvent>(EngineApi engine) {
+  var count = 0;
+  final sub = engine.events.listen((e) {
+    if (e is T) count++;
+  });
+  addTearDown(sub.cancel);
+  return () => count;
+}
+
+void main() {
+  for (final source in _sources) {
+    group(source.name, () {
+      late EngineApi engine;
+      late ProviderContainer container;
+
+      Future<void> start({
+        bool invalidCpu = false,
+        Duration? clockAhead,
+      }) async {
+        engine = source.create(invalidCpu: invalidCpu);
+        addTearDown(engine.shutdown);
+        container = ProviderContainer(
+          overrides: [
+            engineProvider.overrideWithValue(engine),
+            ..._overrides(),
+            if (clockAhead != null)
+              sensorClockProvider.overrideWithValue(
+                () => DateTime.now().add(clockAhead),
+              ),
+          ],
+        );
+        addTearDown(container.dispose);
+        await pumpEventQueue();
+      }
+
+      test('monitoring shows a temperature and an RPM', () async {
+        await start();
+        container.listen(monitoringViewModelProvider, (_, _) {});
+        await pumpEventQueue();
+
+        final ui = container.read(monitoringViewModelProvider);
+        expect(ui.now(Metrics.cpuTctl), closeTo(52, 1));
+        expect(ui.now(Metrics.gpuJunction), closeTo(58, 6));
+        expect(ui.now(Metrics.alv2Rpm(1)), closeTo(1100, 10));
+        expect(ui.history.samples, hasLength(60), reason: 'history replay');
+        expect(ui.temp(Metrics.cpuTctl, AppStrings.en), matches(r'^\d+ °C$'));
+        expect(ui.isInvalid(Metrics.cpuTctl), isFalse);
+        expect(ui.stale, isFalse);
+        expect(
+          source.commands(engine).whereType<RequestSensorHistory>(),
+          hasLength(1),
+        );
+      });
+
+      test('monitoring names an implausible reading as invalid', () async {
+        await start(invalidCpu: true);
+        container.listen(monitoringViewModelProvider, (_, _) {});
+        await pumpEventQueue();
+
+        final ui = container.read(monitoringViewModelProvider);
+        expect(ui.now(Metrics.cpuTctl), isNull);
+        expect(ui.isInvalid(Metrics.cpuTctl), isTrue);
+        expect(
+          ui.temp(Metrics.cpuTctl, AppStrings.en),
+          AppStrings.en.monitoring.invalidReading,
+        );
+        expect(
+          ui.now(Metrics.cpuTccd1),
+          isNotNull,
+          reason: 'others stay valid',
+        );
+      });
+
+      test('monitoring flags old readings as stale', () async {
+        await start(clockAhead: const Duration(minutes: 5));
+        container.listen(monitoringViewModelProvider, (_, _) {});
+        await pumpEventQueue();
+
+        expect(container.read(monitoringViewModelProvider).stale, isTrue);
+      });
+
+      test('fans report the group status and send config changes', () async {
+        await start();
+        container.listen(fansViewModelProvider, (_, _) {});
+        await pumpEventQueue();
+
+        final ui = container.read(fansViewModelProvider);
+        expect(ui.hubOk, isTrue);
+        expect(ui.selectedIndex, 1);
+        final status = ui.groupStatus!;
+        expect(status.group, 1);
+        expect(status.temp, 53);
+        expect(status.targetRpm, 1100);
+        expect(status.duty, 75);
+        expect(status.failsafe, isFalse);
+        expect(ui.rpm, closeTo(1100, 10));
+
+        final cycles = _countOf<FansStatus>(engine);
+        container.read(fansViewModelProvider.notifier).setSize(FanSize.mm140);
+        expect(
+          source.commands(engine).whereType<SetFansConfig>().single,
+          isA<SetFansConfig>().having(
+            (c) => c.config[1].size,
+            'size of the selected group',
+            FanSize.mm140,
+          ),
+        );
+        await pumpEventQueue();
+        expect(cycles(), 1, reason: 'the source answers with a fresh status');
+        expect(container.read(fansViewModelProvider).hubOk, isTrue);
+      });
+
+      test('lighting shows the output status of every device', () async {
+        await start();
+        container.listen(lightingViewModelProvider, (_, _) {});
+        await pumpEventQueue();
+
+        final status = container.read(lightingViewModelProvider).status!;
+        expect(status.devices.keys, containsAll(LightDeviceId.values));
+        expect(
+          status.devices.values.map((s) => s.state),
+          everyElement(LightOutputState.ok),
+        );
+
+        final updates = _countOf<LightingStatus>(engine);
+        container.read(lightingViewModelProvider.notifier).turnArgbOn();
+        expect(
+          source.commands(engine).whereType<SetArgbOff>().single.off,
+          isFalse,
+        );
+        await pumpEventQueue();
+        expect(updates(), 1, reason: 'the source reports the new status');
+        expect(
+          container.read(lightingViewModelProvider).config.argbOff,
+          isFalse,
+        );
+      });
+
+      test(
+        'devices lists the detected devices and rescans on demand',
+        () async {
+          await start();
+          container.listen(devicesProvider, (_, _) {});
+          await pumpEventQueue();
+
+          final snapshot = container.read(devicesProvider)!;
+          expect(snapshot.devices, hasLength(4));
+          expect(
+            snapshot.devices.map((d) => d.status),
+            everyElement(DeviceStatus.ok),
+          );
+          expect(
+            snapshot.devices.map((d) => d.kind),
+            containsAll([DeviceKind.fans, DeviceKind.gpu, DeviceKind.memory]),
+          );
+
+          final scans = _countOf<DevicesChanged>(engine);
+          container.read(devicesProvider.notifier).rescan();
+          expect(
+            source.commands(engine).whereType<RescanDevices>(),
+            hasLength(1),
+          );
+          await pumpEventQueue();
+          expect(scans(), 1, reason: 'the source answers with a new scan');
+          expect(container.read(devicesProvider)!.devices, hasLength(4));
+        },
+      );
+
+      group('app shell', () {
+        late Directory tmp;
+
+        setUp(
+          () => tmp = Directory.systemTemp.createTempSync('lumivent-swap-'),
+        );
+        tearDown(() => tmp.deleteSync(recursive: true));
+
+        testWidgets('renders the monitoring screen in English', (tester) async {
+          tester.view.physicalSize = const Size(1400, 1000);
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+
+          final store = await tester.runAsync(() async {
+            final store = await ConfigStore.open(tmp);
+            await store.saveSection(
+              'preferences',
+              encodePreferences(const Preferences(language: AppLanguage.en)),
+            );
+            return store;
+          });
+          final engine = source.create();
+          final shell = appContainer(store!, engine, FakeAutostart());
+          addTearDown(() => tester.runAsync(engine.shutdown));
+          addTearDown(shell.dispose);
+
+          await tester.pumpWidget(
+            UncontrolledProviderScope(container: shell, child: const WeApp()),
+          );
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 100));
+
+          expect(
+            find.text(AppStrings.en.monitoring.invalidReading),
+            findsNothing,
+          );
+          expect(find.textContaining(RegExp(r'^\d+ °C$')), findsWidgets);
+          expect(find.textContaining(' rpm'), findsWidgets);
+
+          // Unmount before the providers are disposed.
+          await tester.pumpWidget(const SizedBox());
+        });
+      });
+    });
+  }
+}

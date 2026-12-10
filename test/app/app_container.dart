@@ -8,11 +8,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:lumivent/app/desktop/desktop_actions.dart';
 import 'package:lumivent/app/ui_language_binding.dart';
+import 'package:lumivent/core/engine/engine_api.dart';
 import 'package:lumivent/core/engine/isolate_engine.dart';
 import 'package:lumivent/core/persistence/config_store.dart';
 import 'package:lumivent/features/system/system.dart';
 
-import '../fake_engine.dart';
 import 'fake_autostart.dart';
 import 'fake_desktop.dart';
 import 'no_diagnostics.dart';
@@ -20,7 +20,7 @@ import 'no_diagnostics.dart';
 /// A container wired like the app, with fakes for the engine and the OS.
 ProviderContainer appContainer(
   ConfigStore store,
-  FakeEngine engine,
+  EngineApi engine,
   FakeAutostart autostart, {
   List<Override> overrides = const [],
 }) => ProviderContainer(
