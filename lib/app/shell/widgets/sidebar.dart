@@ -22,6 +22,7 @@ class Sidebar extends StatelessWidget {
   final ValueChanged<AppRoute> onRoute;
 
   static const _main = [
+    AppRoute.dashboard,
     AppRoute.monitoring,
     AppRoute.lighting,
     AppRoute.fans,

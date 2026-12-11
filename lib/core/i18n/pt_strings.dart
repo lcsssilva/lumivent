@@ -1,5 +1,7 @@
 import 'catalogs/common_strings.dart';
 import 'catalogs/common_strings_pt.dart';
+import 'catalogs/dashboard_strings.dart';
+import 'catalogs/dashboard_strings_pt.dart';
 import 'catalogs/devices_strings.dart';
 import 'catalogs/devices_strings_pt.dart';
 import 'catalogs/explore_strings.dart';
@@ -28,6 +30,8 @@ class PtStrings extends AppStrings {
   CommonStrings get common => const CommonStringsPt();
   @override
   ShellStrings get shell => const ShellStringsPt();
+  @override
+  DashboardStrings get dashboard => const DashboardStringsPt();
   @override
   SettingsStrings get settings => const SettingsStringsPt();
   @override

@@ -4,6 +4,10 @@ class ShellStringsEn extends ShellStrings {
   const ShellStringsEn();
 
   @override
+  String get dashboard => 'Dashboard';
+  @override
+  String get dashboardSubtitle => 'The state of the machine at a glance';
+  @override
   String get monitoring => 'Monitoring';
   @override
   String get monitoringSubtitle => 'CPU, GPU, motherboard, and SSD sensors';

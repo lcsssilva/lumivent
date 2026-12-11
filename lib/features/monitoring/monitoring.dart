@@ -25,6 +25,9 @@ export 'domain/ssd.dart' show SsdErrorKind, SsdHealth;
 export 'domain/ssd_info.dart' show SsdInfo;
 export 'domain/ssd_reader.dart' show SsdReader;
 export 'domain/ssd_smart_error.dart' show SsdSmartError;
-export 'presentation/sensor_format.dart' show formatTemp;
+export 'domain/gpu_fan.dart' show GpuFanState, gpuFanState;
+export 'presentation/sensor_format.dart'
+    show dash, formatGiB, formatMetric, formatStorage, formatTemp, healthLabel;
+export 'presentation/ssd_health_color.dart' show ssdHealthColor;
 export 'presentation/views/monitoring_view.dart' show MonitoringView;
 export 'presentation/widgets/topbar_sensors.dart' show TopbarSensors;

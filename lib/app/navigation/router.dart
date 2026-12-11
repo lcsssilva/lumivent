@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/dashboard/dashboard.dart';
 import '../../features/explore/explore.dart';
 import '../../features/fans/fans.dart';
 import '../../features/lighting/lighting.dart';
@@ -18,7 +19,7 @@ import 'app_route.dart';
 /// reads the location from the router instead of keeping its own route state.
 final routerProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
-    initialLocation: AppRoute.monitoring.path,
+    initialLocation: AppRoute.dashboard.path,
     // Every location resolves to a destination: an unknown address or a
     // trailing slash is redirected to the canonical path, so the window never
     // drops the shell for an error page.
@@ -37,7 +38,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               // stays, only the content below the top bar changes.
               pageBuilder: (context, state) => NoTransitionPage<void>(
                 key: state.pageKey,
-                child: _viewOf(route),
+                child: _viewOf(context, route),
               ),
             ),
         ],
@@ -48,10 +49,24 @@ final routerProvider = Provider<GoRouter>((ref) {
   return router;
 });
 
-Widget _viewOf(AppRoute route) => switch (route) {
+Widget _viewOf(BuildContext context, AppRoute route) => switch (route) {
+  AppRoute.dashboard => DashboardView(
+    onOpen: (section) => context.go(_routeOf(section).path),
+  ),
   AppRoute.monitoring => const MonitoringView(),
   AppRoute.lighting => const LightingView(),
   AppRoute.fans => const FansView(),
   AppRoute.explore => const ExploreView(),
   AppRoute.settings => const SettingsView(),
+};
+
+/// The destination each dashboard card opens. The dashboard feature cannot
+/// import `lib/app/`, so it reports a section and the router maps it here.
+AppRoute _routeOf(DashboardSection section) => switch (section) {
+  DashboardSection.cpu ||
+  DashboardSection.gpu ||
+  DashboardSection.memory => AppRoute.monitoring,
+  DashboardSection.cooling => AppRoute.fans,
+  DashboardSection.lighting => AppRoute.lighting,
+  DashboardSection.storage => AppRoute.monitoring,
 };

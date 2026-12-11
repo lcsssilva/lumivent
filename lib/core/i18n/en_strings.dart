@@ -1,5 +1,7 @@
 import 'catalogs/common_strings.dart';
 import 'catalogs/common_strings_en.dart';
+import 'catalogs/dashboard_strings.dart';
+import 'catalogs/dashboard_strings_en.dart';
 import 'catalogs/devices_strings.dart';
 import 'catalogs/devices_strings_en.dart';
 import 'catalogs/explore_strings.dart';
@@ -28,6 +30,8 @@ class EnStrings extends AppStrings {
   CommonStrings get common => const CommonStringsEn();
   @override
   ShellStrings get shell => const ShellStringsEn();
+  @override
+  DashboardStrings get dashboard => const DashboardStringsEn();
   @override
   SettingsStrings get settings => const SettingsStringsEn();
   @override

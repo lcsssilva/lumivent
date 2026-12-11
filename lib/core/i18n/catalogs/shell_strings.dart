@@ -3,6 +3,8 @@
 abstract class ShellStrings {
   const ShellStrings();
 
+  String get dashboard;
+  String get dashboardSubtitle;
   String get monitoring;
   String get monitoringSubtitle;
   String get lighting;

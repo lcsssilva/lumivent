@@ -1,6 +1,7 @@
 import 'dart:ui' show Locale;
 
 import 'catalogs/common_strings.dart';
+import 'catalogs/dashboard_strings.dart';
 import 'catalogs/devices_strings.dart';
 import 'catalogs/explore_strings.dart';
 import 'catalogs/fans_strings.dart';
@@ -25,6 +26,7 @@ abstract class AppStrings {
 
   CommonStrings get common;
   ShellStrings get shell;
+  DashboardStrings get dashboard;
   SettingsStrings get settings;
   DevicesStrings get devices;
   MonitoringStrings get monitoring;

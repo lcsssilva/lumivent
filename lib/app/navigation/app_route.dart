@@ -8,6 +8,7 @@ import '../../core/i18n/app_strings.dart';
 /// destination adds a value here and a route in `router.dart`, so the sidebar,
 /// the address, and the page cannot disagree.
 enum AppRoute {
+  dashboard(Icons.dashboard_outlined, '/dashboard'),
   monitoring(Icons.monitor_heart_outlined, '/monitoring'),
   lighting(Icons.auto_awesome_outlined, '/lighting'),
   fans(Icons.toys_outlined, '/fans'),
@@ -18,8 +19,8 @@ enum AppRoute {
   final IconData icon;
   final String path;
 
-  /// The destination for a router location. An unknown address opens
-  /// Monitoring instead of an error page, which a desktop window never needs.
+  /// The destination for a router location. An unknown address opens the
+  /// Dashboard instead of an error page, which a desktop window never needs.
   static AppRoute fromLocation(String location) {
     final path = location.endsWith('/') && location.length > 1
         ? location.substring(0, location.length - 1)
@@ -27,12 +28,13 @@ enum AppRoute {
     for (final route in values) {
       if (route.path == path) return route;
     }
-    return monitoring;
+    return dashboard;
   }
 }
 
 extension AppRouteStrings on AppRoute {
   String label(AppStrings s) => switch (this) {
+    AppRoute.dashboard => s.shell.dashboard,
     AppRoute.monitoring => s.shell.monitoring,
     AppRoute.lighting => s.shell.lighting,
     AppRoute.fans => s.shell.fans,
@@ -41,6 +43,7 @@ extension AppRouteStrings on AppRoute {
   };
 
   String subtitle(AppStrings s) => switch (this) {
+    AppRoute.dashboard => s.shell.dashboardSubtitle,
     AppRoute.monitoring => s.shell.monitoringSubtitle,
     AppRoute.lighting => s.shell.lightingSubtitle,
     AppRoute.fans => s.shell.fansSubtitle,

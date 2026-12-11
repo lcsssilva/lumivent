@@ -93,11 +93,11 @@ void main() {
     );
   }
 
-  testWidgets('opens Monitoring and navigates through the sidebar', (
+  testWidgets('opens the Dashboard and navigates through the sidebar', (
     tester,
   ) async {
     await pumpApp(tester);
-    expect(find.text('Sensores da CPU, GPU, placa-mãe e SSDs'), findsOneWidget);
+    expect(find.text('O estado da máquina em um relance'), findsOneWidget);
     expect(find.text('Armazenamento'), findsOneWidget);
 
     await tester.tap(find.text('Fans'));
@@ -199,7 +199,13 @@ void main() {
     await pumpApp(tester);
     await tester.tap(find.byType(Switch).first);
     await tester.pump();
-    expect(find.text('ARGB desligado'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(TopBar),
+        matching: find.text('ARGB desligado'),
+      ),
+      findsOneWidget,
+    );
     expect(engine.sent.whereType<SetArgbOff>().single.off, isTrue);
     expect(container.read(lightingProvider).argbOff, isTrue);
   });
@@ -269,8 +275,8 @@ void main() {
 
     await pumpApp(tester);
     expect(container.read(preferencesProvider).language, AppLanguage.en);
-    expect(find.text(AppRoute.monitoring.subtitle(AppStrings.en)), findsOne);
-    expect(find.text(AppRoute.monitoring.label(AppStrings.pt)), findsNothing);
+    expect(find.text(AppRoute.dashboard.subtitle(AppStrings.en)), findsOne);
+    expect(find.text(AppRoute.dashboard.label(AppStrings.pt)), findsNothing);
   });
 
   test('every saved language maps to a catalog language', () {

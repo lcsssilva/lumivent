@@ -4,6 +4,10 @@ class ShellStringsPt extends ShellStrings {
   const ShellStringsPt();
 
   @override
+  String get dashboard => 'Painel';
+  @override
+  String get dashboardSubtitle => 'O estado da máquina em um relance';
+  @override
   String get monitoring => 'Monitoramento';
   @override
   String get monitoringSubtitle => 'Sensores da CPU, GPU, placa-mãe e SSDs';

@@ -13,6 +13,7 @@ import 'package:lumivent/core/engine/engine_event.dart';
 import 'package:lumivent/core/engine/isolate_engine.dart';
 import 'package:lumivent/core/i18n/app_strings.dart';
 import 'package:lumivent/core/persistence/config_store.dart';
+import 'package:lumivent/features/dashboard/presentation/view_models/dashboard_view_model.dart';
 import 'package:lumivent/features/devices/devices.dart';
 import 'package:lumivent/features/fans/fans.dart';
 import 'package:lumivent/features/fans/presentation/view_models/fans_view_model.dart';
@@ -163,6 +164,52 @@ void main() {
         expect(container.read(monitoringViewModelProvider).stale, isTrue);
       });
 
+      test('the dashboard summarizes every section', () async {
+        await start();
+        container.listen(dashboardViewModelProvider, (_, _) {});
+        await pumpEventQueue();
+
+        final ui = container.read(dashboardViewModelProvider);
+        expect(ui.status.hasSample, isTrue);
+        expect(ui.status.stale, isFalse);
+        expect(ui.status.deviceCount, 4);
+        expect(ui.status.problemCount, 0);
+        expect(ui.cpu.temp.value, closeTo(52, 1));
+        expect(ui.cpu.tempSeries, hasLength(greaterThan(1)));
+        expect(ui.gpu.junction.value, closeTo(58, 6));
+        expect(ui.cooling.groups.map((g) => g.group), contains(1));
+        expect(
+          ui.cooling.groups.firstWhere((g) => g.group == 1).rpm.value,
+          closeTo(1100, 10),
+        );
+        expect(ui.cooling.hubOk, isTrue);
+        expect(ui.lighting.hasStatus, isTrue);
+        expect(ui.lighting.total, greaterThan(0));
+        expect(ui.lighting.working, ui.lighting.total);
+      });
+
+      test('the dashboard names an implausible reading as invalid', () async {
+        await start(invalidCpu: true);
+        container.listen(dashboardViewModelProvider, (_, _) {});
+        await pumpEventQueue();
+
+        final ui = container.read(dashboardViewModelProvider);
+        expect(ui.cpu.temp.invalid, isTrue);
+        expect(ui.cpu.temp.value, isNull);
+        expect(ui.cpu.tempText(AppStrings.en), 'invalid');
+        expect(ui.gpu.junction.invalid, isFalse, reason: 'others stay valid');
+      });
+
+      test('the dashboard flags old readings as stale', () async {
+        await start(clockAhead: const Duration(minutes: 5));
+        container.listen(dashboardViewModelProvider, (_, _) {});
+        await pumpEventQueue();
+
+        final ui = container.read(dashboardViewModelProvider);
+        expect(ui.status.stale, isTrue);
+        expect(ui.cpu.stale, isTrue);
+      });
+
       test('fans report the group status and send config changes', () async {
         await start();
         container.listen(fansViewModelProvider, (_, _) {});
@@ -258,7 +305,7 @@ void main() {
         );
         tearDown(() => tmp.deleteSync(recursive: true));
 
-        testWidgets('renders the monitoring screen in English', (tester) async {
+        testWidgets('renders the dashboard in English', (tester) async {
           tester.view.physicalSize = const Size(1400, 1000);
           tester.view.devicePixelRatio = 1;
           addTearDown(tester.view.reset);
