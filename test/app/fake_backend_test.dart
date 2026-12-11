@@ -23,11 +23,30 @@ void main() {
     return backend;
   }
 
+  test('a disconnected scenario lists devices that support nothing', () {
+    final backend = start(FakeScenario.noDevices);
+    final devices = backend.lastEvent<DevicesChanged>()!.snapshot.devices;
+    expect(devices, hasLength(4));
+    for (final d in devices) {
+      expect(d.status, DeviceStatus.missing);
+      expect(d.capabilities, isNotEmpty);
+      expect(DeviceCapability.values.any(d.supports), isFalse);
+    }
+  });
+
   test('the connected scenario reports healthy devices and sensors', () {
     final backend = start(FakeScenario.allConnected);
     final devices = backend.lastEvent<DevicesChanged>()!.snapshot;
     expect(devices.devices, hasLength(4));
     expect(devices.devices.every((d) => d.status == DeviceStatus.ok), isTrue);
+    expect(devices.devices.map((d) => d.kind), DeviceKind.values);
+    final hub = devices.devices.first;
+    expect(hub.supports(DeviceCapability.fanControl), isTrue);
+    expect(hub.supports(DeviceCapability.hardwareEffects), isTrue);
+    final memory = devices.devices.singleWhere(
+      (d) => d.kind == DeviceKind.memory,
+    );
+    expect(memory.capabilities, {DeviceCapability.lighting});
 
     final sample = backend.lastEvent<SensorsUpdated>()!.sample;
     expect(sample[Metrics.cpuTctl], isNotNull);

@@ -46,6 +46,10 @@ class DeviceDescriptor {
     this.vendor,
     this.capabilities = const {},
     this.detail,
+    this.label,
+    this.slot,
+    this.issue,
+    this.issueArg,
   });
 
   /// Stable between runs.
@@ -60,6 +64,19 @@ class DeviceDescriptor {
 
   /// Firmware, node path, or a neutral technical error.
   final String? detail;
+
+  /// Stable name of the generic device label the UI shows (for example
+  /// `alv2Fans`). A string so the contract does not depend on a feature; a
+  /// consumer that does not know it skips the device.
+  final String? label;
+
+  /// 1-based memory slot, for per-module devices.
+  final int? slot;
+
+  /// Stable name of the actionable issue (for example `udevRules`) and the
+  /// data it needs. The UI composes the sentence; the backend sends no text.
+  final String? issue;
+  final String? issueArg;
 
   bool supports(HardwareCapability capability) =>
       status == HardwareConnectionStatus.connected &&

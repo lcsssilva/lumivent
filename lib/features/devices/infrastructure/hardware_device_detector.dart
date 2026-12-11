@@ -20,6 +20,36 @@ import 'drivers/ite5702/protocol.dart';
 import 'drivers/kingston_fury/protocol.dart';
 import 'process_scan.dart';
 
+// What each driver really does, so the UI never offers a control the code
+// cannot perform. They are listed whatever the status; `DeviceInfo.supports`
+// ignores them while the device is not ok.
+
+/// AL V2 hub: RPM read (`readRpm`), duty (`setDuty`), canvas streaming
+/// (`streamCanvas`) and per-group firmware modes (`setFanHardware`).
+const _alv2Capabilities = {
+  DeviceCapability.fanSpeedRead,
+  DeviceCapability.fanControl,
+  DeviceCapability.lighting,
+  DeviceCapability.hardwareEffects,
+};
+
+/// ITE 5702: streamed zone colors (`sendBoardColors`) and firmware zone
+/// effects (`setBoardZones`).
+const _iteCapabilities = {
+  DeviceCapability.lighting,
+  DeviceCapability.hardwareEffects,
+};
+
+/// Kingston Fury: streamed colors only (`sendRam`); it has no firmware mode.
+const _furyCapabilities = {DeviceCapability.lighting};
+
+/// Gigabyte GPU: static/streamed color (`sendGpuColor`) and firmware effects
+/// (`setGpuHardware`).
+const _gpuCapabilities = {
+  DeviceCapability.lighting,
+  DeviceCapability.hardwareEffects,
+};
+
 class HardwareDeviceDetector implements DeviceDetector {
   HardwareDeviceDetector({this._hid, this.hidError, this.sysfsRoot = '/sys'});
 
@@ -81,6 +111,7 @@ class HardwareDeviceDetector implements DeviceDetector {
       id: 'alv2',
       kind: DeviceKind.fans,
       label: DeviceLabel.alv2Fans,
+      capabilities: _alv2Capabilities,
       model: 'Lian Li UNI FAN AL V2',
       status: s,
       detail: detail,
@@ -125,6 +156,7 @@ class HardwareDeviceDetector implements DeviceDetector {
       id: 'ite5702',
       kind: DeviceKind.motherboard,
       label: DeviceLabel.boardAndCase,
+      capabilities: _iteCapabilities,
       model: 'Gigabyte RGB Fusion 2 (ITE 5702)',
       status: s,
       detail: detail,
@@ -202,6 +234,7 @@ class HardwareDeviceDetector implements DeviceDetector {
       kind: DeviceKind.memory,
       label: slot == 0 ? DeviceLabel.memoryModules : DeviceLabel.memoryModule,
       slot: slot == 0 ? null : slot,
+      capabilities: _furyCapabilities,
       model: 'Kingston Fury DDR5',
       status: s,
       detail: detail,
@@ -255,6 +288,7 @@ class HardwareDeviceDetector implements DeviceDetector {
       id: 'gpu',
       kind: DeviceKind.gpu,
       label: DeviceLabel.graphicsCard,
+      capabilities: _gpuCapabilities,
       model: 'Gigabyte RX 9060 XT',
       status: s,
       detail: detail,

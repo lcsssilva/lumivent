@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import '../../core/backend/device_descriptor.dart';
+import '../../core/backend/device_inventory.dart';
 import '../../core/backend/nvme_fault.dart';
 import '../../core/backend/nvme_health.dart';
 import '../../core/backend/nvme_inventory.dart';
@@ -252,54 +254,73 @@ class FakeTelemetrySource {
     ];
   }
 
-  DeviceSnapshot devices(DateTime at) {
+  /// The simulated devices, with the capabilities of the real drivers.
+  DeviceInventory devices(DateTime at) {
     final connected = profile.devicesConnected;
-    DeviceInfo device({
+    DeviceDescriptor device({
       required String id,
-      required DeviceKind kind,
-      required DeviceLabel label,
+      required HardwareDeviceKind kind,
+      required String label,
       required String model,
       required bool present,
-    }) => DeviceInfo(
+      required Set<HardwareCapability> capabilities,
+    }) => DeviceDescriptor(
       id: id,
       kind: kind,
       label: label,
       model: model,
-      status: connected && present ? DeviceStatus.ok : DeviceStatus.missing,
+      status: connected && present
+          ? HardwareConnectionStatus.connected
+          : HardwareConnectionStatus.missing,
+      capabilities: capabilities,
     );
 
-    return DeviceSnapshot(
+    return DeviceInventory(
       devices: [
         device(
           id: 'simulated-alv2-hub',
-          kind: DeviceKind.fans,
-          label: DeviceLabel.alv2Fans,
+          kind: HardwareDeviceKind.fanHub,
+          label: DeviceLabel.alv2Fans.name,
           model: 'UNI FAN AL V2 hub (simulated)',
           present: profile.hubConnected,
+          capabilities: const {
+            HardwareCapability.fanSpeedRead,
+            HardwareCapability.fanControl,
+            HardwareCapability.lightingControl,
+            HardwareCapability.firmwareEffects,
+          },
         ),
         device(
           id: 'simulated-board',
-          kind: DeviceKind.motherboard,
-          label: DeviceLabel.boardAndCase,
+          kind: HardwareDeviceKind.motherboard,
+          label: DeviceLabel.boardAndCase.name,
           model: 'B650E AORUS MASTER (simulated)',
           present: connected,
+          capabilities: const {
+            HardwareCapability.lightingControl,
+            HardwareCapability.firmwareEffects,
+          },
         ),
         device(
           id: 'simulated-memory',
-          kind: DeviceKind.memory,
-          label: DeviceLabel.memoryModules,
+          kind: HardwareDeviceKind.memory,
+          label: DeviceLabel.memoryModules.name,
           model: 'Kingston Fury DDR5 (simulated)',
           present: connected,
+          capabilities: const {HardwareCapability.lightingControl},
         ),
         device(
           id: 'simulated-gpu',
-          kind: DeviceKind.gpu,
-          label: DeviceLabel.graphicsCard,
+          kind: HardwareDeviceKind.gpu,
+          label: DeviceLabel.graphicsCard.name,
           model: 'RX 9060 XT (simulated)',
           present: profile.gpuConnected,
+          capabilities: const {
+            HardwareCapability.lightingControl,
+            HardwareCapability.firmwareEffects,
+          },
         ),
       ],
-      conflicts: const [],
       scannedAt: at,
     );
   }

@@ -16,6 +16,7 @@ import '../../features/devices/devices.dart';
 import '../../features/fans/fans.dart';
 import '../../features/lighting/lighting.dart';
 import '../../features/monitoring/monitoring.dart';
+import 'devices_mapping.dart';
 import 'fake_scenario.dart';
 import 'fake_scenario_profile.dart';
 import 'fake_telemetry_source.dart';
@@ -72,7 +73,7 @@ class FakeBackend implements EngineApi {
     _profile = profile;
     _source = FakeTelemetrySource(profile);
     final now = DateTime.now();
-    _emit(DevicesChanged(_source.devices(now)));
+    _emit(devicesChangedFrom(_source.devices(now)));
     _emit(ssdsUpdatedFrom(_source.ssds(now)));
     _emitSample(0, now);
     _emitStatuses();
@@ -85,7 +86,7 @@ class FakeBackend implements EngineApi {
     final reconnect = profile.reconnectAfter;
     if (reconnect != null) {
       _reconnect = Timer(reconnect, () {
-        _emit(DevicesChanged(_source.devices(DateTime.now())));
+        _emit(devicesChangedFrom(_source.devices(DateTime.now())));
         _configure(_profile.recovered);
       });
     }
@@ -257,7 +258,7 @@ class FakeBackend implements EngineApi {
   }
 
   CommandResult _rescan() {
-    _emit(DevicesChanged(_source.devices(DateTime.now())));
+    _emit(devicesChangedFrom(_source.devices(DateTime.now())));
     return const CommandResult.ok('rescanDevices');
   }
 

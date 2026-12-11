@@ -65,6 +65,10 @@ Map<String, Object?> encodeDeviceDescriptor(DeviceDescriptor device) => {
   'status': device.status.name,
   if (device.vendor != null) 'vendor': device.vendor,
   if (device.detail != null) 'detail': device.detail,
+  'label': ?device.label,
+  'slot': ?device.slot,
+  'issue': ?device.issue,
+  'issueArg': ?device.issueArg,
   'capabilities': [
     for (final capability in device.capabilities) capability.name,
   ],
@@ -84,8 +88,15 @@ DeviceDescriptor? decodeDeviceDescriptor(Object? json) {
       status == null) {
     return null;
   }
+  final slot = jsonInt(map['slot'], min: 1);
+  // A slot that is present but not a positive integer rejects the device: a
+  // memory module on the wrong slot would be worse than a missing one.
+  if (jsonMalformed(map, 'slot', slot)) return null;
   final vendor = map['vendor'];
   final detail = map['detail'];
+  final label = map['label'];
+  final issue = map['issue'];
+  final issueArg = map['issueArg'];
   final rawCapabilities = map['capabilities'];
   return DeviceDescriptor(
     id: id,
@@ -94,6 +105,10 @@ DeviceDescriptor? decodeDeviceDescriptor(Object? json) {
     vendor: vendor is String ? vendor : null,
     status: status,
     detail: detail is String ? detail : null,
+    label: label is String ? label : null,
+    slot: slot,
+    issue: issue is String ? issue : null,
+    issueArg: issueArg is String ? issueArg : null,
     capabilities: {
       if (rawCapabilities is List)
         for (final name in rawCapabilities)
