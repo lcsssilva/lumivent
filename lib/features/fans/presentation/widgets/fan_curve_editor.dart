@@ -27,6 +27,7 @@ class FanCurveEditor extends StatefulWidget {
     required this.onChanged,
     required this.onCommit,
     this.height = 320,
+    this.enabled = true,
   });
 
   final FanGroupConfig group;
@@ -38,6 +39,9 @@ class FanCurveEditor extends StatefulWidget {
   /// End of an edit: save now.
   final VoidCallback onCommit;
   final double height;
+
+  /// Off while the hub is unusable: the curve is drawn but cannot be edited.
+  final bool enabled;
 
   @override
   State<FanCurveEditor> createState() => _FanCurveEditorState();

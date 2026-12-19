@@ -14,6 +14,9 @@ class FanGroupTile extends StatelessWidget {
     required this.selected,
     required this.label,
     required this.onTap,
+    this.invalid = false,
+    this.failsafe = false,
+    this.stale = false,
   });
 
   final FanGroupConfig config;
@@ -22,6 +25,15 @@ class FanGroupTile extends StatelessWidget {
   final bool selected;
   final String label;
   final VoidCallback onTap;
+
+  /// The RPM reading was implausible: named as invalid, not shown as a number.
+  final bool invalid;
+
+  /// The group runs at the safe speed because its temperature source stopped.
+  final bool failsafe;
+
+  /// Sampling stopped: the RPM is old.
+  final bool stale;
 
   @override
   Widget build(BuildContext context) {
@@ -57,6 +69,18 @@ class FanGroupTile extends StatelessWidget {
                         style: const TextStyle(fontWeight: FontWeight.w600),
                       ),
                     ),
+                    if (failsafe) ...[
+                      Tooltip(
+                        message: strings.fans.noTemperatureSafeSpeed,
+                        child: Icon(
+                          Icons.warning_amber_rounded,
+                          key: ValueKey('group-failsafe-${config.group}'),
+                          size: 16,
+                          color: context.colors.warn,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                    ],
                     Text(
                       '${config.size.diameterMm} mm',
                       style: TextStyle(
@@ -67,14 +91,23 @@ class FanGroupTile extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 4),
-                Text(
-                  hasFan
-                      ? '${strings.grouped((rpm ?? 0).round())} RPM'
-                      : strings.fans.noFan,
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
-                    color: hasFan ? context.colors.text : context.colors.muted,
+                Opacity(
+                  opacity: stale ? .5 : 1,
+                  child: Text(
+                    invalid
+                        ? strings.monitoring.invalidReading
+                        : hasFan
+                        ? '${strings.grouped((rpm ?? 0).round())} RPM'
+                        : strings.fans.noFan,
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                      color: invalid
+                          ? context.colors.warn
+                          : hasFan
+                          ? context.colors.text
+                          : context.colors.muted,
+                    ),
                   ),
                 ),
               ],

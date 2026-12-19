@@ -50,19 +50,26 @@ class _FanGroupHeaderState extends State<FanGroupHeader> {
       if (widget.hubOk == false)
         StatusPill(label: f.hubUnavailable, color: context.colors.danger),
     ];
-    Widget stat(String label, String value) => Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: TextStyle(color: context.colors.muted, fontSize: 12),
-        ),
-        const SizedBox(height: 2),
-        Text(
-          value,
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-        ),
-      ],
+    Widget stat(String label, String value, {bool warn = false}) => Opacity(
+      opacity: widget.stale ? .5 : 1,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: TextStyle(color: context.colors.muted, fontSize: 12),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
+              color: warn ? context.colors.warn : null,
+            ),
+          ),
+        ],
+      ),
     );
     return Wrap(
       spacing: WeSizes.unit * 3,
@@ -94,13 +101,18 @@ class _FanGroupHeaderState extends State<FanGroupHeader> {
             ButtonSegment(value: FanSize.mm140, label: Text('140 mm')),
           ],
           selected: {widget.group.size},
-          onSelectionChanged: (v) => widget.onSize(v.first),
+          onSelectionChanged: widget.sizeEnabled
+              ? (v) => widget.onSize(v.first)
+              : null,
         ),
         stat(
           f.currentRpm,
-          widget.rpm == null
+          widget.rpmInvalid
+              ? strings.monitoring.invalidReading
+              : widget.rpm == null
               ? '—'
               : '${strings.grouped(widget.rpm!.round())} RPM',
+          warn: widget.rpmInvalid,
         ),
         stat(f.duty, s?.duty == null ? '—' : '${s!.duty} %'),
         stat(

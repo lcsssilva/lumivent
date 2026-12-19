@@ -292,6 +292,11 @@ void main() {
         await pumpEventQueue();
         expect(cycles(), 1, reason: 'the source answers with a fresh status');
         expect(container.read(fansViewModelProvider).hubOk, isTrue);
+        expect(
+          container.read(fansViewModelProvider).hubControlsEnabled,
+          isTrue,
+          reason: 'a hub that answers keeps the controls on in either source',
+        );
       });
 
       test('lighting shows the output status of every device', () async {

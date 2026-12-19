@@ -16,9 +16,10 @@ class ShellStringsEn extends ShellStrings {
   @override
   String get lightingSubtitle => 'Effects and colors for every ARGB device';
   @override
-  String get fans => 'Fans';
+  String get cooling => 'Cooling';
   @override
-  String get fansSubtitle => 'AL V2 fan speed by curve or preset';
+  String get coolingSubtitle =>
+      'Fan curves, pump and GPU fan readings, and hub status';
   @override
   String get explore => 'Explore';
   @override

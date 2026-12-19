@@ -3,23 +3,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/i18n/app_strings.dart';
 import '../../../../core/i18n/app_strings_scope.dart';
-import '../../../../core/ui/setting_row.dart';
+import '../../../../core/ui/no_reading.dart';
 import '../../../../core/ui/we_card.dart';
 import '../../../../core/ui/lumivent_colors.dart';
 import '../../../../core/ui/we_sizes.dart';
-import '../../../monitoring/monitoring.dart';
-import '../../domain/fan_curve.dart';
+import '../../../devices/devices.dart' show DeviceStatusUi, deviceIssue;
 import '../../domain/fan_group.dart';
-import '../../domain/fan_presets.dart';
-import '../../domain/fan_response.dart';
 import '../fans_labels.dart';
 import '../view_models/fans_ui_state.dart';
 import '../view_models/fans_view_model.dart';
-import '../widgets/fan_curve_editor.dart';
-import '../widgets/fan_curve_live.dart';
 import '../widgets/fan_group_header.dart';
+import '../widgets/fan_group_options_card.dart';
 import '../widgets/fan_group_tile.dart';
-import '../widgets/fan_source_picker.dart';
+import '../widgets/fan_notice.dart';
+import '../widgets/fan_read_only_section.dart';
+import '../widgets/fan_speed_curve_card.dart';
 
 /// AL V2 fan speed: groups, presets, options, and curve editor.
 class FansView extends ConsumerWidget {
@@ -30,6 +28,7 @@ class FansView extends ConsumerWidget {
     final ui = ref.watch(fansViewModelProvider);
     final viewModel = ref.read(fansViewModelProvider.notifier);
     final strings = context.strings;
+    final enabled = ui.hubControlsEnabled;
 
     void applyToAll() {
       viewModel.applyCurveToAll();
@@ -47,7 +46,25 @@ class FansView extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _groupsHeaderRow(context, strings, ui, onApplyAll: applyToAll),
+          if (ui.hubUnusable) ...[
+            FanNotice(
+              key: const ValueKey('hub-banner'),
+              icon: Icons.usb_off,
+              color: context.colors.warn,
+              message: strings.fans.hubBanner(_hubStatusText(strings, ui)),
+            ),
+            const SizedBox(height: WeSizes.unit * 2),
+          ],
+          if (ui.stale) ...[
+            NoReading(strings.monitoring.staleReadings),
+            const SizedBox(height: WeSizes.unit),
+          ],
+          _groupsHeaderRow(
+            context,
+            strings,
+            ui,
+            onApplyAll: enabled ? applyToAll : null,
+          ),
           const SizedBox(height: WeSizes.unit * 1.5),
           _groupTilesRow(
             context,
@@ -56,6 +73,15 @@ class FansView extends ConsumerWidget {
             onGroupTap: viewModel.selectGroup,
           ),
           const SizedBox(height: WeSizes.unit * 2),
+          if (ui.failsafe) ...[
+            FanNotice(
+              key: const ValueKey('failsafe-notice'),
+              icon: Icons.warning_amber_rounded,
+              color: context.colors.warn,
+              message: strings.fans.failsafeNotice,
+            ),
+            const SizedBox(height: WeSizes.unit * 2),
+          ],
           WeCard(
             child: FanGroupHeader(
               key: ValueKey('header-${ui.selectedIndex}'),
@@ -63,30 +89,47 @@ class FansView extends ConsumerWidget {
               rpm: ui.rpm,
               status: ui.groupStatus,
               hubOk: ui.hubOk,
+              rpmInvalid: ui.rpmInvalid,
+              stale: ui.stale,
+              sizeEnabled: enabled,
               onName: viewModel.renameGroup,
               onSize: viewModel.setSize,
             ),
           ),
           const SizedBox(height: WeSizes.unit * 2),
-          _speedCurveCard(context, strings, ui, viewModel),
+          FanSpeedCurveCard(
+            ui: ui,
+            enabled: enabled,
+            onPreset: viewModel.setPreset,
+            onCurveChanged: viewModel.previewCurve,
+            onCurveCommit: viewModel.commitCurve,
+          ),
           const SizedBox(height: WeSizes.unit * 2),
-          _groupOptionsCard(context, strings, ui, viewModel),
+          FanGroupOptionsCard(
+            ui: ui,
+            enabled: enabled,
+            onStartStop: viewModel.setStartStop,
+            onSource: viewModel.setSource,
+            onResponse: viewModel.setResponse,
+          ),
+          const SizedBox(height: WeSizes.unit * 2),
+          FanReadOnlySection(
+            fans: ui.readOnlyFans,
+            unit: ui.temperatureUnit,
+            stale: ui.stale,
+          ),
         ],
       ),
     );
   }
 
-  /// Chart caption: source, temperature, and the raw reading when it differs
-  /// from the filtered one. `null` without a temperature.
-  String? _tempLabel(AppStrings strings, FansUiState ui) {
-    final temp = ui.temperature;
-    if (temp == null) return null;
-    final unit = ui.temperatureUnit;
-    final now = ui.showsRawTemperature
-        ? ' ${strings.fans.nowTemperature(formatTemp(ui.rawTemperature, unit))}'
-        : '';
-    return '${fanSourceLabel(strings, ui.group.source)} '
-        '${formatTemp(temp, unit)}$now';
+  /// Status of the hub and, when the last scan has one, what to do about it.
+  String _hubStatusText(AppStrings strings, FansUiState ui) {
+    final device = ui.hubDevice;
+    if (device == null) return strings.fans.hubUnavailable;
+    final issue = deviceIssue(device, strings);
+    final status = device.status.label(strings);
+    return issue == null ? status : '$status. $issue';
   }
 
   /// Row with the groups title and the "apply to all" action.
@@ -94,7 +137,7 @@ class FansView extends ConsumerWidget {
     BuildContext context,
     AppStrings strings,
     FansUiState ui, {
-    required VoidCallback onApplyAll,
+    required VoidCallback? onApplyAll,
   }) {
     final f = strings.fans;
     final groupLabel = fanGroupLabel(strings, ui.group);
@@ -142,129 +185,14 @@ class FansView extends ConsumerWidget {
               hasFan: present[g],
               selected: g == ui.selectedIndex,
               label: fanGroupLabel(strings, ui.config[g]),
+              invalid: ui.groupRpmInvalid(g),
+              failsafe: ui.groupFailsafe(g),
+              stale: ui.stale,
               onTap: () => onGroupTap(g),
             ),
           ),
         ],
       ],
-    );
-  }
-
-  /// Card with the speed curve: preset chips, editor, and drag hint.
-  Widget _speedCurveCard(
-    BuildContext context,
-    AppStrings strings,
-    FansUiState ui,
-    FansViewModel viewModel,
-  ) {
-    final f = strings.fans;
-    final group = ui.group;
-    return WeCard(
-      title: f.speedCurve,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final p in FanPreset.values)
-                ChoiceChip(
-                  key: ValueKey('preset-${p.name}'),
-                  label: Text(fanPresetLabel(strings, p)),
-                  selected: group.preset == p,
-                  showCheckmark: false,
-                  onSelected: (_) => viewModel.setPreset(p),
-                ),
-            ],
-          ),
-          const SizedBox(height: WeSizes.unit * 2),
-          FanCurveEditor(
-            key: const ValueKey('fan-curve-editor'),
-            group: group,
-            live: FanCurveLive(
-              temp: ui.temperature,
-              rpm: ui.rpm,
-              duty: ui.groupStatus?.duty,
-              tempLabel: _tempLabel(strings, ui),
-              trace: ui.trace,
-            ),
-            onChanged: viewModel.previewCurve,
-            onCommit: viewModel.commitCurve,
-          ),
-          const SizedBox(height: WeSizes.unit),
-          Text(
-            group.preset == FanPreset.fixed
-                ? f.dragFixedHint
-                : f.dragHint(FanPresets.maxPoints),
-            style: TextStyle(color: context.colors.muted, fontSize: 12.5),
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// Card with the group options: start/stop, temperature source, response.
-  Widget _groupOptionsCard(
-    BuildContext context,
-    AppStrings strings,
-    FansUiState ui,
-    FansViewModel viewModel,
-  ) {
-    final f = strings.fans;
-    final group = ui.group;
-    final unit = ui.temperatureUnit;
-    return WeCard(
-      title: f.groupOptions,
-      child: Column(
-        children: [
-          SettingRow(
-            title: f.startStop,
-            subtitle: Text(f.startStopHint),
-            control: Switch(
-              key: const ValueKey('opt-startstop'),
-              value: group.startStop,
-              onChanged: viewModel.setStartStop,
-            ),
-          ),
-          const Divider(),
-          SettingRow(
-            title: f.temperatureSource,
-            subtitle: Text(f.temperatureSourceHint),
-            control: FanSourcePicker(
-              key: const ValueKey('opt-source'),
-              selected: group.source,
-              options: [
-                for (final s in ui.sourceOptions)
-                  (
-                    source: s,
-                    label: fanSourceMenuLabel(strings, s),
-                    value: formatTemp(ui.sourceTemperature(s), unit),
-                  ),
-              ],
-              onChanged: viewModel.setSource,
-            ),
-          ),
-          const Divider(),
-          SettingRow(
-            title: f.temperatureResponse,
-            subtitle: Text(fanResponseHint(strings, group.response)),
-            control: SegmentedButton<FanResponse>(
-              key: const ValueKey('opt-response'),
-              showSelectedIcon: false,
-              segments: [
-                for (final r in FanResponse.values)
-                  ButtonSegment(
-                    value: r,
-                    label: Text(fanResponseLabel(strings, r)),
-                  ),
-              ],
-              selected: {group.response},
-              onSelectionChanged: (r) => viewModel.setResponse(r.first),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

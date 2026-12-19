@@ -5,18 +5,27 @@ import '../../../../core/ui/we_sizes.dart';
 import '../../domain/fan_group.dart';
 
 /// Lists sources with the current value beside each name. CPU/GPU come first,
-/// followed by the motherboard; unavailable board sources are hidden unless selected.
+/// followed by the motherboard; unavailable board sources are hidden unless
+/// selected. A source without a reading (or with an invalid one) is flagged
+/// in the warning color, and the values are dimmed when they are old.
 class FanSourcePicker extends StatelessWidget {
   const FanSourcePicker({
     super.key,
     required this.selected,
     required this.options,
     required this.onChanged,
+    this.stale = false,
   });
 
   final FanTempSource selected;
-  final List<({FanTempSource source, String label, String value})> options;
-  final ValueChanged<FanTempSource> onChanged;
+  final List<({FanTempSource source, String label, String value, bool warn})>
+  options;
+
+  /// `null` disables the picker (the hub is unusable).
+  final ValueChanged<FanTempSource>? onChanged;
+
+  /// Sampling stopped: the temperatures are dimmed.
+  final bool stale;
 
   @override
   Widget build(BuildContext context) {
@@ -33,17 +42,28 @@ class FanSourcePicker extends StatelessWidget {
               children: [
                 Text(o.label),
                 const SizedBox(width: WeSizes.unit * 1.5),
-                Text(
-                  o.value,
-                  style: TextStyle(color: context.colors.muted, fontSize: 12.5),
+                Opacity(
+                  opacity: stale && !o.warn ? .5 : 1,
+                  child: Text(
+                    o.value,
+                    key: ValueKey('source-value-${o.source.name}'),
+                    style: TextStyle(
+                      color: o.warn
+                          ? context.colors.warn
+                          : context.colors.muted,
+                      fontSize: 12.5,
+                    ),
+                  ),
                 ),
               ],
             ),
           ),
       ],
-      onChanged: (s) {
-        if (s != null) onChanged(s);
-      },
+      onChanged: onChanged == null
+          ? null
+          : (s) {
+              if (s != null) onChanged!(s);
+            },
     );
   }
 }

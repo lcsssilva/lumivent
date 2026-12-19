@@ -71,18 +71,29 @@ class _FanCurveEditorState extends State<FanCurveEditor> {
     child: LayoutBuilder(
       builder: (context, c) {
         final plot = FanCurvePlot(Size(c.maxWidth, widget.height));
+        final enabled = widget.enabled;
         return GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onPanDown: (d) => _dragging = _hit(plot, d.localPosition),
-          onPanUpdate: (d) {
-            final i = _dragging;
-            if (i != null) _move(plot, i, d.localPosition);
-          },
-          onPanEnd: (_) => _endDrag(),
-          onPanCancel: _endDrag,
-          onDoubleTapDown: (d) => _doubleTapAt = d.localPosition,
-          onDoubleTap: () => _add(plot, _doubleTapAt),
-          onSecondaryTapDown: (d) => _remove(plot, d.localPosition),
+          onPanDown: enabled
+              ? (d) => _dragging = _hit(plot, d.localPosition)
+              : null,
+          onPanUpdate: enabled
+              ? (d) {
+                  final i = _dragging;
+                  if (i != null) _move(plot, i, d.localPosition);
+                }
+              : null,
+          // A drag in progress when the hub is lost must still end, or the
+          // curve already applied would never be saved.
+          onPanEnd: enabled || _dragging != null ? (_) => _endDrag() : null,
+          onPanCancel: enabled || _dragging != null ? _endDrag : null,
+          onDoubleTapDown: enabled
+              ? (d) => _doubleTapAt = d.localPosition
+              : null,
+          onDoubleTap: enabled ? () => _add(plot, _doubleTapAt) : null,
+          onSecondaryTapDown: enabled
+              ? (d) => _remove(plot, d.localPosition)
+              : null,
           child: CustomPaint(
             size: Size(c.maxWidth, widget.height),
             painter: FanCurvePainter(

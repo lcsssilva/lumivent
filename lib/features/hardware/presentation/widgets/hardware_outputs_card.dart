@@ -9,7 +9,7 @@ import '../../../lighting/lighting.dart'
     show LightOutputState, deviceLabel, outputIssueLabel;
 import '../hardware_labels.dart';
 import '../view_models/hardware_outputs_ui_state.dart';
-import 'no_reading.dart';
+import '../../../../core/ui/no_reading.dart';
 
 /// The lighting output state of a component's devices, as the engine reports
 /// it: working, or why it has no output.

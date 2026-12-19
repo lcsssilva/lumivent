@@ -115,4 +115,27 @@ class FansStringsPt extends FansStrings {
   String get target => 'Alvo';
   @override
   String dutyAndRpm(String duty, String rpm) => 'duty $duty % · $rpm rpm';
+
+  @override
+  String hubBanner(String status) =>
+      'Hub AL V2: $status. Os controles de velocidade ficam desligados até '
+      'ele responder.';
+  @override
+  String get failsafeNotice =>
+      'Este grupo roda na velocidade segura: a fonte de temperatura parou de '
+      'responder, então a curva não está sendo seguida.';
+  @override
+  String get readOnlyTitle => 'Outras fans e bomba (somente leitura)';
+  @override
+  String get readOnlyHint =>
+      'O Lumivent só lê essas velocidades; não as controla.';
+  @override
+  String get readOnlyEmpty =>
+      'Ainda sem leitura de bomba, fan da placa-mãe ou fan da GPU.';
+  @override
+  String get gpuFanLabel => 'Fan da GPU';
+  @override
+  String get fanStopped => 'parada';
+  @override
+  String get noReading => 'sem leitura';
 }

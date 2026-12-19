@@ -4,7 +4,7 @@ import '../../../../core/i18n/app_strings_scope.dart';
 import '../../../monitoring/monitoring.dart' show MetricUnit, Metrics;
 import '../view_models/hardware_readings_ui_state.dart';
 import 'metric_card.dart';
-import 'no_reading.dart';
+import '../../../../core/ui/no_reading.dart';
 import 'stat_grid.dart';
 import 'stat_tile.dart';
 

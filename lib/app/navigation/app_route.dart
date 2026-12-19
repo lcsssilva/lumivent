@@ -11,7 +11,7 @@ enum AppRoute {
   dashboard(Icons.dashboard_outlined, '/dashboard'),
   hardware(Icons.developer_board_outlined, '/hardware'),
   lighting(Icons.auto_awesome_outlined, '/lighting'),
-  fans(Icons.toys_outlined, '/fans'),
+  cooling(Icons.toys_outlined, '/cooling'),
   explore(Icons.explore_outlined, '/explore'),
   settings(Icons.settings_outlined, '/settings');
 
@@ -61,7 +61,7 @@ extension AppRouteStrings on AppRoute {
     AppRoute.dashboard => s.shell.dashboard,
     AppRoute.hardware => s.shell.hardware,
     AppRoute.lighting => s.shell.lighting,
-    AppRoute.fans => s.shell.fans,
+    AppRoute.cooling => s.shell.cooling,
     AppRoute.explore => s.shell.explore,
     AppRoute.settings => s.shell.settings,
   };
@@ -70,7 +70,7 @@ extension AppRouteStrings on AppRoute {
     AppRoute.dashboard => s.shell.dashboardSubtitle,
     AppRoute.hardware => s.shell.hardwareSubtitle,
     AppRoute.lighting => s.shell.lightingSubtitle,
-    AppRoute.fans => s.shell.fansSubtitle,
+    AppRoute.cooling => s.shell.coolingSubtitle,
     AppRoute.explore => s.shell.exploreSubtitle,
     AppRoute.settings => s.shell.settingsSubtitle,
   };

@@ -5,7 +5,7 @@ import '../../../../core/ui/lumivent_colors.dart';
 import '../../../../core/ui/we_card.dart';
 import '../../../preferences/preferences.dart';
 import '../../../monitoring/monitoring.dart';
-import 'no_reading.dart';
+import '../../../../core/ui/no_reading.dart';
 import 'ssd_row.dart';
 import 'ssd_smart_banner.dart';
 

@@ -114,4 +114,26 @@ class FansStringsEn extends FansStrings {
   String get target => 'Target';
   @override
   String dutyAndRpm(String duty, String rpm) => 'duty $duty % · $rpm rpm';
+
+  @override
+  String hubBanner(String status) =>
+      'AL V2 hub: $status. Fan speed controls are off until it responds.';
+  @override
+  String get failsafeNotice =>
+      'This group runs at the safe speed: its temperature source stopped '
+      'reporting, so the curve is not being followed.';
+  @override
+  String get readOnlyTitle => 'Other fans and pump (read-only)';
+  @override
+  String get readOnlyHint =>
+      'Lumivent only reads these speeds; it does not control them.';
+  @override
+  String get readOnlyEmpty =>
+      'No pump, motherboard fan, or GPU fan reading yet.';
+  @override
+  String get gpuFanLabel => 'GPU fan';
+  @override
+  String get fanStopped => 'stopped';
+  @override
+  String get noReading => 'no reading';
 }

@@ -7,7 +7,7 @@ import '../../../devices/devices.dart' show DeviceConflictBanner;
 import '../view_models/hardware_component_id.dart';
 import '../view_models/hardware_view_model.dart';
 import '../widgets/hardware_component_row.dart';
-import '../widgets/no_reading.dart';
+import '../../../../core/ui/no_reading.dart';
 
 /// Every hardware component with its identity, status, and capabilities; a
 /// row opens the component's detail through [onOpen].

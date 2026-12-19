@@ -10,7 +10,7 @@ Portuguese labels where they differ.
 - [The window](#the-window)
 - [First run](#first-run)
 - [Hardware](#hardware)
-- [Fans](#fans)
+- [Cooling](#cooling-refrigeração)
 - [Lighting](#lighting-iluminação)
 - [Explore](#explore)
 - [Settings](#settings-configurações)
@@ -29,7 +29,7 @@ Portuguese labels where they differ.
   read-only `lumivent-nvme-smart` helper.
 - 5-minute history (300 samples, one per second) for the charts.
 
-**Fans**
+**Cooling (Refrigeração)**
 
 - Four groups (ports) on the AL V2 hub, up to 6 fans per group.
 - Quiet, Standard, High and Full presets, custom curves and four user curves.
@@ -95,7 +95,7 @@ Device states shown throughout the app:
    it. Lumivent only warns; it never kills processes.
 3. In **Iluminação** (Lighting), set how many fans each group has — see
    [Fans per group](#fans-per-group).
-4. In **Fans**, pick a curve for each group. Lighting lists only the hub
+4. In **Refrigeração** (Cooling), pick a curve for each group. Lighting lists only the hub
    ports where fans spin — see [Hub ports](#hub-ports).
 5. In **Configurações → Inicialização** (Startup), enable **Iniciar com o
    sistema** (start with the system) if you want the app always running.
@@ -138,9 +138,20 @@ capabilities, then its sensors, then the lighting output of its devices:
   loaded. "SMART indisponível" (SMART unavailable) means the helper is missing
   or lacks its capabilities.
 
-## Fans
+## Cooling (Refrigeração)
 
 The app runs the curve every second; the hub cannot run curves by itself.
+
+**Hub state.** When the AL V2 hub is known to be unusable (not found, no
+permission, blocked, or it stopped answering), a banner at the top names its
+status and what to do about it, and the curve, presets, group options and fan
+size are turned off: they only matter while the hub can receive speeds. They
+stay on while the app has not yet checked the hub, and whenever the hub answers
+or the last scan says it can set the speed, so an outdated scan never locks a
+working hub. The group name is a plain setting and stays editable.
+
+**Old readings.** When the sensors stop updating, a note says so and the live
+temperatures and RPM are dimmed; the saved curve and options are not.
 
 **Pick a group.** Each tile at the top shows the group name, fan size and
 current RPM ("sem fan" when the group has never spun). Click a tile to edit it.
@@ -154,7 +165,12 @@ The group header has:
   its speed for 5 seconds), "Sem temperatura · velocidade segura" (still no
   reading after that, so the group runs at the safe speed, the Standard curve
   at 70 °C, or faster if it already was) and "Hub indisponível" (hub
-  unavailable).
+  unavailable);
+- a notice, plus a warning icon on the group tile, when the group runs at the
+  safe speed because its temperature source stopped reporting.
+
+An RPM that the sensor reported with an implausible value is shown as
+"inválido" (invalid), never as a number.
 
 **Speed curve (Curva de velocidade).**
 
@@ -176,6 +192,9 @@ temperature and duty.
 - **Fonte de temperatura** (temperature source): CPU (`Tctl`), GPU (junction or
   edge) or a motherboard sensor (System 1/2, PCH, CPU socket, VRM, PCIEX16,
   PCIEX4). Use CPU/GPU for radiators and motherboard temperatures for case fans.
+  Motherboard sensors are offered only while they report a value (on a board
+  whose sensor names were not verified, they never do). A source that is
+  selected but has no reading is marked "sem leitura" (no reading).
 - **Resposta à temperatura** (temperature response):
 
   | Response | Average | Ramp up | Ramp down |
@@ -192,6 +211,15 @@ start/stop, source and response from the current group to the others.
 
 When the app exits, each group receives the duty from its own curve at the last
 temperature and stays there until the app runs again.
+
+**Outras fans e bomba (somente leitura)** (other fans and pump, read-only).
+Lists what Lumivent only reads: the AIO pump on `CPU_FAN` (only on the
+motherboard whose sensor names were verified), the other motherboard fan
+headers that have turned, and the GPU fan. There is no control here and no
+radiator or liquid temperature, because there is no source for them. "parada"
+(stopped) is 0 RPM, "sem leitura" (no reading) means the sensor stopped
+answering, and "inválido" (invalid) means the value was implausible. A GPU fan
+at 0 RPM with a cool GPU is "parado (zero-fan)", which is normal.
 
 ## Lighting (Iluminação)
 

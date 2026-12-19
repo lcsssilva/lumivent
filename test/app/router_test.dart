@@ -61,7 +61,9 @@ void main() {
       expect(AppRoute.canonicalLocation('/hardware/a/b'), '/hardware');
       expect(AppRoute.canonicalLocation('/lighting/x'), '/dashboard');
       expect(AppRoute.canonicalLocation('/monitoring'), '/dashboard');
-      expect(AppRoute.canonicalLocation('/fans/'), '/fans');
+      expect(AppRoute.canonicalLocation('/cooling/'), '/cooling');
+      expect(AppRoute.canonicalLocation('/fans'), '/dashboard');
+      expect(AppRoute.canonicalLocation('/fans/'), '/dashboard');
     });
 
     test('Hardware follows the Dashboard in the sidebar order', () {
@@ -137,9 +139,10 @@ void main() {
       await pumpApp(tester);
       final router = container.read(routerProvider);
 
-      await tester.tap(find.text('Cooling'));
+      // The sidebar entry is the first match, the dashboard card the last.
+      await tester.tap(find.text('Cooling').last);
       await tester.pumpAndSettle();
-      expect(router.state.uri.path, AppRoute.fans.path);
+      expect(router.state.uri.path, AppRoute.cooling.path);
       expect(find.byType(FansView), findsOneWidget);
 
       router.go(AppRoute.dashboard.path);
@@ -262,9 +265,9 @@ void main() {
       await pumpApp(tester);
       final router = container.read(routerProvider);
 
-      await tester.tap(find.text('Fans'));
+      await tester.tap(find.text('Cooling').first);
       await tester.pumpAndSettle();
-      expect(router.state.uri.path, AppRoute.fans.path);
+      expect(router.state.uri.path, AppRoute.cooling.path);
       expect(find.byType(FansView), findsOneWidget);
 
       await tester.tap(find.text('Settings').first);
@@ -312,11 +315,11 @@ void main() {
       await pumpApp(tester);
       final router = container.read(routerProvider);
 
-      router.go('${AppRoute.fans.path}/');
+      router.go('${AppRoute.cooling.path}/');
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      expect(router.state.uri.path, AppRoute.fans.path);
+      expect(router.state.uri.path, AppRoute.cooling.path);
       expect(find.byType(FansView), findsOneWidget);
     });
   });

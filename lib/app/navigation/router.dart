@@ -70,7 +70,7 @@ Widget _viewOf(BuildContext context, AppRoute route) => switch (route) {
     onOpen: (id) => context.go('${AppRoute.hardware.path}/$id'),
   ),
   AppRoute.lighting => const LightingView(),
-  AppRoute.fans => const FansView(),
+  AppRoute.cooling => const FansView(),
   AppRoute.explore => const ExploreView(),
   AppRoute.settings => const SettingsView(),
 };
@@ -82,6 +82,6 @@ String _locationOf(DashboardSection section) => switch (section) {
   DashboardSection.gpu => '${AppRoute.hardware.path}/gpu',
   DashboardSection.memory => '${AppRoute.hardware.path}/memory',
   DashboardSection.storage => '${AppRoute.hardware.path}/storage',
-  DashboardSection.cooling => AppRoute.fans.path,
+  DashboardSection.cooling => AppRoute.cooling.path,
   DashboardSection.lighting => AppRoute.lighting.path,
 };

@@ -17,9 +17,10 @@ class ShellStringsPt extends ShellStrings {
   String get lightingSubtitle =>
       'Efeitos e cores de todos os dispositivos ARGB';
   @override
-  String get fans => 'Fans';
+  String get cooling => 'Refrigeração';
   @override
-  String get fansSubtitle => 'Velocidade das fans AL V2 por curva ou preset';
+  String get coolingSubtitle =>
+      'Curvas das fans, leitura da bomba e da fan da GPU, estado do hub';
   @override
   String get explore => 'Explore';
   @override

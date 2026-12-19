@@ -7,7 +7,7 @@ import '../../../monitoring/monitoring.dart' show BoardSensorLayout, MetricUnit;
 import '../view_models/hardware_readings_ui_state.dart';
 import 'hardware_subtitle.dart';
 import 'metric_card.dart';
-import 'no_reading.dart';
+import '../../../../core/ui/no_reading.dart';
 import 'stat_grid.dart';
 import 'stat_tile.dart';
 

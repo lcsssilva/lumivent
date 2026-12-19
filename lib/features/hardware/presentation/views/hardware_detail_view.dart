@@ -13,7 +13,7 @@ import '../widgets/hardware_header.dart';
 import '../widgets/hardware_memory_card.dart';
 import '../widgets/hardware_not_found.dart';
 import '../widgets/hardware_outputs_card.dart';
-import '../widgets/no_reading.dart';
+import '../../../../core/ui/no_reading.dart';
 import '../widgets/ssd_section.dart';
 
 /// One component: identity, status and capabilities, the sensor cards that

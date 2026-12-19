@@ -9,8 +9,8 @@ abstract class ShellStrings {
   String get hardwareSubtitle;
   String get lighting;
   String get lightingSubtitle;
-  String get fans;
-  String get fansSubtitle;
+  String get cooling;
+  String get coolingSubtitle;
   String get explore;
   String get exploreSubtitle;
   String get settings;

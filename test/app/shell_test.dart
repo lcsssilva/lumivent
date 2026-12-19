@@ -100,7 +100,7 @@ void main() {
     expect(find.text('O estado da máquina em um relance'), findsOneWidget);
     expect(find.text('Armazenamento'), findsOneWidget);
 
-    await tester.tap(find.text('Fans'));
+    await tester.tap(find.text('Refrigeração').first);
     await tester.pumpAndSettle();
     expect(find.byType(FansView), findsOneWidget);
 
