@@ -65,7 +65,7 @@ class HardwareStringsEn extends HardwareStrings {
   @override
   String get waitingOutputStatus => 'Waiting for the output status…';
   @override
-  String get outputWorking => 'Working';
+  String get outputAvailable => 'Available';
   @override
   String get outputUnavailable => 'Unavailable';
   @override

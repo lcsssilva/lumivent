@@ -131,7 +131,7 @@ void main() {
     expect(find.text('2.700 rpm'), findsOneWidget);
     expect(find.text('1.400 rpm'), findsOneWidget);
     // Lighting
-    expect(find.text(pt.dashboard.outputsWorking(1, 2)), findsOneWidget);
+    expect(find.text(pt.dashboard.outputsAvailable(1, 2)), findsOneWidget);
     expect(find.text(pt.dashboard.brightnessValue(100)), findsOneWidget);
     // Storage
     expect(find.text(pt.dashboard.driveCount(1)), findsOneWidget);

@@ -160,6 +160,46 @@ void main() {
       }
     });
 
+    test('delivery round-trips and a missing one is pending, never sent', () {
+      for (final delivery in RgbDelivery.values) {
+        final decoded = decodeRgbDeviceStatus(
+          encodeRgbDeviceStatus(
+            RgbDeviceStatus(
+              device: 'gpu',
+              state: RgbOutputState.ok,
+              delivery: delivery,
+            ),
+          ),
+        )!;
+        expect(decoded.delivery, delivery);
+      }
+      for (final raw in <Object?>[
+        {'device': 'gpu', 'state': 'ok'},
+        {'device': 'gpu', 'state': 'ok', 'delivery': null},
+      ]) {
+        expect(decodeRgbDeviceStatus(raw)!.delivery, RgbDelivery.pending);
+      }
+      // A default constructor never claims delivery either.
+      expect(
+        const RgbDeviceStatus(device: 'gpu', state: RgbOutputState.ok).delivery,
+        RgbDelivery.pending,
+      );
+    });
+
+    test('an unknown or mistyped delivery rejects the device', () {
+      for (final delivery in <Object?>['confirmed', 'SENT', 1, true, []]) {
+        expect(
+          decodeRgbDeviceStatus({
+            'device': 'gpu',
+            'state': 'ok',
+            'delivery': delivery,
+          }),
+          isNull,
+          reason: '$delivery',
+        );
+      }
+    });
+
     test('a malformed device is rejected', () {
       for (final bad in <Object?>[
         {'device': 'gpu', 'state': 'broken'},

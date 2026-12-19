@@ -48,8 +48,8 @@ class DashboardStringsEn extends DashboardStrings {
   @override
   String brightnessValue(int percent) => 'Brightness $percent %';
   @override
-  String outputsWorking(int working, int total) =>
-      '$working of $total outputs working';
+  String outputsAvailable(int available, int total) =>
+      '$available of $total outputs available';
   @override
   String get noLightingOutputs => 'No lighting output reported.';
   @override

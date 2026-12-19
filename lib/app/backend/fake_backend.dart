@@ -33,7 +33,11 @@ import 'ssd_mapping.dart';
 /// failure paths (refused RGB or fan writes, timeout) are exercised before the
 /// Rust backend exists.
 class FakeBackend implements EngineApi {
-  FakeBackend(this.scenario, {this.period = const Duration(seconds: 1)}) {
+  FakeBackend(
+    this.scenario, {
+    this.period = const Duration(seconds: 1),
+    this.deliveryDelay = const Duration(milliseconds: 300),
+  }) {
     _profile = FakeScenarioProfile.of(scenario);
     _source = FakeTelemetrySource(_profile);
     // The unavailable scenario still answers commands (with a timeout), so its
@@ -47,6 +51,10 @@ class FakeBackend implements EngineApi {
 
   final FakeScenario scenario;
   final Duration period;
+
+  /// How long a configuration command stays pending before the simulated
+  /// devices report it as sent.
+  final Duration deliveryDelay;
   final _events = StreamController<EngineEvent>.broadcast();
   final _last = <Type, EngineEvent>{};
   final commands = <EngineCommand>[];
@@ -56,6 +64,11 @@ class FakeBackend implements EngineApi {
   late FakeTelemetrySource _source;
   Timer? _timer;
   Timer? _reconnect;
+  Timer? _deliveryTimer;
+
+  /// Whether the last configuration reached the devices; false between a
+  /// configuration command and [deliveryDelay].
+  var _delivered = true;
   var _tick = 0;
   var _rgbCommandFailed = false;
   var _fanCommandFailed = false;
@@ -135,7 +148,11 @@ class FakeBackend implements EngineApi {
           args: const ['simulated command failure'],
         );
       }
-      return RgbDeviceStatus(device: id.name, state: RgbOutputState.ok);
+      return RgbDeviceStatus(
+        device: id.name,
+        state: RgbOutputState.ok,
+        delivery: _delivered ? RgbDelivery.sent : RgbDelivery.pending,
+      );
     }
 
     return lightingStatusFrom(
@@ -280,7 +297,13 @@ class FakeBackend implements EngineApi {
       );
     }
     _emit(ArgbStateChanged(off));
+    _delivered = false;
     _emitStatuses();
+    _deliveryTimer?.cancel();
+    _deliveryTimer = Timer(deliveryDelay, () {
+      _delivered = true;
+      _emitStatuses();
+    });
     return CommandResult.ok(command);
   }
 
@@ -342,6 +365,7 @@ class FakeBackend implements EngineApi {
   Future<void> _shutdown() async {
     _timer?.cancel();
     _reconnect?.cancel();
+    _deliveryTimer?.cancel();
     // Let events already scheduled reach their listeners before the stream
     // closes; the stop event goes out after them.
     await Future<void>.microtask(() {});

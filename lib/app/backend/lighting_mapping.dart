@@ -20,6 +20,17 @@ LightOutputState lightOutputStateOf(RgbOutputState state) => switch (state) {
   RgbOutputState.unsupported => LightOutputState.unsupported,
 };
 
+RgbDelivery rgbDeliveryOf(LightOutputDelivery delivery) => switch (delivery) {
+  LightOutputDelivery.pending => RgbDelivery.pending,
+  LightOutputDelivery.sent => RgbDelivery.sent,
+};
+
+LightOutputDelivery lightOutputDeliveryOf(RgbDelivery delivery) =>
+    switch (delivery) {
+      RgbDelivery.pending => LightOutputDelivery.pending,
+      RgbDelivery.sent => LightOutputDelivery.sent,
+    };
+
 RgbOutputIssue rgbOutputIssueOf(LightOutputIssue issue) => switch (issue) {
   LightOutputIssue.unsupported => RgbOutputIssue.unsupported,
   LightOutputIssue.hub => RgbOutputIssue.hub,
@@ -67,6 +78,7 @@ LightingStatus lightingStatusFrom(LightingTelemetry telemetry) {
       lightOutputStateOf(status.state),
       issue: issue == null ? null : lightOutputIssueOf(issue),
       args: status.args,
+      delivery: lightOutputDeliveryOf(status.delivery),
     );
   }
   return LightingStatus(
@@ -93,6 +105,7 @@ LightingTelemetry lightingTelemetryOf(LightingStatus status) =>
             state: rgbOutputStateOf(value.state),
             issue: value.issue == null ? null : rgbOutputIssueOf(value.issue!),
             args: value.args,
+            delivery: rgbDeliveryOf(value.delivery),
           ),
       ],
       loops: [

@@ -141,6 +141,8 @@ class _DeviceListState extends State<DeviceList> {
                         id: id,
                         deviceConfig: ui.config.device(id),
                         status: ui.deviceStatus(id),
+                        phase: ui.outputPhase(id),
+                        turnedOff: ui.isTurnedOff(id),
                         auto: autoHardware.contains(id),
                         fanGroupNames: ui.fanGroupNames,
                         selected: ui.selectedDevice == id,

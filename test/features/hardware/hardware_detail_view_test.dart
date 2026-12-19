@@ -103,7 +103,7 @@ void main() {
     expect(find.text('parado (zero-fan)'), findsOneWidget);
     expect(find.text('Gigabyte RGB'), findsWidgets);
     expect(find.text(pt.hardware.lightingOutputs), findsOneWidget);
-    expect(find.text(pt.hardware.outputWorking), findsOneWidget);
+    expect(find.text(pt.hardware.outputAvailable), findsOneWidget);
     // The device tile and the output row both name the graphics card.
     expect(find.text(pt.lighting.graphicsCard), findsNWidgets(2));
   });
@@ -163,7 +163,7 @@ void main() {
     expect(find.text('8,0 GiB'), findsOneWidget);
     expect(find.text('38 °C'), findsOneWidget);
     expect(find.text(pt.devices.memoryBusHint), findsWidgets);
-    expect(find.text(pt.hardware.outputWorking), findsOneWidget);
+    expect(find.text(pt.hardware.outputAvailable), findsOneWidget);
     // The status of the device and the state of its output.
     expect(find.text(pt.hardware.outputUnavailable), findsNWidgets(2));
   });

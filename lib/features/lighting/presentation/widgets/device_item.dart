@@ -9,7 +9,9 @@ import '../../application/status/light_output_status.dart';
 import '../../domain/light_device.dart';
 import '../../domain/config/device_light_config.dart';
 import '../../domain/config/lighting_config.dart';
+import '../device_output_labels.dart';
 import '../lighting_labels.dart';
+import '../view_models/device_output_phase.dart';
 import 'panel_dropdown.dart';
 
 /// One lighting device in the horizontal device strip.
@@ -19,6 +21,8 @@ class DeviceItem extends StatelessWidget {
     required this.id,
     required this.deviceConfig,
     required this.status,
+    required this.phase,
+    required this.turnedOff,
     required this.auto,
     required this.fanGroupNames,
     required this.selected,
@@ -31,6 +35,12 @@ class DeviceItem extends StatelessWidget {
 
   /// Output status from the engine, `null` until it reports one.
   final LightOutputStatus? status;
+
+  /// What the screen says about the output (see [DeviceOutputPhase]).
+  final DeviceOutputPhase phase;
+
+  /// The configuration turns the device off (not a failure).
+  final bool turnedOff;
 
   /// The engine hands this canvas device to the firmware for the effect.
   final bool auto;
@@ -46,20 +56,15 @@ class DeviceItem extends StatelessWidget {
     final strings = context.strings;
     final l = strings.lighting;
 
-    final (Color dot, String tip) = !supported
-        ? (context.colors.muted, l.unsupported)
-        : switch (status?.state) {
-            null => (context.colors.muted, l.waitingStatus),
-            LightOutputState.ok => (context.colors.ok, l.working),
-            LightOutputState.unavailable => (
-              context.colors.danger,
-              _outputDetail(strings, status!),
-            ),
-            LightOutputState.unsupported => (
-              context.colors.muted,
-              _outputDetail(strings, status!),
-            ),
-          };
+    final dot = outputPhaseColor(context.colors, phase);
+    final tip = switch (phase) {
+      DeviceOutputPhase.waiting => l.waitingStatus,
+      DeviceOutputPhase.unsupported when status == null => l.unsupported,
+      DeviceOutputPhase.unsupported ||
+      DeviceOutputPhase.unavailable => _outputDetail(strings, status!),
+      DeviceOutputPhase.pending ||
+      DeviceOutputPhase.sent => outputPhaseHint(strings, phase)!,
+    };
 
     return Opacity(
       opacity: supported ? 1 : .5,
@@ -128,15 +133,30 @@ class DeviceItem extends StatelessWidget {
                     ),
                   )
                 else ...[
-                  if (status?.state == LightOutputState.unavailable)
+                  if (outputPhaseLabel(strings, phase) case final label?)
                     Padding(
                       padding: const EdgeInsets.only(left: 24, bottom: 2),
-                      child: Text(
-                        l.unavailable,
-                        style: TextStyle(
-                          color: context.colors.danger,
-                          fontSize: 12,
-                        ),
+                      child: _phaseLine(
+                        key: ValueKey('phase-${id.name}'),
+                        // The dot already carries the issue text of an
+                        // unavailable device.
+                        tooltip: phase == DeviceOutputPhase.unavailable
+                            ? null
+                            : tip,
+                        icon: outputPhaseIcon(phase),
+                        label: label,
+                        color: dot,
+                      ),
+                    ),
+                  if (turnedOff)
+                    Padding(
+                      padding: const EdgeInsets.only(left: 24, bottom: 2),
+                      child: _phaseLine(
+                        key: ValueKey('off-${id.name}'),
+                        tooltip: l.turnedOffByConfigHint,
+                        icon: Icons.power_settings_new,
+                        label: l.turnedOffByConfig,
+                        color: context.colors.muted,
                       ),
                     ),
                   if (auto)
@@ -177,6 +197,32 @@ class DeviceItem extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Icon and short text of a status line; the tooltip explains it.
+Widget _phaseLine({
+  required Key key,
+  required String? tooltip,
+  required IconData icon,
+  required String label,
+  required Color color,
+}) {
+  final line = Row(
+    key: key,
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Icon(icon, size: 13, color: color),
+      const SizedBox(width: 4),
+      Flexible(
+        child: Text(
+          label,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(color: color, fontSize: 12),
+        ),
+      ),
+    ],
+  );
+  return tooltip == null ? line : Tooltip(message: tooltip, child: line);
 }
 
 String _outputDetail(AppStrings strings, LightOutputStatus status) {

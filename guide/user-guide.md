@@ -119,7 +119,9 @@ what it can do. Click a row to open the component.
 
 Sensors are read every second; charts cover the last 5 minutes, with the
 minimum and maximum of the period. Each component page shows its status and
-capabilities, then its sensors, then the lighting output of its devices:
+capabilities, then its sensors, then the lighting output of its devices
+(available, unavailable, or unsupported; whether the current colors were
+written is shown in Lighting):
 
 | Component | Shows |
 |---|---|
@@ -249,7 +251,27 @@ at 0 RPM with a cool GPU is "parado (zero-fan)", which is normal.
 
 The right-hand panel changes with the selected device's mode.
 
-**Canvas.** The 320×200 canvas shows the effect behind the devices in Canvas or
+**Preview, settings and what the devices got.** The screen keeps four things
+apart:
+
+- **Prévia** (preview) is the 320×200 canvas. It only draws what the effect and
+  your settings describe; it works with no device connected and says nothing
+  about the hardware.
+- The panels edit the saved **settings**. A device turned off by its switch or
+  by the ARGB button shows **Desligado nas configurações** (off in the
+  settings): that is on purpose, not a failure.
+- Each device in the strip shows what the app did with the current settings:
+  **Aplicando…** (applying) until the system accepts a write of them,
+  **Enviado** (sent) afterwards, or **Indisponível** (unavailable) with the
+  reason (hover the dot or select the device to read it). Changing a setting
+  puts the affected devices back to applying until they are written again.
+- **Enviado does not mean confirmed.** It means the operating system accepted
+  the write (or the device already showed that color). None of the devices
+  (fans hub, motherboard, memory, GPU) reports back what its LEDs show, so the
+  app cannot confirm it; if a device looks wrong while it says sent, the
+  device ignored the command.
+
+**Canvas.** The preview shows the effect behind the devices in Canvas or
 fixed-color mode. Drag a device to move it and drag its corner to resize it.
 The GPU has no addressable LEDs: its rectangle is the area whose average color
 it shows. Devices in Hardware mode or turned off are not drawn.

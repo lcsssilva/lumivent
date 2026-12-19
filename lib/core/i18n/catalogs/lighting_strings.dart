@@ -29,7 +29,12 @@ abstract class LightingStrings {
   // Device status.
   String get unsupported;
   String get waitingStatus;
-  String get working;
+  String get deliveryPending;
+  String get deliverySent;
+  String get deliveryPendingHint;
+  String get deliverySentHint;
+  String get turnedOffByConfig;
+  String get turnedOffByConfigHint;
   String get unavailable;
   String get autoHardware;
 
@@ -42,7 +47,8 @@ abstract class LightingStrings {
   String get hardwareEffectsHint;
   String get effectLibrary;
   String get importEffectsHint;
-  String canvasSize(int width, int height);
+  String previewTitle(int width, int height);
+  String get previewNote;
 
   // Effect panel.
   String get effect;

@@ -17,7 +17,9 @@ import 'frames/lighting_frame_sender.dart';
 import 'hardware/lighting_hardware_applier.dart';
 import 'hardware/lighting_hardware_state.dart';
 import 'frames/lighting_latency_model.dart';
+import 'status/affected_devices.dart';
 import 'status/light_output_state.dart';
+import 'status/lighting_delivery_tracker.dart';
 import 'messages/set_argb_off.dart';
 import 'messages/set_lighting_config.dart';
 import 'messages/set_html_effect_frame.dart';
@@ -89,6 +91,7 @@ class LightingEngineModule implements EngineModule {
     _compositor = LightingFrameCompositor(leadOf: _leadSeconds);
     _hardwareApplier = LightingHardwareApplier(
       state: _hardware,
+      delivery: _delivery,
       onFamilyDown: _familyDown,
       onFirmwareClockStarted: () =>
           _compositor.anchorFirmwareClock(_seconds(now())),
@@ -100,6 +103,7 @@ class LightingEngineModule implements EngineModule {
       now: now,
       outputs: () => _outputs,
       health: _health,
+      delivery: _delivery,
       lanes: () => _lanes,
       leadOf: _leadSeconds,
     );
@@ -108,6 +112,7 @@ class LightingEngineModule implements EngineModule {
       deduplicator: _deduplicator,
       latency: _latency,
       health: _health,
+      delivery: _delivery,
       status: _status,
       now: now,
       retryEvery: retryEvery,
@@ -236,6 +241,9 @@ class LightingEngineModule implements EngineModule {
 
   final _health = DeviceHealthMonitor();
 
+  /// Whether each device had an accepted write for the current config.
+  final _delivery = LightingDeliveryTracker();
+
   // ── EngineModule ────────────────────────────────────────────────────────
 
   @override
@@ -281,6 +289,7 @@ class LightingEngineModule implements EngineModule {
     _stopped = true;
     try {
       _scheduler.stop();
+      _status.dispose();
       _retryTimer?.cancel();
       _retryTimer = null;
       _hwResendTimer?.cancel();
@@ -415,6 +424,14 @@ class LightingEngineModule implements EngineModule {
     }
     final prev = _config;
     _config = next;
+    // While the lights are off the devices show the off state whatever the
+    // rest of the config says; turning them off or on is handled by the
+    // power sequence.
+    if (prev.argbOff != next.argbOff || !_shouldBeOff) {
+      if (_delivery.invalidate(devicesAffectedBy(prev, next))) {
+        _status.emitStatus();
+      }
+    }
     if (prev.effectId != next.effectId) _compositor.invalidate();
     if (!_compositor.usesFirmwareClock(next)) _compositor.clearFirmwareClock();
     if (prev.argbOff != next.argbOff) {
@@ -492,6 +509,10 @@ class LightingEngineModule implements EngineModule {
     return _gated(OutputFamily.values, () async {
       _isOff = true;
       _ioEpoch++;
+      _delivery.invalidate(LightDeviceId.values);
+      final generations = {
+        for (final id in LightDeviceId.values) id: _delivery.generationOf(id),
+      };
       _syncTimer();
       // The offs go out at once; the workers drop the ITE/RAM/GPU frames that
       // have not started, so only the one being written is ahead of them.
@@ -509,6 +530,18 @@ class LightingEngineModule implements EngineModule {
         ..setReady(OutputFamily.ite, boardOff)
         ..setReady(OutputFamily.gpu, gpuOff)
         ..setRamOff(ok: ramOk);
+      // An accepted off sequence is the delivery of the off config.
+      for (final (family, accepted) in [
+        (OutputFamily.fans, fansOff),
+        (OutputFamily.ite, boardOff),
+        (OutputFamily.ram, ramOk),
+        (OutputFamily.gpu, gpuOff),
+      ]) {
+        if (!accepted) continue;
+        for (final id in devicesOfFamily(family)) {
+          _delivery.accept(id, generations[id]!);
+        }
+      }
       _hardware.forgetFans();
       _hardware.forgetBoard();
       _hardware.forgetGpu();
@@ -533,6 +566,7 @@ class LightingEngineModule implements EngineModule {
     return _gated(OutputFamily.values, () async {
       _isOff = false;
       _ioEpoch++;
+      _delivery.invalidate(LightDeviceId.values);
       _deduplicator.clear();
       _compositor
         ..clearFirmwareClock()
@@ -614,6 +648,7 @@ class LightingEngineModule implements EngineModule {
   /// the retry redoes the init.
   void _familyDown(OutputFamily family) {
     _health.markDown(family, now(), retryEvery);
+    _delivery.invalidate(devicesOfFamily(family));
     switch (family) {
       case OutputFamily.fans:
         _hardware.forgetFans();
@@ -644,7 +679,14 @@ class LightingEngineModule implements EngineModule {
             if (merge) {
               _hardware.forget(LightingHardwareState.mergeKey);
             }
-            if (!_stopped && !_shouldBeOff) _scheduleReconcile();
+            if (!_stopped && !_shouldBeOff) {
+              // Pending until the effect is written again.
+              _delivery.invalidate(
+                merge ? devicesOfFamily(OutputFamily.fans) : [id],
+              );
+              _status.emitStatus();
+              _scheduleReconcile();
+            }
           })
           .catchError((Object e, StackTrace st) => _log('identify: $e', st)),
     );

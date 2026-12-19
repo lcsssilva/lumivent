@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../application/effects/effect_frame_feed.dart';
 import '../../application/effects/html_effect_status.dart';
+import '../../application/status/light_output_delivery.dart';
+import '../../application/status/light_output_state.dart';
 import '../../application/status/light_output_status.dart';
 import '../../application/messages/lighting_status.dart';
 import '../../domain/hardware_mode/fan_hardware_mode.dart';
@@ -9,6 +11,7 @@ import '../../domain/hardware_mode/hardware_equivalent.dart';
 import '../../domain/effects/installed_effect.dart';
 import '../../domain/light_device.dart';
 import '../../domain/config/lighting_config.dart';
+import 'device_output_phase.dart';
 
 /// Everything the lighting view and its panels render: the configuration,
 /// the installed effects, the live device and effect status, and the
@@ -73,6 +76,27 @@ class LightingUiState {
   /// Output status of [device], `null` before the engine reports it.
   LightOutputStatus? deviceStatus(LightDeviceId device) =>
       status?.devices[device];
+
+  /// What the screen says about [device]'s output. Ready devices are `sent`
+  /// only after a write of the current configuration was accepted.
+  DeviceOutputPhase outputPhase(LightDeviceId device) {
+    if (!device.isSupported) return DeviceOutputPhase.unsupported;
+    final output = deviceStatus(device);
+    if (output == null) return DeviceOutputPhase.waiting;
+    return switch (output.state) {
+      LightOutputState.unavailable => DeviceOutputPhase.unavailable,
+      LightOutputState.unsupported => DeviceOutputPhase.unsupported,
+      LightOutputState.ok =>
+        output.delivery == LightOutputDelivery.sent
+            ? DeviceOutputPhase.sent
+            : DeviceOutputPhase.pending,
+    };
+  }
+
+  /// Whether the configuration turns [device] off (the global ARGB switch or
+  /// the device's own switch): off on purpose, not a failure.
+  bool isTurnedOff(LightDeviceId device) =>
+      config.argbOff || !config.device(device).enabled;
 
   /// Canvas devices the engine hands to the firmware for the current effect.
   Set<LightDeviceId> get autoHardware => autoHardwareDevices(config);

@@ -12,7 +12,7 @@ DashboardLightingUiState _lighting({
   String effectTitle = 'Rainbow',
   bool hasStatus = true,
   int total = 6,
-  int working = 6,
+  int available = 6,
   int unavailable = 0,
 }) => DashboardLightingUiState(
   argbOff: argbOff,
@@ -21,7 +21,7 @@ DashboardLightingUiState _lighting({
   brightnessPercent: 80,
   hasStatus: hasStatus,
   total: total,
-  working: working,
+  available: available,
   unavailable: unavailable,
 );
 
@@ -44,11 +44,11 @@ DashboardStorageUiState _storage({
 void main() {
   group('lighting', () {
     test('waits for the engine status, then lists outputs or is empty', () {
-      final waiting = _lighting(hasStatus: false, total: 0, working: 0);
+      final waiting = _lighting(hasStatus: false, total: 0, available: 0);
       expect(waiting.waiting, isTrue);
       expect(waiting.empty, isFalse);
 
-      final empty = _lighting(total: 0, working: 0);
+      final empty = _lighting(total: 0, available: 0);
       expect(empty.waiting, isFalse);
       expect(empty.empty, isTrue);
 
@@ -59,9 +59,12 @@ void main() {
     test('tone: off is muted, an unavailable output a warning', () {
       expect(_lighting().tone, DashboardTone.normal);
       expect(_lighting(argbOff: true).tone, DashboardTone.muted);
-      expect(_lighting(working: 5, unavailable: 1).tone, DashboardTone.warning);
       expect(
-        _lighting(argbOff: true, working: 5, unavailable: 1).tone,
+        _lighting(available: 5, unavailable: 1).tone,
+        DashboardTone.warning,
+      );
+      expect(
+        _lighting(argbOff: true, available: 5, unavailable: 1).tone,
         DashboardTone.muted,
       );
     });
@@ -81,7 +84,7 @@ void main() {
     test('equality compares every field', () {
       expect(_lighting(), _lighting());
       expect(_lighting().hashCode, _lighting().hashCode);
-      expect(_lighting(), isNot(_lighting(working: 5, unavailable: 1)));
+      expect(_lighting(), isNot(_lighting(available: 5, unavailable: 1)));
       expect(_lighting(), isNot(_lighting(argbOff: true)));
     });
   });

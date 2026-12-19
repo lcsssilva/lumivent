@@ -160,7 +160,7 @@ DashboardLightingUiState _lighting(Ref ref) {
     brightnessPercent: (config.brightness * 100).round(),
     hasStatus: status != null,
     total: outputs.length,
-    working: outputs.where((o) => o.state == LightOutputState.ok).length,
+    available: outputs.where((o) => o.state == LightOutputState.ok).length,
     unavailable: outputs
         .where((o) => o.state == LightOutputState.unavailable)
         .length,

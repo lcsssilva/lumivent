@@ -250,7 +250,7 @@ void main() {
       expect(ui.lighting.brightnessPercent, 60);
       expect(ui.lighting.argbOff, isFalse);
       expect(ui.lighting.total, 4);
-      expect(ui.lighting.working, 2);
+      expect(ui.lighting.available, 2);
       expect(ui.lighting.unavailable, 1);
       expect(ui.lighting.tone, DashboardTone.warning);
     });

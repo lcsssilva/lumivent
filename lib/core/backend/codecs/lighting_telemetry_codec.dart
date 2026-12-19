@@ -10,6 +10,7 @@ import 'json_fields.dart';
 Map<String, Object?> encodeRgbDeviceStatus(RgbDeviceStatus status) => {
   'device': status.device,
   'state': status.state.name,
+  'delivery': status.delivery.name,
   if (status.issue != null) 'issue': status.issue!.name,
   if (status.args.isNotEmpty) 'args': status.args,
 };
@@ -23,6 +24,10 @@ RgbDeviceStatus? decodeRgbDeviceStatus(Object? json) {
   }
   final issue = jsonEnum(RgbOutputIssue.values, map['issue']);
   if (jsonMalformed(map, 'issue', issue)) return null;
+  // A missing delivery is "pending", never "sent"; an unknown one rejects the
+  // device like an unknown issue does.
+  final delivery = jsonEnum(RgbDelivery.values, map['delivery']);
+  if (jsonMalformed(map, 'delivery', delivery)) return null;
   final rawArgs = map['args'];
   if (rawArgs != null &&
       (rawArgs is! List || rawArgs.any((a) => a is! String))) {
@@ -32,6 +37,7 @@ RgbDeviceStatus? decodeRgbDeviceStatus(Object? json) {
     device: device,
     state: state,
     issue: issue,
+    delivery: delivery ?? RgbDelivery.pending,
     args: rawArgs == null ? const [] : List<String>.from(rawArgs as List),
   );
 }

@@ -238,7 +238,7 @@ void main() {
         expect(ui.cooling.hubOk, isTrue);
         expect(ui.lighting.hasStatus, isTrue);
         expect(ui.lighting.total, greaterThan(0));
-        expect(ui.lighting.working, ui.lighting.total);
+        expect(ui.lighting.available, ui.lighting.total);
       });
 
       test('the dashboard names an implausible reading as invalid', () async {

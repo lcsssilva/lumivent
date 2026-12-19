@@ -21,6 +21,19 @@ void main() {
       );
     });
 
+    test('deliveries round-trip and match by name', () {
+      for (final delivery in LightOutputDelivery.values) {
+        expect(lightOutputDeliveryOf(rgbDeliveryOf(delivery)), delivery);
+      }
+      for (final delivery in RgbDelivery.values) {
+        expect(rgbDeliveryOf(lightOutputDeliveryOf(delivery)), delivery);
+      }
+      expect(
+        LightOutputDelivery.values.map((e) => e.name),
+        RgbDelivery.values.map((e) => e.name),
+      );
+    });
+
     test('output issues round-trip and match by name', () {
       for (final issue in LightOutputIssue.values) {
         expect(lightOutputIssueOf(rgbOutputIssueOf(issue)), issue);
@@ -76,14 +89,48 @@ void main() {
     expect(status.loops[OutputFamily.fans], const LoopStats(fps: 9, sendMs: 2));
   });
 
+  test('delivery crosses the mapping both ways; missing stays pending', () {
+    final status = lightingStatusFrom(
+      const LightingTelemetry(
+        fps: 1,
+        devices: [
+          RgbDeviceStatus(
+            device: 'gpu',
+            state: RgbOutputState.ok,
+            delivery: RgbDelivery.sent,
+          ),
+          RgbDeviceStatus(device: 'ram1', state: RgbOutputState.ok),
+        ],
+      ),
+    );
+    expect(
+      status.devices[LightDeviceId.gpu]!.delivery,
+      LightOutputDelivery.sent,
+    );
+    expect(
+      status.devices[LightDeviceId.ram1]!.delivery,
+      LightOutputDelivery.pending,
+    );
+    final back = lightingTelemetryOf(status);
+    expect(
+      back.devices.map((d) => (d.device, d.delivery)),
+      containsAll([('gpu', RgbDelivery.sent), ('ram1', RgbDelivery.pending)]),
+    );
+  });
+
   test('a LightingStatus survives the trip through the transport model', () {
     final original = LightingStatus(
       {
         for (final id in LightDeviceId.values)
-          id: const LightOutputStatus(
-            LightOutputState.unavailable,
-            issue: LightOutputIssue.blocked,
-            args: ['why'],
+          id: LightOutputStatus(
+            id == LightDeviceId.gpu
+                ? LightOutputState.ok
+                : LightOutputState.unavailable,
+            issue: id == LightDeviceId.gpu ? null : LightOutputIssue.blocked,
+            args: id == LightDeviceId.gpu ? const [] : const ['why'],
+            delivery: id == LightDeviceId.gpu
+                ? LightOutputDelivery.sent
+                : LightOutputDelivery.pending,
           ),
       },
       fps: 12,

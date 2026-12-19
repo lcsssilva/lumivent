@@ -56,8 +56,8 @@ class DashboardLightingCard extends StatelessWidget {
               if (lighting.hasStatus && !lighting.empty)
                 DashboardStat(
                   label: strings.dashboard.outputs,
-                  value: strings.dashboard.outputsWorking(
-                    lighting.working,
+                  value: strings.dashboard.outputsAvailable(
+                    lighting.available,
                     lighting.total,
                   ),
                   color: toneColor(lighting.tone, colors, normal: colors.text),

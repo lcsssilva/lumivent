@@ -22,6 +22,7 @@ export 'application/messages/set_lighting_fps.dart' show SetLightingFps;
 export 'application/lighting_engine_module.dart' show LightingEngineModule;
 export 'application/messages/argb_state_changed.dart' show ArgbStateChanged;
 export 'application/messages/identify_fan_group.dart' show IdentifyFanGroup;
+export 'application/status/light_output_delivery.dart' show LightOutputDelivery;
 export 'application/status/light_output_state.dart'
     show LightOutputIssue, LightOutputState, OutputFamily;
 export 'application/status/light_output_status.dart' show LightOutputStatus;

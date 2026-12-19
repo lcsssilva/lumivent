@@ -126,7 +126,20 @@ class _LightingViewState extends ConsumerState<LightingView>
     final l = strings.lighting;
     const gap = WeSizes.unit * 2;
     return WeCard(
-      title: l.canvasSize(canvasWidth, canvasHeight),
+      title: l.previewTitle(canvasWidth, canvasHeight),
+      trailing: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 380),
+        child: Tooltip(
+          message: l.previewNote,
+          child: Text(
+            l.previewNote,
+            key: const ValueKey('preview-note'),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(color: context.colors.muted, fontSize: 12),
+          ),
+        ),
+      ),
       // Flexible so the card body takes the remaining height and the
       // canvas can size itself; the card is inside an Expanded.
       child: Flexible(

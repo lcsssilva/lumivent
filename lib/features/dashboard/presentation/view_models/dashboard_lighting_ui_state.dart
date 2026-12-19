@@ -10,7 +10,7 @@ class DashboardLightingUiState {
     required this.brightnessPercent,
     required this.hasStatus,
     required this.total,
-    required this.working,
+    required this.available,
     required this.unavailable,
   });
 
@@ -30,8 +30,9 @@ class DashboardLightingUiState {
   /// Outputs the lighting screen lists.
   final int total;
 
-  /// Outputs whose last write the device accepted.
-  final int working;
+  /// Outputs that are ready (driver initialized); this does not say the
+  /// current configuration reached them.
+  final int available;
 
   /// Outputs absent, without permission, or blocked by a guard.
   final int unavailable;
@@ -60,7 +61,7 @@ class DashboardLightingUiState {
       other.brightnessPercent == brightnessPercent &&
       other.hasStatus == hasStatus &&
       other.total == total &&
-      other.working == working &&
+      other.available == available &&
       other.unavailable == unavailable;
 
   @override
@@ -71,7 +72,7 @@ class DashboardLightingUiState {
     brightnessPercent,
     hasStatus,
     total,
-    working,
+    available,
     unavailable,
   );
 }

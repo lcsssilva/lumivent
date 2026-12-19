@@ -69,7 +69,7 @@ String capabilityLabel(AppStrings strings, HardwareCapability capability) {
 String outputStateLabel(AppStrings strings, LightOutputState state) {
   final s = strings.hardware;
   return switch (state) {
-    LightOutputState.ok => s.outputWorking,
+    LightOutputState.ok => s.outputAvailable,
     LightOutputState.unavailable => s.outputUnavailable,
     LightOutputState.unsupported => s.outputUnsupported,
   };

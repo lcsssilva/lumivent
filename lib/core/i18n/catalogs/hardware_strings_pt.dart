@@ -65,7 +65,7 @@ class HardwareStringsPt extends HardwareStrings {
   @override
   String get waitingOutputStatus => 'Aguardando o estado das saídas…';
   @override
-  String get outputWorking => 'Funcionando';
+  String get outputAvailable => 'Disponível';
   @override
   String get outputUnavailable => 'Indisponível';
   @override

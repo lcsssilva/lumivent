@@ -61,7 +61,21 @@ class LightingStringsEn extends LightingStrings {
   @override
   String get waitingStatus => 'Waiting for device status';
   @override
-  String get working => 'Working';
+  String get deliveryPending => 'Applying…';
+  @override
+  String get deliverySent => 'Sent';
+  @override
+  String get deliveryPendingHint =>
+      'The current settings have not been accepted by this device yet.';
+  @override
+  String get deliverySentHint =>
+      'Accepted by the system. This device does not report what it shows, so '
+      'this is not a confirmation that the lights changed.';
+  @override
+  String get turnedOffByConfig => 'Off in the settings';
+  @override
+  String get turnedOffByConfigHint =>
+      'This device is turned off by the settings, not by a failure.';
   @override
   String get unavailable => 'Unavailable';
   @override
@@ -87,7 +101,10 @@ class LightingStringsEn extends LightingStrings {
   @override
   String get importEffectsHint => 'Import HTML effects in the Explore tab.';
   @override
-  String canvasSize(int width, int height) => 'Canvas $width×$height';
+  String previewTitle(int width, int height) => 'Preview $width×$height';
+  @override
+  String get previewNote =>
+      'What the effect draws; it does not depend on the devices';
   @override
   String get effect => 'Effect';
   @override

@@ -36,7 +36,7 @@ abstract class DashboardStrings {
   String get effect;
   String get outputs;
   String brightnessValue(int percent);
-  String outputsWorking(int working, int total);
+  String outputsAvailable(int available, int total);
   String get noLightingOutputs;
   String get waitingOutputStatus;
 

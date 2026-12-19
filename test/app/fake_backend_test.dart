@@ -126,6 +126,46 @@ void main() {
     expect(sample[Metrics.gpuFan], 0);
   });
 
+  test('a configuration command is pending, then sent', () async {
+    final backend = FakeBackend(
+      FakeScenario.allConnected,
+      deliveryDelay: const Duration(milliseconds: 20),
+    );
+    addTearDown(backend.shutdown);
+    List<LightOutputDelivery> deliveries() => [
+      for (final s in backend.lastEvent<LightingStatus>()!.devices.values)
+        s.delivery,
+    ];
+    // Nothing to apply yet: the simulated devices start in sync.
+    expect(deliveries().toSet(), {LightOutputDelivery.sent});
+
+    backend.send(SetLightingConfig(LightingConfig(brightness: .5)));
+    expect(backend.results.last.isOk, isTrue);
+    expect(deliveries().toSet(), {LightOutputDelivery.pending});
+
+    await Future<void>.delayed(const Duration(milliseconds: 80));
+    expect(deliveries().toSet(), {LightOutputDelivery.sent});
+  });
+
+  test('a refused RGB command never reports sent', () async {
+    final backend = FakeBackend(
+      FakeScenario.rgbCommandFailure,
+      deliveryDelay: const Duration(milliseconds: 20),
+    );
+    addTearDown(backend.shutdown);
+    backend.send(SetLightingConfig(LightingConfig(brightness: .5)));
+    await Future<void>.delayed(const Duration(milliseconds: 80));
+    final status = backend.lastEvent<LightingStatus>()!;
+    expect(
+      status.devices.values.every(
+        (s) =>
+            s.state == LightOutputState.unavailable &&
+            s.delivery == LightOutputDelivery.pending,
+      ),
+      isTrue,
+    );
+  });
+
   test('a refused RGB command is reported and visible in the status', () {
     final backend = start(FakeScenario.rgbCommandFailure);
     backend.send(const SetArgbOff(false));

@@ -43,7 +43,7 @@ abstract class HardwareStrings {
   String get devices;
   String get lightingOutputs;
   String get waitingOutputStatus;
-  String get outputWorking;
+  String get outputAvailable;
   String get outputUnavailable;
   String get outputUnsupported;
   String get opensDetails;
