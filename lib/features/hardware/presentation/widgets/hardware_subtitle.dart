@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/ui/lumivent_colors.dart';
 import '../../../../core/ui/we_sizes.dart';
 
-class MonitoringSubtitle extends StatelessWidget {
-  const MonitoringSubtitle(this.text, {super.key});
+class HardwareSubtitle extends StatelessWidget {
+  const HardwareSubtitle(this.text, {super.key});
   final String text;
 
   @override

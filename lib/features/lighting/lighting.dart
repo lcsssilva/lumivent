@@ -67,5 +67,5 @@ export 'domain/native_effects/native_effect.dart';
 export 'domain/rgb.dart';
 export 'presentation/widgets/argb_toggle.dart' show ArgbToggle;
 export 'presentation/lighting_labels.dart'
-    show effectIssueLabel, outputIssueLabel;
+    show deviceLabel, effectIssueLabel, outputIssueLabel;
 export 'presentation/views/lighting_view.dart' show LightingView;

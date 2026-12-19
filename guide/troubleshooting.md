@@ -19,7 +19,7 @@ from a terminal to see engine errors on `stderr`.
 | fans do not change speed | close competing programs; check that the temperature source has a reading (switch to CPU to test); check preset, start/stop and fan size |
 | fans stop when the app closes | expected: the hub keeps the last duty. Keep the app in the tray or enable autostart |
 | RGB does not change | the device may be in Hardware mode (firmware in control), ARGB may be turned off, brightness may be zero, or "use hardware effects" may have handed the device to the firmware |
-| a fan group stays dark or is missing from Lighting | its chain is on another hub port: **Monitoramento** shows the RPM per group. The settings follow the fans once the new port spins for a few seconds (a notification confirms it); if more than one port went silent, check the settings of the new group |
+| a fan group stays dark or is missing from Lighting | its chain is on another hub port: **Hardware → Hub de fans** shows the RPM per group. The settings follow the fans once the new port spins for a few seconds (a notification confirms it); if more than one port went silent, check the settings of the new group |
 | GPU RGB refused | the subsystem ID is not `0x2429` (unsupported board, do not force it), `amdgpu` is not loaded, or the I²C rule is missing |
 | HTML effect paused | a frame took over 250 ms three times in a row; pick another effect or lower the frame rate |
 | no tray icon | the desktop needs system tray support (on GNOME, an AppIndicator extension); without a tray, closing the window quits |

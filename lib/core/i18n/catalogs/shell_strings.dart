@@ -5,8 +5,8 @@ abstract class ShellStrings {
 
   String get dashboard;
   String get dashboardSubtitle;
-  String get monitoring;
-  String get monitoringSubtitle;
+  String get hardware;
+  String get hardwareSubtitle;
   String get lighting;
   String get lightingSubtitle;
   String get fans;

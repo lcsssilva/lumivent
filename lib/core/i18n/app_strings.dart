@@ -4,6 +4,7 @@ import 'catalogs/common_strings.dart';
 import 'catalogs/dashboard_strings.dart';
 import 'catalogs/devices_strings.dart';
 import 'catalogs/explore_strings.dart';
+import 'catalogs/hardware_strings.dart';
 import 'catalogs/fans_strings.dart';
 import 'catalogs/lighting_strings.dart';
 import 'catalogs/monitoring_strings.dart';
@@ -33,6 +34,7 @@ abstract class AppStrings {
   LightingStrings get lighting;
   FansStrings get fans;
   ExploreStrings get explore;
+  HardwareStrings get hardware;
   SystemStrings get system;
 
   Locale get locale => language.locale;

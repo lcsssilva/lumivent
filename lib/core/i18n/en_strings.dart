@@ -5,7 +5,9 @@ import 'catalogs/dashboard_strings_en.dart';
 import 'catalogs/devices_strings.dart';
 import 'catalogs/devices_strings_en.dart';
 import 'catalogs/explore_strings.dart';
+import 'catalogs/hardware_strings.dart';
 import 'catalogs/explore_strings_en.dart';
+import 'catalogs/hardware_strings_en.dart';
 import 'catalogs/fans_strings.dart';
 import 'catalogs/fans_strings_en.dart';
 import 'catalogs/lighting_strings.dart';
@@ -44,6 +46,8 @@ class EnStrings extends AppStrings {
   FansStrings get fans => const FansStringsEn();
   @override
   ExploreStrings get explore => const ExploreStringsEn();
+  @override
+  HardwareStrings get hardware => const HardwareStringsEn();
   @override
   SystemStrings get system => const SystemStringsEn();
   @override

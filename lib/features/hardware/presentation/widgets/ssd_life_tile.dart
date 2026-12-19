@@ -2,8 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/i18n/app_strings_scope.dart';
 import '../../../../core/ui/lumivent_colors.dart';
-import '../../domain/nvme_smart_log.dart';
-import '../ssd_health_color.dart';
+import '../../../monitoring/monitoring.dart';
 
 class SsdLifeTile extends StatelessWidget {
   const SsdLifeTile(this.smart, {super.key});

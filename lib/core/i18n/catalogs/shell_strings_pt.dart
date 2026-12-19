@@ -8,9 +8,9 @@ class ShellStringsPt extends ShellStrings {
   @override
   String get dashboardSubtitle => 'O estado da máquina em um relance';
   @override
-  String get monitoring => 'Monitoramento';
+  String get hardware => 'Hardware';
   @override
-  String get monitoringSubtitle => 'Sensores da CPU, GPU, placa-mãe e SSDs';
+  String get hardwareSubtitle => 'Componentes, estado e sensores';
   @override
   String get lighting => 'Iluminação';
   @override

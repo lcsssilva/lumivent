@@ -9,7 +9,7 @@ Portuguese labels where they differ.
 - [Features](#features)
 - [The window](#the-window)
 - [First run](#first-run)
-- [Monitoring](#monitoring-monitoramento)
+- [Hardware](#hardware)
 - [Fans](#fans)
 - [Lighting](#lighting-iluminação)
 - [Explore](#explore)
@@ -18,7 +18,7 @@ Portuguese labels where they differ.
 
 ## Features
 
-**Monitoring**
+**Hardware**
 
 - CPU: temperature (`k10temp`), clock and load.
 - GPU: edge/junction/memory temperatures, load, clock, power, VRAM and fan RPM.
@@ -100,18 +100,34 @@ Device states shown throughout the app:
 5. In **Configurações → Inicialização** (Startup), enable **Iniciar com o
    sistema** (start with the system) if you want the app always running.
 
-## Monitoring (Monitoramento)
+## Hardware
+
+The Hardware page lists every component the app knows: CPU, GPU,
+motherboard, memory, storage and the fan hub. Each row shows the component,
+its model when the app can read one, two separate statuses and a short list of
+what it can do. Click a row to open the component.
+
+- **Sensors** says whether the component is being read: *Ao vivo* (live),
+  *Sem leitura* (no reading), *Desatualizado* (stale) or *Aguardando*
+  (waiting for the first reading).
+- **Dispositivo** (device) is the state of the RGB or fan device that belongs to
+  the component: connected, not found, no permission, and so on, with what to
+  do about it. A failed RGB device never hides the sensors of the same
+  component, and the other way around.
+- Programs that compete for the devices (OpenRGB, for example) are listed at
+  the top of the page.
 
 Sensors are read every second; charts cover the last 5 minutes, with the
-minimum and maximum of the period.
+minimum and maximum of the period. Each component page shows its status and
+capabilities, then its sensors, then the lighting output of its devices:
 
-| Card | Shows |
+| Component | Shows |
 |---|---|
 | CPU | `Tctl`, `CCD 1`, average clock and load |
 | GPU | junction, edge and memory temperatures, clock, power, VRAM and fan RPM |
 | Memória (memory) | total usage and the temperature of each module |
 | Placa-mãe (motherboard) | motherboard temperatures and header RPM (read-only) |
-| Fans AL V2 | RPM of each hub group |
+| Hub de fans (fan hub) | RPM of each AL V2 hub group |
 | Armazenamento (storage) | NVMe SSDs: model, firmware, life remaining, temperature, data written and power-on hours |
 
 - "parado (zero-fan)" means the GPU stopped its fan at low temperature, which is

@@ -78,7 +78,7 @@ Then open **Lumivent** from the menu and follow
 | Guide | Covers |
 |---|---|
 | [Installation](guide/installation.md) | release package, building with `makepkg`, installed files, uninstalling, manual installation, kernel parameter and device permissions |
-| [User guide](guide/user-guide.md) | features and every page of the app: monitoring, fans, lighting, effects and settings |
+| [User guide](guide/user-guide.md) | features and every page of the app: hardware, fans, lighting, effects and settings |
 | [Configuration and data](guide/configuration.md) | file locations, `config.json` handling, preference keys and environment variables |
 | [Troubleshooting](guide/troubleshooting.md) | common problems, import errors, diagnostic traces and what to include in a bug report |
 | [Contributing](CONTRIBUTING.md) | development environment, tests, code style and pull requests |

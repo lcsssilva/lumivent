@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/i18n/app_strings_scope.dart';
 import '../../../../core/ui/lumivent_colors.dart';
 import '../../../../core/ui/we_sizes.dart';
-import '../../domain/ssd_info.dart';
+import '../../../monitoring/monitoring.dart';
 import '../ssd_error_text.dart';
 
 class SsdSmartBanner extends StatelessWidget {

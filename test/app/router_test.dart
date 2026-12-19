@@ -7,6 +7,7 @@ import 'package:lumivent/app/navigation/app_route.dart';
 import 'package:lumivent/app/navigation/router.dart';
 import 'package:lumivent/app/shell/views/settings_view.dart';
 import 'package:lumivent/app/shell/widgets/sidebar.dart';
+import 'package:lumivent/app/shell/widgets/sidebar_nav_item.dart';
 import 'package:lumivent/app/we_app.dart';
 import 'package:lumivent/core/i18n/app_strings.dart';
 import 'package:lumivent/core/persistence/config_store.dart';
@@ -14,7 +15,7 @@ import 'package:lumivent/features/dashboard/dashboard.dart';
 import 'package:lumivent/features/explore/explore.dart';
 import 'package:lumivent/features/fans/fans.dart';
 import 'package:lumivent/features/lighting/lighting.dart';
-import 'package:lumivent/features/monitoring/monitoring.dart';
+import 'package:lumivent/features/hardware/hardware.dart';
 
 import '../fake_engine.dart';
 import 'app_container.dart';
@@ -38,6 +39,34 @@ void main() {
     test('an unknown location opens the Dashboard', () {
       expect(AppRoute.fromLocation('/made-up'), AppRoute.dashboard);
       expect(AppRoute.fromLocation(''), AppRoute.dashboard);
+      expect(
+        AppRoute.fromLocation('/monitoring'),
+        AppRoute.dashboard,
+        reason: 'Monitoring was replaced by Hardware',
+      );
+    });
+
+    test('a hardware detail address belongs to Hardware', () {
+      expect(AppRoute.fromLocation('/hardware/gpu'), AppRoute.hardware);
+      expect(AppRoute.fromLocation('/hardware/gpu/'), AppRoute.hardware);
+      expect(AppRoute.fromLocation('/hardware/nope'), AppRoute.hardware);
+      expect(AppRoute.fromLocation('/lighting/gpu'), AppRoute.dashboard);
+      expect(AppRoute.fromLocation('/hardwarefoo'), AppRoute.dashboard);
+    });
+
+    test('canonical locations keep details and drop slashes and junk', () {
+      expect(AppRoute.canonicalLocation('/hardware/gpu'), '/hardware/gpu');
+      expect(AppRoute.canonicalLocation('/hardware/gpu/'), '/hardware/gpu');
+      expect(AppRoute.canonicalLocation('/hardware/'), '/hardware');
+      expect(AppRoute.canonicalLocation('/hardware/a/b'), '/hardware');
+      expect(AppRoute.canonicalLocation('/lighting/x'), '/dashboard');
+      expect(AppRoute.canonicalLocation('/monitoring'), '/dashboard');
+      expect(AppRoute.canonicalLocation('/fans/'), '/fans');
+    });
+
+    test('Hardware follows the Dashboard in the sidebar order', () {
+      expect(AppRoute.values[1], AppRoute.hardware);
+      expect(AppRoute.hardware.path, '/hardware');
     });
 
     test('the Dashboard is the first destination', () {
@@ -117,8 +146,114 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Storage'));
       await tester.pumpAndSettle();
-      expect(router.state.uri.path, AppRoute.monitoring.path);
-      expect(find.byType(MonitoringView), findsOneWidget);
+      expect(router.state.uri.path, '/hardware/storage');
+      expect(find.byType(HardwareDetailView), findsOneWidget);
+      expect(find.byType(Sidebar), findsOneWidget);
+    });
+
+    testWidgets('the CPU, GPU, and memory cards open their component', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      final router = container.read(routerProvider);
+      final cards = {
+        'GPU': '/hardware/gpu',
+        'Memory': '/hardware/memory',
+        'CPU': '/hardware/cpu',
+      };
+      for (final MapEntry(:key, :value) in cards.entries) {
+        router.go(AppRoute.dashboard.path);
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find
+              .descendant(
+                of: find.byType(DashboardView),
+                matching: find.text(key),
+              )
+              .first,
+        );
+        await tester.pumpAndSettle();
+        expect(router.state.uri.path, value);
+        expect(find.byType(HardwareDetailView), findsOneWidget);
+      }
+    });
+
+    testWidgets('/hardware lists, a row opens its detail, back returns', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      final router = container.read(routerProvider);
+
+      await tester.tap(find.text('Hardware').first);
+      await tester.pumpAndSettle();
+      expect(router.state.uri.path, '/hardware');
+      expect(find.byType(HardwareView), findsOneWidget);
+
+      await tester.tap(find.text('Fan hub'));
+      await tester.pumpAndSettle();
+      expect(router.state.uri.path, '/hardware/fan-hub');
+      expect(find.byType(HardwareDetailView), findsOneWidget);
+
+      await tester.tap(find.text('Back to hardware'));
+      await tester.pumpAndSettle();
+      expect(router.state.uri.path, '/hardware');
+      expect(find.byType(HardwareView), findsOneWidget);
+    });
+
+    testWidgets('a hardware detail is valid and highlights Hardware', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      final router = container.read(routerProvider);
+
+      router.go('/hardware/gpu');
+      await tester.pumpAndSettle();
+
+      expect(router.state.uri.path, '/hardware/gpu');
+      expect(find.byType(HardwareDetailView), findsOneWidget);
+      final selected = tester
+          .widgetList<SidebarNavItem>(find.byType(SidebarNavItem))
+          .where((item) => item.selected)
+          .map((item) => item.route);
+      expect(selected, [AppRoute.hardware]);
+    });
+
+    testWidgets('an unknown component stays on a not-found state', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      final router = container.read(routerProvider);
+
+      router.go('/hardware/toaster');
+      await tester.pumpAndSettle();
+
+      expect(router.state.uri.path, '/hardware/toaster');
+      expect(find.text('Component not found'), findsOneWidget);
+      await tester.tap(find.text('Back to hardware').last);
+      await tester.pumpAndSettle();
+      expect(router.state.uri.path, '/hardware');
+    });
+
+    testWidgets('/monitoring is gone: it opens the Dashboard', (tester) async {
+      await pumpApp(tester);
+      final router = container.read(routerProvider);
+
+      router.go('/monitoring');
+      await tester.pumpAndSettle();
+
+      expect(router.state.uri.path, AppRoute.dashboard.path);
+      expect(find.byType(DashboardView), findsOneWidget);
+    });
+
+    testWidgets('a detail trailing slash is normalized', (tester) async {
+      await pumpApp(tester);
+      final router = container.read(routerProvider);
+
+      router.go('/hardware/gpu/');
+      await tester.pumpAndSettle();
+
+      expect(router.state.uri.path, '/hardware/gpu');
+      expect(find.byType(HardwareDetailView), findsOneWidget);
     });
 
     testWidgets('the sidebar changes the location and the page', (

@@ -1,6 +1,5 @@
 import '../../../core/i18n/app_strings.dart';
-import '../domain/ssd.dart';
-import '../domain/ssd_smart_error.dart';
+import '../../monitoring/monitoring.dart';
 
 String ssdErrorText(SsdSmartError error, AppStrings strings) {
   final s = strings.monitoring;

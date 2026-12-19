@@ -171,7 +171,7 @@ void main() {
 
     engine.emit(DevicesChanged(_snapshot));
     await tester.pump();
-    // Outside Monitoring, which also has a "GPU" card.
+    // Outside Hardware, which also has a "GPU" row.
     container.read(routerProvider).go(AppRoute.explore.path);
     await tester.pumpAndSettle();
     expect(find.text('AL V2'), findsOneWidget);

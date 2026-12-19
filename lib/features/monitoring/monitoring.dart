@@ -29,5 +29,4 @@ export 'domain/gpu_fan.dart' show GpuFanState, gpuFanState;
 export 'presentation/sensor_format.dart'
     show dash, formatGiB, formatMetric, formatStorage, formatTemp, healthLabel;
 export 'presentation/ssd_health_color.dart' show ssdHealthColor;
-export 'presentation/views/monitoring_view.dart' show MonitoringView;
 export 'presentation/widgets/topbar_sensors.dart' show TopbarSensors;

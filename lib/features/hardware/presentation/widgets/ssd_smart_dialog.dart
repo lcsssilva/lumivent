@@ -4,8 +4,7 @@ import '../../../../core/i18n/app_strings_scope.dart';
 import '../../../../core/ui/lumivent_colors.dart';
 import '../../../../core/ui/we_sizes.dart';
 import '../../../preferences/preferences.dart';
-import '../../domain/ssd_info.dart';
-import '../sensor_format.dart';
+import '../../../monitoring/monitoring.dart';
 
 /// Full SMART table for an SSD.
 Future<void> showSmartDetails(

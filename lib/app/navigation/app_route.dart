@@ -9,7 +9,7 @@ import '../../core/i18n/app_strings.dart';
 /// the address, and the page cannot disagree.
 enum AppRoute {
   dashboard(Icons.dashboard_outlined, '/dashboard'),
-  monitoring(Icons.monitor_heart_outlined, '/monitoring'),
+  hardware(Icons.developer_board_outlined, '/hardware'),
   lighting(Icons.auto_awesome_outlined, '/lighting'),
   fans(Icons.toys_outlined, '/fans'),
   explore(Icons.explore_outlined, '/explore'),
@@ -21,21 +21,45 @@ enum AppRoute {
 
   /// The destination for a router location. An unknown address opens the
   /// Dashboard instead of an error page, which a desktop window never needs.
+  /// A detail address (`/hardware/gpu`) belongs to its list's destination.
   static AppRoute fromLocation(String location) {
-    final path = location.endsWith('/') && location.length > 1
-        ? location.substring(0, location.length - 1)
-        : location;
+    final path = _canonical(location);
     for (final route in values) {
-      if (route.path == path) return route;
+      if (route.path == path || path.startsWith('${route.path}/')) {
+        // Only destinations that have detail pages accept a deeper address.
+        if (route.path == path || route.hasDetail) return route;
+      }
     }
     return dashboard;
   }
+
+  /// The address the router settles on for [location]: no trailing slash, and
+  /// the Dashboard for anything that is not a destination or a detail page.
+  static String canonicalLocation(String location) {
+    final path = _canonical(location);
+    final route = fromLocation(path);
+    return route.path == path || route.isDetailPath(path) ? path : route.path;
+  }
+
+  /// Whether this destination has `<path>/<id>` pages.
+  bool get hasDetail => this == hardware;
+
+  /// Whether [location] is `<path>/<id>` of this destination.
+  bool isDetailPath(String location) =>
+      hasDetail &&
+      location.startsWith('$path/') &&
+      !location.substring(path.length + 1).contains('/');
+
+  static String _canonical(String location) =>
+      location.endsWith('/') && location.length > 1
+      ? location.substring(0, location.length - 1)
+      : location;
 }
 
 extension AppRouteStrings on AppRoute {
   String label(AppStrings s) => switch (this) {
     AppRoute.dashboard => s.shell.dashboard,
-    AppRoute.monitoring => s.shell.monitoring,
+    AppRoute.hardware => s.shell.hardware,
     AppRoute.lighting => s.shell.lighting,
     AppRoute.fans => s.shell.fans,
     AppRoute.explore => s.shell.explore,
@@ -44,7 +68,7 @@ extension AppRouteStrings on AppRoute {
 
   String subtitle(AppStrings s) => switch (this) {
     AppRoute.dashboard => s.shell.dashboardSubtitle,
-    AppRoute.monitoring => s.shell.monitoringSubtitle,
+    AppRoute.hardware => s.shell.hardwareSubtitle,
     AppRoute.lighting => s.shell.lightingSubtitle,
     AppRoute.fans => s.shell.fansSubtitle,
     AppRoute.explore => s.shell.exploreSubtitle,

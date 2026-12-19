@@ -5,9 +5,7 @@ import '../../../../core/ui/status_pill.dart';
 import '../../../../core/ui/lumivent_colors.dart';
 import '../../../../core/ui/we_sizes.dart';
 import '../../../preferences/preferences.dart';
-import '../../domain/ssd_info.dart';
-import '../sensor_format.dart';
-import '../ssd_health_color.dart';
+import '../../../monitoring/monitoring.dart';
 import 'ssd_smart_dialog.dart';
 import 'ssd_life_tile.dart';
 

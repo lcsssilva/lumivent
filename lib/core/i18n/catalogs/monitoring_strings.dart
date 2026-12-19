@@ -1,4 +1,4 @@
-/// Monitoring page: sensor cards, numbers, and the SSD/SMART tool.
+/// Hardware detail: sensor cards, numbers, and the SSD/SMART tool.
 abstract class MonitoringStrings {
   const MonitoringStrings();
 

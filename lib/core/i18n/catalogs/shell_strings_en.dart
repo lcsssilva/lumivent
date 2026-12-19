@@ -8,9 +8,9 @@ class ShellStringsEn extends ShellStrings {
   @override
   String get dashboardSubtitle => 'The state of the machine at a glance';
   @override
-  String get monitoring => 'Monitoring';
+  String get hardware => 'Hardware';
   @override
-  String get monitoringSubtitle => 'CPU, GPU, motherboard, and SSD sensors';
+  String get hardwareSubtitle => 'Components, status, and sensors';
   @override
   String get lighting => 'Lighting';
   @override

@@ -9,20 +9,23 @@ import 'package:lumivent/core/engine/isolate_engine.dart';
 import 'package:lumivent/core/i18n/app_strings.dart';
 import 'package:lumivent/core/persistence/config_store.dart';
 import 'package:lumivent/features/monitoring/monitoring.dart';
-import 'package:lumivent/features/monitoring/presentation/view_models/monitoring_view_model.dart';
+import 'package:lumivent/features/hardware/presentation/view_models/hardware_detail_view_model.dart';
+import 'package:lumivent/features/hardware/presentation/view_models/hardware_readings_ui_state.dart';
 import 'package:lumivent/features/preferences/preferences.dart';
 
 import '../../fake_engine.dart';
 
-MonitoringViewModel _viewModel(
+HardwareReadingsUiState _viewModel(
   Map<String, double> reading, {
   TemperatureUnit unit = TemperatureUnit.celsius,
   bool stale = false,
-}) => MonitoringViewModel(
+}) => HardwareReadingsUiState(
   history: SensorHistory.from([SensorSample.checked(DateTime(2026), reading)]),
   temperatureUnit: unit,
   stale: stale,
 );
+
+final _provider = hardwareDetailViewModelProvider('cpu');
 
 void main() {
   test('temperatures follow the user unit', () {
@@ -72,49 +75,54 @@ void main() {
     );
   });
 
-  test('the provider combines the history and the preferred unit', () async {
-    final tmp = Directory.systemTemp.createTempSync('lumivent-monitoring-vm-');
-    addTearDown(() => tmp.deleteSync(recursive: true));
-    final store = await ConfigStore.open(tmp);
-    final engine = FakeEngine();
-    final container = ProviderContainer(
-      overrides: [
-        engineProvider.overrideWithValue(engine),
-        ...PreferencesModule.overrides(store),
-      ],
-    );
-    addTearDown(container.dispose);
-    container.listen(monitoringViewModelProvider, (_, _) {});
-    engine.emit(
-      SensorsUpdated(SensorSample(DateTime(2026), {Metrics.cpuTctl: 61})),
-    );
-    await Future<void>.delayed(Duration.zero);
-    final v = container.read(monitoringViewModelProvider);
-    expect(v.now(Metrics.cpuTctl), 61);
-    expect(v.temperatureUnit, TemperatureUnit.celsius);
-    expect(v.ssds, isNull);
-    expect(v.stale, isTrue, reason: 'a months-old sample is not current');
+  test(
+    'the detail provider combines the history and the preferred unit',
+    () async {
+      final tmp = Directory.systemTemp.createTempSync(
+        'lumivent-hardware-readings-',
+      );
+      addTearDown(() => tmp.deleteSync(recursive: true));
+      final store = await ConfigStore.open(tmp);
+      final engine = FakeEngine();
+      final container = ProviderContainer(
+        overrides: [
+          engineProvider.overrideWithValue(engine),
+          ...PreferencesModule.overrides(store),
+        ],
+      );
+      addTearDown(container.dispose);
+      container.listen(_provider, (_, _) {});
+      engine.emit(
+        SensorsUpdated(SensorSample(DateTime(2026), {Metrics.cpuTctl: 61})),
+      );
+      await Future<void>.delayed(Duration.zero);
+      final v = container.read(_provider).readings!;
+      expect(v.now(Metrics.cpuTctl), 61);
+      expect(v.temperatureUnit, TemperatureUnit.celsius);
+      expect(v.ssds, isNull);
+      expect(v.stale, isTrue, reason: 'a months-old sample is not current');
 
-    engine.emit(
-      SensorsUpdated(SensorSample(DateTime.now(), {Metrics.cpuTctl: 62})),
-    );
-    await Future<void>.delayed(Duration.zero);
-    expect(container.read(monitoringViewModelProvider).stale, isFalse);
+      engine.emit(
+        SensorsUpdated(SensorSample(DateTime.now(), {Metrics.cpuTctl: 62})),
+      );
+      await Future<void>.delayed(Duration.zero);
+      expect(container.read(_provider).readings!.stale, isFalse);
 
-    final readAt = DateTime(2026, 10, 23, 8);
-    engine.emit(
-      SsdsUpdated(const [
-        SsdInfo(
-          controller: 'nvme0',
-          model: 'NVMe',
-          serial: 'S1',
-          firmware: '1.0',
-        ),
-      ], readAt),
-    );
-    await Future<void>.delayed(Duration.zero);
-    final updated = container.read(monitoringViewModelProvider);
-    expect(updated.ssds?.single.serial, 'S1');
-    expect(updated.ssdsReadAt, readAt);
-  });
+      final readAt = DateTime(2026, 10, 23, 8);
+      engine.emit(
+        SsdsUpdated(const [
+          SsdInfo(
+            controller: 'nvme0',
+            model: 'NVMe',
+            serial: 'S1',
+            firmware: '1.0',
+          ),
+        ], readAt),
+      );
+      await Future<void>.delayed(Duration.zero);
+      final updated = container.read(_provider).readings!;
+      expect(updated.ssds?.single.serial, 'S1');
+      expect(updated.ssdsReadAt, readAt);
+    },
+  );
 }

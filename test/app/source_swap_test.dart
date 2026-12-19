@@ -17,13 +17,16 @@ import 'package:lumivent/features/dashboard/presentation/view_models/dashboard_v
 import 'package:lumivent/features/devices/devices.dart';
 import 'package:lumivent/features/fans/fans.dart';
 import 'package:lumivent/features/fans/presentation/view_models/fans_view_model.dart';
+import 'package:lumivent/features/hardware/presentation/view_models/hardware_component_id.dart';
+import 'package:lumivent/features/hardware/presentation/view_models/hardware_detail_view_model.dart';
+import 'package:lumivent/features/hardware/presentation/view_models/hardware_sensor_status.dart';
+import 'package:lumivent/features/hardware/presentation/view_models/hardware_view_model.dart';
 import 'package:lumivent/features/lighting/application/lighting_notifier.dart';
 import 'package:lumivent/features/lighting/domain/hardware_mode/fan_hardware_mode.dart';
 import 'package:lumivent/features/lighting/lighting.dart';
 import 'package:lumivent/features/lighting/presentation/view_models/lighting_view_model.dart';
 import 'package:lumivent/features/monitoring/application/sensors_stale_notifier.dart';
 import 'package:lumivent/features/monitoring/monitoring.dart';
-import 'package:lumivent/features/monitoring/presentation/view_models/monitoring_view_model.dart';
 import 'package:lumivent/features/preferences/application/preferences_notifier.dart';
 import 'package:lumivent/features/preferences/infrastructure/preferences_codec.dart';
 import 'package:lumivent/features/preferences/preferences.dart';
@@ -118,15 +121,21 @@ void main() {
         await pumpEventQueue();
       }
 
-      test('monitoring shows a temperature and an RPM', () async {
+      test('hardware detail shows a temperature and an RPM', () async {
         await start();
-        container.listen(monitoringViewModelProvider, (_, _) {});
+        final cpu = hardwareDetailViewModelProvider('cpu');
+        final fanHub = hardwareDetailViewModelProvider('fan-hub');
+        container.listen(cpu, (_, _) {});
+        container.listen(fanHub, (_, _) {});
         await pumpEventQueue();
 
-        final ui = container.read(monitoringViewModelProvider);
+        final ui = container.read(cpu).readings!;
         expect(ui.now(Metrics.cpuTctl), closeTo(52, 1));
         expect(ui.now(Metrics.gpuJunction), closeTo(58, 6));
-        expect(ui.now(Metrics.alv2Rpm(1)), closeTo(1100, 10));
+        expect(
+          container.read(fanHub).readings!.now(Metrics.alv2Rpm(1)),
+          closeTo(1100, 10),
+        );
         expect(ui.history.samples, hasLength(60), reason: 'history replay');
         expect(ui.temp(Metrics.cpuTctl, AppStrings.en), matches(r'^\d+ °C$'));
         expect(ui.isInvalid(Metrics.cpuTctl), isFalse);
@@ -137,12 +146,13 @@ void main() {
         );
       });
 
-      test('monitoring names an implausible reading as invalid', () async {
+      test('hardware names an implausible reading as invalid', () async {
         await start(invalidCpu: true);
-        container.listen(monitoringViewModelProvider, (_, _) {});
+        final cpu = hardwareDetailViewModelProvider('cpu');
+        container.listen(cpu, (_, _) {});
         await pumpEventQueue();
 
-        final ui = container.read(monitoringViewModelProvider);
+        final ui = container.read(cpu).readings!;
         expect(ui.now(Metrics.cpuTctl), isNull);
         expect(ui.isInvalid(Metrics.cpuTctl), isTrue);
         expect(
@@ -156,12 +166,55 @@ void main() {
         );
       });
 
-      test('monitoring flags old readings as stale', () async {
+      test('hardware flags old readings as stale', () async {
         await start(clockAhead: const Duration(minutes: 5));
-        container.listen(monitoringViewModelProvider, (_, _) {});
+        final cpu = hardwareDetailViewModelProvider('cpu');
+        container.listen(cpu, (_, _) {});
+        container.listen(hardwareViewModelProvider, (_, _) {});
         await pumpEventQueue();
 
-        expect(container.read(monitoringViewModelProvider).stale, isTrue);
+        expect(container.read(cpu).readings!.stale, isTrue);
+        expect(
+          container.read(cpu).component!.sensors,
+          HardwareSensorStatus.stale,
+        );
+        expect(container.read(hardwareViewModelProvider).stale, isTrue);
+      });
+
+      test(
+        'the hardware list shows every component with its devices',
+        () async {
+          await start();
+          container.listen(hardwareViewModelProvider, (_, _) {});
+          await pumpEventQueue();
+
+          final ui = container.read(hardwareViewModelProvider);
+          expect(ui.components.map((c) => c.id), HardwareComponentId.values);
+          final byId = {for (final c in ui.components) c.id: c};
+          expect(
+            byId[HardwareComponentId.cpu]!.sensors,
+            HardwareSensorStatus.live,
+          );
+          expect(byId[HardwareComponentId.gpu]!.devicesKnown, isTrue);
+          expect(byId[HardwareComponentId.gpu]!.devices, hasLength(1));
+          expect(byId[HardwareComponentId.fanHub]!.devices, hasLength(1));
+          expect(byId[HardwareComponentId.memory]!.devices, isNotEmpty);
+          expect(
+            byId[HardwareComponentId.motherboard]!.deviceStatus,
+            DeviceStatus.ok,
+          );
+        },
+      );
+
+      test('hardware detail reports the lighting outputs', () async {
+        await start();
+        final board = hardwareDetailViewModelProvider('motherboard');
+        container.listen(board, (_, _) {});
+        await pumpEventQueue();
+
+        final outputs = container.read(board).outputs;
+        expect(outputs.known, isTrue);
+        expect(outputs.outputs, isNotEmpty);
       });
 
       test('the dashboard summarizes every section', () async {

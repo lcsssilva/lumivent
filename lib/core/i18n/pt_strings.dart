@@ -5,7 +5,9 @@ import 'catalogs/dashboard_strings_pt.dart';
 import 'catalogs/devices_strings.dart';
 import 'catalogs/devices_strings_pt.dart';
 import 'catalogs/explore_strings.dart';
+import 'catalogs/hardware_strings.dart';
 import 'catalogs/explore_strings_pt.dart';
+import 'catalogs/hardware_strings_pt.dart';
 import 'catalogs/fans_strings.dart';
 import 'catalogs/fans_strings_pt.dart';
 import 'catalogs/lighting_strings.dart';
@@ -44,6 +46,8 @@ class PtStrings extends AppStrings {
   FansStrings get fans => const FansStringsPt();
   @override
   ExploreStrings get explore => const ExploreStringsPt();
+  @override
+  HardwareStrings get hardware => const HardwareStringsPt();
   @override
   SystemStrings get system => const SystemStringsPt();
   @override

@@ -1,19 +1,12 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import '../../../../core/i18n/app_strings.dart';
-import '../../../preferences/preferences.dart';
-import '../../application/monitoring_notifier.dart';
-import '../../application/sensors_stale_notifier.dart';
-import '../../domain/metrics.dart';
-import '../../domain/sensor_history.dart';
-import '../../domain/ssd_info.dart';
-import '../sensor_format.dart';
+import '../../../monitoring/monitoring.dart';
+import '../../../preferences/preferences.dart' show TemperatureUnit;
 
-/// Readings shown by the monitoring view, in the user's temperature unit.
-/// The view has no actions, so this is an immutable presentation model;
-/// text that depends on the language takes the catalog of the widget tree.
-class MonitoringViewModel {
-  const MonitoringViewModel({
+/// Sensor readings shown in a component's detail, in the user's temperature
+/// unit. Text that depends on the language takes the catalog of the widget
+/// tree.
+class HardwareReadingsUiState {
+  const HardwareReadingsUiState({
     required this.history,
     required this.temperatureUnit,
     this.stale = false,
@@ -50,19 +43,22 @@ class MonitoringViewModel {
   String metric(String id, MetricUnit unit, AppStrings strings) => isInvalid(id)
       ? strings.monitoring.invalidReading
       : formatMetric(now(id), unit, temperatureUnit, strings);
-}
 
-final monitoringViewModelProvider = Provider.autoDispose<MonitoringViewModel>((
-  ref,
-) {
-  final monitoring = ref.watch(monitoringProvider);
-  return MonitoringViewModel(
-    history: monitoring.history,
-    temperatureUnit: ref.watch(
-      preferencesProvider.select((p) => p.temperatureUnit),
-    ),
-    stale: ref.watch(sensorsStaleProvider),
-    ssds: monitoring.ssds,
-    ssdsReadAt: monitoring.ssdsReadAt,
+  @override
+  bool operator ==(Object other) =>
+      other is HardwareReadingsUiState &&
+      identical(other.history, history) &&
+      other.temperatureUnit == temperatureUnit &&
+      other.stale == stale &&
+      identical(other.ssds, ssds) &&
+      other.ssdsReadAt == ssdsReadAt;
+
+  @override
+  int get hashCode => Object.hash(
+    identityHashCode(history),
+    temperatureUnit,
+    stale,
+    identityHashCode(ssds),
+    ssdsReadAt,
   );
-});
+}

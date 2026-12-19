@@ -10,5 +10,9 @@ export 'domain/device.dart';
 export 'domain/device_info.dart';
 export 'domain/device_snapshot.dart';
 export 'domain/device_detector.dart' show DeviceDetector;
+export 'presentation/device_status_ui.dart'
+    show DeviceStatusUi, deviceIssue, deviceName, worstStatus;
+export 'presentation/widgets/device_conflict_banner.dart'
+    show DeviceConflictBanner;
 export 'presentation/widgets/device_summary.dart' show DeviceSummary;
 export 'presentation/widgets/devices_card.dart' show DevicesCard;

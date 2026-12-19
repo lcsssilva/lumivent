@@ -5,8 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../../features/dashboard/dashboard.dart';
 import '../../features/explore/explore.dart';
 import '../../features/fans/fans.dart';
+import '../../features/hardware/hardware.dart';
 import '../../features/lighting/lighting.dart';
-import '../../features/monitoring/monitoring.dart';
 import '../shell/views/settings_view.dart';
 import '../shell/views/shell_view.dart';
 import 'app_route.dart';
@@ -24,8 +24,8 @@ final routerProvider = Provider<GoRouter>((ref) {
     // trailing slash is redirected to the canonical path, so the window never
     // drops the shell for an error page.
     redirect: (context, state) {
-      final route = AppRoute.fromLocation(state.uri.path);
-      return state.uri.path == route.path ? null : route.path;
+      final location = AppRoute.canonicalLocation(state.uri.path);
+      return state.uri.path == location ? null : location;
     },
     routes: [
       ShellRoute(
@@ -40,6 +40,19 @@ final routerProvider = Provider<GoRouter>((ref) {
                 key: state.pageKey,
                 child: _viewOf(context, route),
               ),
+              routes: [
+                if (route.hasDetail)
+                  GoRoute(
+                    path: ':id',
+                    pageBuilder: (context, state) => NoTransitionPage<void>(
+                      key: state.pageKey,
+                      child: HardwareDetailView(
+                        slug: state.pathParameters['id']!,
+                        onBack: () => context.go(AppRoute.hardware.path),
+                      ),
+                    ),
+                  ),
+              ],
             ),
         ],
       ),
@@ -51,22 +64,24 @@ final routerProvider = Provider<GoRouter>((ref) {
 
 Widget _viewOf(BuildContext context, AppRoute route) => switch (route) {
   AppRoute.dashboard => DashboardView(
-    onOpen: (section) => context.go(_routeOf(section).path),
+    onOpen: (section) => context.go(_locationOf(section)),
   ),
-  AppRoute.monitoring => const MonitoringView(),
+  AppRoute.hardware => HardwareView(
+    onOpen: (id) => context.go('${AppRoute.hardware.path}/$id'),
+  ),
   AppRoute.lighting => const LightingView(),
   AppRoute.fans => const FansView(),
   AppRoute.explore => const ExploreView(),
   AppRoute.settings => const SettingsView(),
 };
 
-/// The destination each dashboard card opens. The dashboard feature cannot
+/// The address each dashboard card opens. The dashboard feature cannot
 /// import `lib/app/`, so it reports a section and the router maps it here.
-AppRoute _routeOf(DashboardSection section) => switch (section) {
-  DashboardSection.cpu ||
-  DashboardSection.gpu ||
-  DashboardSection.memory => AppRoute.monitoring,
-  DashboardSection.cooling => AppRoute.fans,
-  DashboardSection.lighting => AppRoute.lighting,
-  DashboardSection.storage => AppRoute.monitoring,
+String _locationOf(DashboardSection section) => switch (section) {
+  DashboardSection.cpu => '${AppRoute.hardware.path}/cpu',
+  DashboardSection.gpu => '${AppRoute.hardware.path}/gpu',
+  DashboardSection.memory => '${AppRoute.hardware.path}/memory',
+  DashboardSection.storage => '${AppRoute.hardware.path}/storage',
+  DashboardSection.cooling => AppRoute.fans.path,
+  DashboardSection.lighting => AppRoute.lighting.path,
 };

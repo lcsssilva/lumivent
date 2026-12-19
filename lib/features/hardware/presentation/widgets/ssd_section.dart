@@ -4,11 +4,9 @@ import '../../../../core/i18n/app_strings_scope.dart';
 import '../../../../core/ui/lumivent_colors.dart';
 import '../../../../core/ui/we_card.dart';
 import '../../../preferences/preferences.dart';
-import '../../domain/metrics.dart';
-import '../../domain/ssd_info.dart';
+import '../../../monitoring/monitoring.dart';
 import 'no_reading.dart';
 import 'ssd_row.dart';
-import '../../domain/sensor_sample.dart';
 import 'ssd_smart_banner.dart';
 
 /// SSD tool: health and SMART data for each NVMe drive.
