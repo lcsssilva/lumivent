@@ -18,6 +18,7 @@ import 'package:lumivent/features/fans/fans.dart';
 import 'package:lumivent/features/lighting/lighting.dart';
 import 'package:lumivent/features/hardware/hardware.dart';
 import 'package:lumivent/features/monitoring/monitoring.dart';
+import 'package:lumivent/features/profiles/profiles.dart';
 
 import '../fake_engine.dart';
 import '../features/monitoring/smart_fixture.dart';
@@ -72,6 +73,14 @@ void main() {
     test('Hardware follows the Dashboard in the sidebar order', () {
       expect(AppRoute.values[1], AppRoute.hardware);
       expect(AppRoute.hardware.path, '/hardware');
+    });
+
+    test('Profiles sit between Lighting and Explore', () {
+      expect(AppRoute.profiles.path, '/profiles');
+      expect(AppRoute.profiles.index, greaterThan(AppRoute.lighting.index));
+      expect(AppRoute.profiles.index, lessThan(AppRoute.explore.index));
+      expect(AppRoute.profiles.label(AppStrings.en), 'Profiles');
+      expect(AppRoute.profiles.label(AppStrings.pt), 'Perfis');
     });
 
     test('the Dashboard is the first destination', () {
@@ -136,6 +145,22 @@ void main() {
       ];
       expect(tops, orderedEquals([...tops]..sort()));
       expect(labels.first, AppRoute.dashboard);
+    });
+
+    testWidgets('the sidebar opens Profiles', (tester) async {
+      await pumpApp(tester);
+      final router = container.read(routerProvider);
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(Sidebar),
+          matching: find.text('Profiles'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(router.state.uri.path, '/profiles');
+      expect(find.byType(ProfilesView), findsOneWidget);
     });
 
     testWidgets('a dashboard card opens its destination', (tester) async {

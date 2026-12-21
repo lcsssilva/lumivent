@@ -318,9 +318,7 @@ void main() {
     // Values that older versions wrote to config.json, recognized only to
     // migrate them; they are data, not UI text.
     const legacyData = {
-      'features/fans/infrastructure/json_fans_repository.dart': {
-        "'Grupo \$group'",
-      },
+      'features/fans/infrastructure/fans_codec.dart': {"'Grupo \$group'"},
     };
     final leaks = <String>[];
 

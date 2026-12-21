@@ -29,6 +29,11 @@ class FansNotifier extends Notifier<FansConfig> {
     if (a != b) _set(state.withGroupsSwapped(a, b));
   }
 
+  /// Applies the behavior of a saved profile ([FansConfig.withBehaviorOf]):
+  /// one engine command and one save, like any other edit.
+  void applyBehaviorOf(FansConfig profile) =>
+      _set(state.withBehaviorOf(profile));
+
   /// Reloads the saved config (after an import) and hands it to the engine.
   void reload() {
     state = ref.read(fansRepositoryProvider).load();

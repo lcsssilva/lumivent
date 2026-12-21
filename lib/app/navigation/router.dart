@@ -8,6 +8,7 @@ import '../../features/explore/explore.dart';
 import '../../features/fans/fans.dart';
 import '../../features/hardware/hardware.dart';
 import '../../features/lighting/lighting.dart';
+import '../../features/profiles/profiles.dart';
 import '../shell/views/settings_view.dart';
 import '../shell/views/shell_view.dart';
 import 'app_route.dart';
@@ -72,6 +73,7 @@ Widget _viewOf(BuildContext context, AppRoute route) => switch (route) {
   ),
   AppRoute.lighting => const LightingView(),
   AppRoute.cooling => const FansView(),
+  AppRoute.profiles => const ProfilesView(),
   AppRoute.alerts => AlertsView(
     onOpen: (area) => context.go(_locationOfAlertArea(area)),
   ),

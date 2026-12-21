@@ -9,6 +9,7 @@ import 'catalogs/hardware_strings.dart';
 import 'catalogs/fans_strings.dart';
 import 'catalogs/lighting_strings.dart';
 import 'catalogs/monitoring_strings.dart';
+import 'catalogs/profiles_strings.dart';
 import 'catalogs/settings_strings.dart';
 import 'catalogs/shell_strings.dart';
 import 'catalogs/system_strings.dart';
@@ -37,6 +38,7 @@ abstract class AppStrings {
   ExploreStrings get explore;
   HardwareStrings get hardware;
   AlertsStrings get alerts;
+  ProfilesStrings get profiles;
   SystemStrings get system;
 
   Locale get locale => language.locale;

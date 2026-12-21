@@ -45,4 +45,15 @@ class FansConfig {
       for (final g in groups) g.group == group ? g : g.withCurveOf(src),
     ]);
   }
+
+  /// Takes the behavior of [other] (curve, source, response: everything the
+  /// user tunes) and keeps what describes this installation: each port's name
+  /// and fan size. Used to apply a saved profile.
+  FansConfig withBehaviorOf(FansConfig other) =>
+      FansConfig([for (final g in groups) g.withCurveOf(other[g.group])]);
+
+  /// Whether the behavior of every group equals that of [other], ignoring
+  /// name and size: applying [other] would change nothing.
+  bool hasBehaviorOf(FansConfig other) =>
+      groups.every((g) => g.hasCurveOf(other[g.group]));
 }

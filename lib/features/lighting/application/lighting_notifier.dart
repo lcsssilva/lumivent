@@ -66,6 +66,20 @@ class LightingNotifier extends Notifier<LightingConfig> {
     _saveTimer = Timer(saveDelay, savePending);
   }
 
+  /// Applies the behavior of a saved profile
+  /// ([LightingConfigX.withBehaviorOf]): one engine command and a save right
+  /// away. A pending debounced save is dropped first, because the applied
+  /// config replaces it.
+  void applyBehaviorOf(LightingConfig profile) {
+    final next = state.withBehaviorOf(profile);
+    _cancelPendingSave();
+    if (next != state) {
+      state = next;
+      ref.read(engineProvider).send(SetLightingConfig(next));
+    }
+    _save(state);
+  }
+
   /// Reloads the saved config (after an import) and hands it to the engine.
   /// A pending debounced save is dropped: it would overwrite the import.
   void reload() {

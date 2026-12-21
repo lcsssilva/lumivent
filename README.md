@@ -23,6 +23,8 @@ single user process:
 - **alerts** for temperatures, fans, devices and SSD health, with a session
   history and desktop notifications;
 - **fan curves** for the Lian Li UNI FAN AL V2 hub;
+- **profiles**: named snapshots of the fan curves and lighting settings, applied
+  without touching the physical setup;
 - **ARGB lighting** for the fans, the Gigabyte motherboard/case strip, Kingston
   Fury memory and the Gigabyte GPU;
 - **effects**: built-in effects and HTML/Canvas effects imported from local files;

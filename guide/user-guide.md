@@ -12,6 +12,7 @@ Portuguese labels where they differ.
 - [Hardware](#hardware)
 - [Cooling](#cooling-refrigeração)
 - [Lighting](#lighting-iluminação)
+- [Profiles](#profiles-perfis)
 - [Alerts](#alerts-alertas)
 - [Explore](#explore)
 - [Settings](#settings-configurações)
@@ -52,6 +53,14 @@ Portuguese labels where they differ.
 - Global brightness, per-device fixed color and "turn off all ARGB".
 - Lights off on suspend/shutdown through logind (`delay` inhibitor).
 
+**Profiles (Perfis)**
+
+- Saves the current fan curves and lighting settings together under a name
+  (up to 20 profiles) and applies them later in one step.
+- Applying a profile never changes the physical setup: fans per port, hub
+  wiring, group names and sizes, and device positions stay as they are.
+- Marks the profiles that match the current settings.
+
 **Alerts (Alertas)**
 
 - Monitors CPU, GPU and SSD temperatures, the AIO pump, hub fan groups, the
@@ -66,7 +75,7 @@ Portuguese labels where they differ.
 
 - Closing the window hides it to the tray (configurable).
 - Autostart through a `systemd --user` unit bound to `graphical-session.target`.
-- Export/import of preferences, lighting, fans and alerts as JSON.
+- Export/import of preferences, lighting, fans, alerts and profiles as JSON.
 - Diagnostics for udev, `it87`, PIIX4, `spd5118`, the NVMe helper and conflicts
   with OpenRGB, liquidctl, CoolerControl and ckb-next.
 
@@ -330,6 +339,42 @@ confirming the board's subsystem ID, and the GPU is marked unavailable if that
 read fails.
 
 When the app exits, the LEDs stay as they were.
+
+## Profiles (Perfis)
+
+A profile is a named snapshot of the fan curves and the lighting settings. The
+**Perfis** page lists them with the date each was saved and marks the ones that
+match the current settings (**Igual às configurações atuais**). Nothing is
+stored as "the active profile": change a fan curve or a color afterwards and no
+profile matches any more.
+
+With no profile saved, the page explains how to start: set the fans and the
+lighting the way you like, then choose **Salvar configurações atuais…**
+(**Save current settings…** in English) and type a name. A name has 1 to 40
+characters and cannot repeat another profile's name, ignoring case; the dialog
+shows the problem under the field and keeps **Salvar** disabled until the name
+is valid. At 20 profiles the button is disabled until you delete one.
+
+Each profile has these actions, each with a tooltip:
+
+| Action | What it does |
+|---|---|
+| **Aplicar** (Apply) | Asks for confirmation, then replaces the fan curves and the lighting settings with the profile's. |
+| Update with current settings | Asks for confirmation, then makes the profile hold what the fans and lighting are set to now. |
+| Rename | Changes the name, with the same checks as saving. |
+| Delete | Asks for confirmation, then removes the profile. The current settings do not change. |
+
+**What a profile changes and what it keeps.** A profile holds the fan curves
+(preset, points, start/stop, temperature source and response of every group)
+and the lighting behavior (effect and its values, brightness, hardware modes,
+per-device mode, color and on/off, and the ARGB and sleep switches). It does
+not hold alerts, language, theme or other preferences. Applying a profile
+keeps what describes your machine: group names and sizes, fans per hub port,
+which ports have fans, the merge order and the position of each device on the
+canvas. If the app moves your fan settings to another hub port (see
+[Cooling](#cooling-refrigeração)), the saved profiles move with them, so an
+older profile does not put a curve on the wrong fans. If saving the applied
+settings fails, the usual "could not save" notification appears.
 
 ## Alerts (Alertas)
 

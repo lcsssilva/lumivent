@@ -10,6 +10,7 @@ import '../features/preferences/preferences_infrastructure.dart'
     show PreferencesModule;
 import '../features/lighting/lighting_infrastructure.dart' show LightingModule;
 import '../features/fans/fans_infrastructure.dart' show FansModule;
+import '../features/profiles/profiles_infrastructure.dart' show ProfilesModule;
 
 import 'dart:async';
 import 'dart:io';
@@ -76,6 +77,7 @@ Future<void> bootstrap(List<String> args) async {
         ...PreferencesModule.overrides(store),
         ...LightingModule.overrides(store),
         ...FansModule.overrides(store),
+        ...ProfilesModule.overrides(store),
         ...AlertsModule.overrides(
           store,
           simulated: backendMode == BackendMode.fake,

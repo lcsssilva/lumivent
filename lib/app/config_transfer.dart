@@ -14,10 +14,17 @@ import '../core/persistence/config_store.dart';
 import '../features/alerts/alerts.dart';
 import '../features/fans/fans.dart';
 import '../features/lighting/lighting.dart';
+import '../features/profiles/profiles.dart';
 import '../features/preferences/preferences.dart';
 
 /// Module sections an import may replace.
-const transferableSections = ['preferences', 'lighting', 'fans', 'alerts'];
+const transferableSections = [
+  'preferences',
+  'lighting',
+  'fans',
+  'alerts',
+  'profiles',
+];
 
 /// Suffix of the copy of `config.json` taken before an import.
 const importBackupSuffix = 'before-import';
@@ -132,6 +139,9 @@ class ConfigTransfer {
     }
     if (sections.contains('alerts')) {
       _ref.read(alertsProvider.notifier).reload();
+    }
+    if (sections.contains('profiles')) {
+      _ref.read(profilesProvider.notifier).reload();
     }
     return sections;
   }

@@ -7,6 +7,8 @@ import 'package:lumivent/features/lighting/lighting_infrastructure.dart'
     show LightingModule;
 import 'package:lumivent/features/fans/fans_infrastructure.dart'
     show FansModule;
+import 'package:lumivent/features/profiles/profiles_infrastructure.dart'
+    show ProfilesModule;
 
 import 'dart:convert';
 import 'dart:io';
@@ -22,6 +24,7 @@ import 'package:lumivent/features/lighting/infrastructure/lighting_codec.dart';
 import 'package:lumivent/features/lighting/lighting.dart';
 import 'package:lumivent/features/preferences/infrastructure/preferences_codec.dart';
 import 'package:lumivent/features/preferences/preferences.dart';
+import 'package:lumivent/features/profiles/profiles.dart';
 
 import '../fake_engine.dart';
 
@@ -134,8 +137,78 @@ void main() {
     );
     rejects(
       jsonEncode({'version': 1, 'lighting': 'x'}),
-      'O arquivo não tem preferências, iluminação, fans nem alertas.',
+      'O arquivo não tem preferências, iluminação, fans, alertas nem perfis.',
     );
+  });
+
+  test('profiles travel with the export and old files still import', () async {
+    final a = await store('a');
+    await a.saveSection('profiles', {
+      'version': 1,
+      'profiles': [
+        {
+          'id': 'p1',
+          'name': 'Night',
+          'savedAt': '2026-12-20T10:00:00.000Z',
+          'fans': {'groups': []},
+          'lighting': {'brightness': .2},
+        },
+      ],
+    });
+    final b = await store('b');
+
+    expect(await importConfig(b, exportConfig(a)), ['profiles']);
+    expect(b.section('profiles')['profiles'], hasLength(1));
+    expect(transferableSections, contains('profiles'));
+
+    // A file from before profiles existed still imports.
+    final c = await store('c');
+    await c.saveSection('profiles', {'profiles': []});
+    expect(await importConfig(c, jsonEncode({'version': 1, 'alerts': {}})), [
+      'alerts',
+    ]);
+    expect(c.section('profiles'), {'profiles': []});
+  });
+
+  test('importing profiles reloads them', () async {
+    final s = await store('live');
+    final container = ProviderContainer(
+      overrides: [
+        engineProvider.overrideWithValue(FakeEngine()),
+        configStoreProvider.overrideWithValue(s),
+        ...PreferencesModule.overrides(s),
+        ...LightingModule.overrides(s),
+        ...FansModule.overrides(s),
+        ...AlertsModule.overrides(s),
+        ...ProfilesModule.overrides(s),
+      ],
+    );
+    addTearDown(container.dispose);
+    expect(container.read(profilesProvider), isEmpty);
+
+    final names = await container
+        .read(configTransferProvider)
+        .importText(
+          jsonEncode({
+            'version': 1,
+            'profiles': {
+              'version': 1,
+              'profiles': [
+                {
+                  'id': 'p1',
+                  'name': 'Night',
+                  'savedAt': '2026-12-20T10:00:00.000Z',
+                  'fans': {'groups': []},
+                  'lighting': {},
+                },
+                {'id': 'broken'},
+              ],
+            },
+          }),
+        );
+
+    expect(names, ['profiles']);
+    expect(container.read(profilesProvider).map((p) => p.name), ['Night']);
   });
 
   test('reload applies the imported config and resends it', () async {

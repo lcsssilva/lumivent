@@ -7,7 +7,7 @@ can edit by hand.
 
 | Path | Contents |
 |---|---|
-| `~/.config/lumivent/config.json` | preferences, lighting, fans and alerts |
+| `~/.config/lumivent/config.json` | preferences, lighting, fans, alerts and profiles |
 | `~/.config/lumivent/config.json.before-import` | backup taken before an import |
 | `~/.config/lumivent/config.json.bad` | a corrupted file, preserved |
 | `~/.local/share/lumivent/effects/<id>/` | imported effects |
@@ -23,7 +23,8 @@ does not delete them.
   to the default, so older or hand-edited files still open.
 - **Corruption**: invalid JSON is renamed to `config.json.bad` (never silently
   overwritten) and the app starts with defaults.
-- **Import**: replaces the preferences, lighting, fans and alerts sections in a
+- **Import**: replaces the preferences, lighting, fans, alerts and profiles
+  sections in a
   single write, after copying the current file to
   `config.json.before-import`. Files from a newer schema version are refused.
   The import applies immediately, with no restart.
@@ -58,6 +59,29 @@ limits outside their range are clamped):
 | `fanAlerts` | bool | `true` | pump, hub fan, GPU fan and safe-speed alerts |
 | `deviceAlerts` | bool | `true` | lost-device and stalled-telemetry alerts |
 | `ssdHealthAlerts` | bool | `true` | SSD health and NVMe critical-warning alerts |
+
+## Profiles
+
+The `profiles` section holds up to 20 named snapshots. Each entry has an `id`,
+a `name` (1–40 characters after trimming, unique ignoring case), a `savedAt`
+ISO 8601 date, and the whole `fans` and `lighting` configuration, written in
+the same shape as those sections. The section carries `"version": 1`.
+
+Reading is tolerant by profile: one that is not an object, or lacks an `id`, a
+valid `name`, a `savedAt` date, `fans` or `lighting`, is dropped (and logged)
+while the others load; repeated ids or names keep the first; profiles beyond
+the 20th are dropped; unknown keys are ignored. A section from a newer schema
+version is not read. Which profile is "active" is never stored: the page marks
+a profile as matching when its fan and lighting behavior equals the current
+one.
+
+Applying a profile changes the behavior only. These fields keep the values the
+installation has now: group name and size of every fan group, fans per hub
+port, the hub ports with fans, the merge order, and the position of every
+device on the canvas. Everything else in the fans and lighting configuration
+(curves, temperature source and response, effect and its values, brightness,
+hardware modes, per-device mode, color and on/off, and the ARGB and sleep
+switches) comes from the profile.
 
 ## Environment variables
 

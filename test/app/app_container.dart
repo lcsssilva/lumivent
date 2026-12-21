@@ -6,6 +6,8 @@ import 'package:lumivent/features/lighting/lighting_infrastructure.dart'
     show LightingModule;
 import 'package:lumivent/features/fans/fans_infrastructure.dart'
     show FansModule;
+import 'package:lumivent/features/profiles/profiles_infrastructure.dart'
+    show ProfilesModule;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:lumivent/app/desktop/desktop_actions.dart';
@@ -33,6 +35,7 @@ ProviderContainer appContainer(
     ...PreferencesModule.overrides(store),
     ...LightingModule.overrides(store),
     ...FansModule.overrides(store),
+    ...ProfilesModule.overrides(store),
     ...AlertsModule.overrides(store, notifier: RecordingDesktopNotifier()),
     uiLanguageFromPreferences(),
     autostartServiceProvider.overrideWithValue(autostart),

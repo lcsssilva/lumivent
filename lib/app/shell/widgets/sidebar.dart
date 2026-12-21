@@ -31,6 +31,7 @@ class Sidebar extends StatelessWidget {
     AppRoute.hardware,
     AppRoute.lighting,
     AppRoute.cooling,
+    AppRoute.profiles,
     AppRoute.alerts,
     AppRoute.explore,
   ];

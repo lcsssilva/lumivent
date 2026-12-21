@@ -99,6 +99,17 @@ class FanGroupConfig {
     response: other.response,
   );
 
+  /// Whether the curve (preset, every saved point list, start/stop, source,
+  /// and response) equals that of [other]; name and size are ignored.
+  bool hasCurveOf(FanGroupConfig other) =>
+      preset == other.preset &&
+      _samePoints(customPoints, other.customPoints) &&
+      _sameUserPoints(userPoints, other.userPoints) &&
+      fixedPercent == other.fixedPercent &&
+      startStop == other.startStop &&
+      source == other.source &&
+      response == other.response;
+
   /// The same settings on hub port [group] (the fans moved to another port).
   FanGroupConfig onGroup(int group) => FanGroupConfig(
     group: group,
@@ -135,4 +146,24 @@ class FanGroupConfig {
     source: source ?? this.source,
     response: response ?? this.response,
   );
+}
+
+bool _samePoints(List<FanPoint> a, List<FanPoint> b) {
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) return false;
+  }
+  return true;
+}
+
+bool _sameUserPoints(
+  Map<FanPreset, List<FanPoint>> a,
+  Map<FanPreset, List<FanPoint>> b,
+) {
+  if (a.length != b.length) return false;
+  for (final MapEntry(:key, :value) in a.entries) {
+    final other = b[key];
+    if (other == null || !_samePoints(value, other)) return false;
+  }
+  return true;
 }
