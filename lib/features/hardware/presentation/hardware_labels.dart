@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/i18n/app_strings.dart';
 import '../../../core/ui/lumivent_colors.dart';
+import '../../../core/ui/status_tone.dart';
 import '../../lighting/lighting.dart' show LightOutputState;
 import 'view_models/hardware_capability.dart';
 import 'view_models/hardware_capability_ui_state.dart';
@@ -42,13 +43,15 @@ String sensorStatusLabel(AppStrings strings, HardwareSensorStatus status) {
   };
 }
 
+StatusTone sensorStatusTone(HardwareSensorStatus status) => switch (status) {
+  HardwareSensorStatus.live => StatusTone.ok,
+  HardwareSensorStatus.stale => StatusTone.warn,
+  HardwareSensorStatus.waiting ||
+  HardwareSensorStatus.noReading => StatusTone.neutral,
+};
+
 Color sensorStatusColor(LumiventColors colors, HardwareSensorStatus status) =>
-    switch (status) {
-      HardwareSensorStatus.live => colors.ok,
-      HardwareSensorStatus.stale => colors.warn,
-      HardwareSensorStatus.waiting ||
-      HardwareSensorStatus.noReading => colors.muted,
-    };
+    sensorStatusTone(status).color(colors);
 
 String capabilityLabel(AppStrings strings, HardwareCapability capability) {
   final s = strings.hardware;
@@ -75,12 +78,14 @@ String outputStateLabel(AppStrings strings, LightOutputState state) {
   };
 }
 
+StatusTone outputStateTone(LightOutputState state) => switch (state) {
+  LightOutputState.ok => StatusTone.ok,
+  LightOutputState.unavailable => StatusTone.warn,
+  LightOutputState.unsupported => StatusTone.neutral,
+};
+
 Color outputStateColor(LumiventColors colors, LightOutputState state) =>
-    switch (state) {
-      LightOutputState.ok => colors.ok,
-      LightOutputState.unavailable => colors.warn,
-      LightOutputState.unsupported => colors.muted,
-    };
+    outputStateTone(state).color(colors);
 
 /// The capability name, saying so when it cannot be used now.
 String capabilityText(AppStrings strings, HardwareCapabilityUiState c) {

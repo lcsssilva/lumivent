@@ -2,10 +2,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/i18n/app_strings_scope.dart';
 import '../../../../core/ui/lumivent_colors.dart';
+import '../../../../core/ui/status_tone.dart';
 import '../../../../core/ui/we_card.dart';
 import '../diagnostics_labels.dart';
 import '../../domain/diagnostics/diagnostics.dart';
 import '../../domain/diagnostics/diagnostic_check.dart';
+import '../../../../core/ui/we_sizes.dart';
 
 class DiagnosticsCard extends StatelessWidget {
   const DiagnosticsCard({super.key, required this.title, required this.checks});
@@ -14,6 +16,12 @@ class DiagnosticsCard extends StatelessWidget {
 
   /// Checks listed in the card.
   final List<DiagnosticCheck> checks;
+
+  static StatusTone _tone(CheckState state) => switch (state) {
+    CheckState.ok => StatusTone.ok,
+    CheckState.warn => StatusTone.warn,
+    CheckState.pending => StatusTone.neutral,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -24,23 +32,17 @@ class DiagnosticsCard extends StatelessWidget {
         children: [
           for (final c in checks)
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6),
+              padding: const EdgeInsets.symmetric(vertical: WeSizes.unit / 2),
               child: Row(
                 children: [
                   Icon(
-                    switch (c.state) {
-                      CheckState.ok => Icons.check_circle_outline,
-                      CheckState.warn => Icons.error_outline,
-                      CheckState.pending => Icons.schedule,
-                    },
-                    size: 18,
-                    color: switch (c.state) {
-                      CheckState.ok => context.colors.ok,
-                      CheckState.warn => context.colors.warn,
-                      CheckState.pending => context.colors.muted,
-                    },
+                    c.state == CheckState.pending
+                        ? Icons.schedule
+                        : _tone(c.state).icon,
+                    size: WeSizes.iconMedium,
+                    color: _tone(c.state).color(context.colors),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: WeSizes.unit * 1.5),
                   SizedBox(
                     width: 220,
                     child: Text(diagnosticLabel(c.id, strings.system)),
@@ -48,10 +50,8 @@ class DiagnosticsCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       diagnosticDetail(c, strings),
-                      style: TextStyle(
-                        color: context.colors.muted,
-                        fontSize: 12.5,
-                      ),
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(color: context.colors.muted),
                     ),
                   ),
                 ],

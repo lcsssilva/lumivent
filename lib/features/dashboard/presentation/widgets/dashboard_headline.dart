@@ -23,12 +23,8 @@ class DashboardHeadline extends StatelessWidget {
     children: [
       Text(
         value,
-        style: TextStyle(
-          fontSize: 28,
-          fontWeight: FontWeight.w600,
-          height: 1.1,
-          color: color,
-        ),
+        style: Theme.of(context).textTheme.headlineSmall
+            ?.copyWith(height: 1.1, color: color),
       ),
       if (caption != null) ...[
         const SizedBox(width: WeSizes.unit),
@@ -36,7 +32,8 @@ class DashboardHeadline extends StatelessWidget {
           child: Text(
             caption!,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(color: context.colors.muted, fontSize: 12.5),
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: context.colors.muted),
           ),
         ),
       ],

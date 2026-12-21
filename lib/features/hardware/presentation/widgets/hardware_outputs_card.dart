@@ -26,7 +26,7 @@ class HardwareOutputsCard extends StatelessWidget {
       title: strings.hardware.lightingOutputs,
       trailing: Icon(
         Icons.auto_awesome_outlined,
-        size: 20,
+        size: WeSizes.iconLarge,
         color: colors.muted,
       ),
       child: !outputs.known
@@ -54,13 +54,18 @@ class HardwareOutputsCard extends StatelessWidget {
                               if (o.state != LightOutputState.ok &&
                                   o.issue != null)
                                 Padding(
-                                  padding: const EdgeInsets.only(top: 4),
+                                  padding: const EdgeInsets.only(
+                                    top: WeSizes.unit / 2,
+                                  ),
                                   child: Text(
                                     outputIssueLabel(strings, o.issue!, o.args),
-                                    style: TextStyle(
-                                      color: outputStateColor(colors, o.state),
-                                      fontSize: 12.5,
-                                    ),
+                                    style: Theme.of(context).textTheme.bodySmall
+                                        ?.copyWith(
+                                          color: outputStateColor(
+                                            colors,
+                                            o.state,
+                                          ),
+                                        ),
                                   ),
                                 ),
                             ],

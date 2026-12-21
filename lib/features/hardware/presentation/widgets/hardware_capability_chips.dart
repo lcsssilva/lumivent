@@ -4,6 +4,7 @@ import '../../../../core/i18n/app_strings_scope.dart';
 import '../../../../core/ui/lumivent_colors.dart';
 import '../hardware_labels.dart';
 import '../view_models/hardware_capability_ui_state.dart';
+import '../../../../core/ui/we_sizes.dart';
 
 /// Every capability of a component as a chip; one that cannot be used now is
 /// muted and named as unavailable.
@@ -19,7 +20,8 @@ class HardwareCapabilityChips extends StatelessWidget {
     if (capabilities.isEmpty) {
       return Text(
         strings.hardware.noCapabilities,
-        style: TextStyle(color: colors.muted, fontSize: 12.5),
+        style: Theme.of(context).textTheme.bodySmall
+            ?.copyWith(color: colors.muted),
       );
     }
     return Wrap(
@@ -28,17 +30,18 @@ class HardwareCapabilityChips extends StatelessWidget {
       children: [
         for (final c in capabilities)
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            padding: const EdgeInsets.symmetric(
+              horizontal: WeSizes.unit,
+              vertical: WeSizes.unit / 2,
+            ),
             decoration: BoxDecoration(
               border: Border.all(color: colors.border),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Text(
               capabilityText(strings, c),
-              style: TextStyle(
-                color: c.usable ? colors.text : colors.muted,
-                fontSize: 12.5,
-              ),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: c.usable ? colors.text : colors.muted),
             ),
           ),
       ],

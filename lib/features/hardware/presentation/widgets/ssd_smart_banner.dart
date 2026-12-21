@@ -28,17 +28,22 @@ class SsdSmartBanner extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.info_outline, color: context.colors.warn, size: 20),
-          const SizedBox(width: 12),
+          Icon(
+            Icons.info_outline,
+            color: context.colors.warn,
+            size: WeSizes.iconLarge,
+          ),
+          const SizedBox(width: WeSizes.unit * 1.5),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(strings.monitoring.smartUnavailable),
-                const SizedBox(height: 2),
+                const SizedBox(height: WeSizes.tight),
                 Text(
                   reasons.join(' · '),
-                  style: TextStyle(color: context.colors.muted, fontSize: 12.5),
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: context.colors.muted),
                 ),
               ],
             ),

@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../../alerts/alerts.dart' show Alert;
-import 'dashboard_tone.dart';
+import '../../../../core/ui/status_tone.dart';
 
 /// Alerts summary of the dashboard: whether alerts are watched and the active
 /// alerts, most severe first.
@@ -17,11 +17,11 @@ class DashboardAlertsUiState {
   int get count => alerts.length;
   bool get hasAlerts => alerts.isNotEmpty;
 
-  DashboardTone get tone => !enabled
-      ? DashboardTone.muted
+  StatusTone get tone => !enabled
+      ? StatusTone.neutral
       : hasAlerts
-      ? DashboardTone.danger
-      : DashboardTone.normal;
+      ? StatusTone.danger
+      : StatusTone.ok;
 
   /// The alerts the card lists, capped at [maxListed].
   static const maxListed = 3;

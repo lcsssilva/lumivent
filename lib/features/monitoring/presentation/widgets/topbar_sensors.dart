@@ -46,9 +46,10 @@ class TopbarSensors extends StatelessWidget {
           if (i > 0) const SizedBox(width: WeSizes.unit * 2),
           Text(
             label,
-            style: TextStyle(color: context.colors.muted, fontSize: 12.5),
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: context.colors.muted),
           ),
-          const SizedBox(width: 6),
+          const SizedBox(width: WeSizes.unit / 2),
           Text(
             shown!,
             style: const TextStyle(

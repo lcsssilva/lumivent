@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/i18n/app_strings_scope.dart';
+import '../../../../core/ui/empty_state.dart';
 import '../../../../core/ui/lumivent_colors.dart';
 import '../../../../core/ui/we_card.dart';
 import '../../../../core/ui/we_sizes.dart';
@@ -13,7 +14,6 @@ import '../view_models/profiles_view_model.dart';
 import '../widgets/profile_confirm_dialog.dart';
 import '../widgets/profile_name_dialog.dart';
 import '../widgets/profile_tile.dart';
-import '../widgets/profiles_empty_state.dart';
 
 /// Saved profiles: save the current fan and lighting settings under a name,
 /// apply, update, rename, or delete one. Applying, updating, and deleting ask
@@ -102,7 +102,7 @@ class ProfilesView extends ConsumerWidget {
     }
 
     return ListView(
-      padding: const EdgeInsets.all(WeSizes.unit * 3),
+      padding: const EdgeInsets.all(WeSizes.unit * 2),
       children: [
         Center(
           child: ConstrainedBox(
@@ -111,7 +111,8 @@ class ProfilesView extends ConsumerWidget {
               title: strings.profiles.savedTitle,
               trailing: Text(
                 strings.profiles.count(ui.profiles.length, maxProfiles),
-                style: TextStyle(color: context.colors.muted, fontSize: 12.5),
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: context.colors.muted),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -146,7 +147,11 @@ class ProfilesView extends ConsumerWidget {
                   ),
                   const SizedBox(height: WeSizes.unit),
                   if (ui.isEmpty)
-                    const ProfilesEmptyState()
+                    EmptyState(
+                      icon: Icons.bookmarks_outlined,
+                      title: strings.profiles.emptyTitle,
+                      body: strings.profiles.emptyBody,
+                    )
                   else
                     for (final profile in ui.profiles) ...[
                       const Divider(height: 1),

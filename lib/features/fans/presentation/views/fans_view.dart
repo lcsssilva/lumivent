@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/i18n/app_strings.dart';
 import '../../../../core/i18n/app_strings_scope.dart';
 import '../../../../core/ui/no_reading.dart';
+import '../../../../core/ui/status_tone.dart';
 import '../../../../core/ui/we_card.dart';
 import '../../../../core/ui/lumivent_colors.dart';
 import '../../../../core/ui/we_sizes.dart';
@@ -42,15 +43,15 @@ class FansView extends ConsumerWidget {
     }
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(WeSizes.unit * 3),
+      padding: const EdgeInsets.all(WeSizes.unit * 2),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (ui.hubUnusable) ...[
             FanNotice(
               key: const ValueKey('hub-banner'),
-              icon: Icons.usb_off,
-              color: context.colors.warn,
+              icon: ui.hubBannerTone.icon,
+              color: ui.hubBannerTone.color(context.colors),
               message: strings.fans.hubBanner(_hubStatusText(strings, ui)),
             ),
             const SizedBox(height: WeSizes.unit * 2),
@@ -76,8 +77,8 @@ class FansView extends ConsumerWidget {
           if (ui.failsafe) ...[
             FanNotice(
               key: const ValueKey('failsafe-notice'),
-              icon: Icons.warning_amber_rounded,
-              color: context.colors.warn,
+              icon: StatusTone.warn.icon,
+              color: StatusTone.warn.color(context.colors),
               message: strings.fans.failsafeNotice,
             ),
             const SizedBox(height: WeSizes.unit * 2),
@@ -128,7 +129,7 @@ class FansView extends ConsumerWidget {
     final device = ui.hubDevice;
     if (device == null) return strings.fans.hubUnavailable;
     final issue = deviceIssue(device, strings);
-    final status = device.status.label(strings);
+    final status = device.status.label(strings, lost: ui.hubLost);
     return issue == null ? status : '$status. $issue';
   }
 
@@ -146,9 +147,8 @@ class FansView extends ConsumerWidget {
         Expanded(
           child: Text(
             f.groupsTitle,
-            style: TextStyle(
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               color: context.colors.muted,
-              fontSize: 13,
               fontWeight: FontWeight.w500,
             ),
           ),
@@ -157,7 +157,7 @@ class FansView extends ConsumerWidget {
           message: f.applyAllTooltip(groupLabel),
           child: FilledButton.tonalIcon(
             key: const ValueKey('opt-apply-all'),
-            icon: const Icon(Icons.copy_all, size: 18),
+            icon: const Icon(Icons.copy_all, size: WeSizes.iconMedium),
             label: Text(f.applyAllLabel(groupLabel)),
             onPressed: onApplyAll,
           ),

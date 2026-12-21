@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumivent/core/engine/engine_event.dart';
 import 'package:lumivent/features/alerts/alerts.dart';
-import 'package:lumivent/features/dashboard/presentation/view_models/dashboard_tone.dart';
+import 'package:lumivent/core/ui/status_tone.dart';
 import 'package:lumivent/features/dashboard/presentation/view_models/dashboard_ui_state.dart';
 import 'package:lumivent/features/dashboard/presentation/view_models/dashboard_view_model.dart';
 import 'package:lumivent/features/devices/devices.dart';
@@ -72,7 +72,7 @@ void main() {
     ]);
     expect(ui.cpu.temp.invalid, isTrue);
     expect(ui.cpu.temp.value, isNull);
-    expect(ui.cpu.tone, DashboardTone.warning);
+    expect(ui.cpu.tone, StatusTone.warn);
     expect(ui.cpu.usage.value, 30);
   });
 
@@ -110,7 +110,7 @@ void main() {
       final ui = container.read(dashboardViewModelProvider);
       expect(ui.alerts.enabled, isTrue);
       expect(ui.alerts.hasAlerts, isFalse);
-      expect(ui.alerts.tone, DashboardTone.normal);
+      expect(ui.alerts.tone, StatusTone.ok);
     });
 
     test('off shows the disabled tone and no active alerts', () {
@@ -120,7 +120,7 @@ void main() {
           .change((c) => c.copyWith(enabled: false));
       final ui = container.read(dashboardViewModelProvider);
       expect(ui.alerts.enabled, isFalse);
-      expect(ui.alerts.tone, DashboardTone.muted);
+      expect(ui.alerts.tone, StatusTone.neutral);
     });
 
     test('active alerts expose their kinds in provider order', () async {
@@ -142,7 +142,7 @@ void main() {
         ui.alerts.alerts.map((a) => a.key.kind),
         contains(AlertKind.ssdHealthBad),
       );
-      expect(ui.alerts.tone, DashboardTone.danger);
+      expect(ui.alerts.tone, StatusTone.danger);
     });
   });
 
@@ -268,7 +268,7 @@ void main() {
           }),
         ]);
         expect(ui.cooling.gpuFanState, GpuFanState.stoppedHot);
-        expect(ui.cooling.tone, DashboardTone.danger);
+        expect(ui.cooling.tone, StatusTone.danger);
       },
     );
 
@@ -290,7 +290,7 @@ void main() {
         const FansStatus([], hubOk: false),
       ]);
       expect(ui.cooling.hubOk, isFalse);
-      expect(ui.cooling.tone, DashboardTone.danger);
+      expect(ui.cooling.tone, StatusTone.danger);
     });
   });
 
@@ -315,7 +315,7 @@ void main() {
       expect(ui.lighting.total, 4);
       expect(ui.lighting.available, 2);
       expect(ui.lighting.unavailable, 1);
-      expect(ui.lighting.tone, DashboardTone.warning);
+      expect(ui.lighting.tone, StatusTone.warn);
     });
 
     test('hub ports without fans are not counted', () async {

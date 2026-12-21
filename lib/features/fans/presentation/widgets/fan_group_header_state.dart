@@ -57,16 +57,14 @@ class _FanGroupHeaderState extends State<FanGroupHeader> {
         children: [
           Text(
             label,
-            style: TextStyle(color: context.colors.muted, fontSize: 12),
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: context.colors.muted),
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: WeSizes.tight),
           Text(
             value,
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w600,
-              color: warn ? context.colors.warn : null,
-            ),
+            style: Theme.of(context).textTheme.titleLarge
+                ?.copyWith(color: warn ? context.colors.warn : null),
           ),
         ],
       ),

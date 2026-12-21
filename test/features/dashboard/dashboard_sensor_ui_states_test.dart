@@ -4,7 +4,7 @@ import 'package:lumivent/features/dashboard/presentation/view_models/dashboard_c
 import 'package:lumivent/features/dashboard/presentation/view_models/dashboard_gpu_ui_state.dart';
 import 'package:lumivent/features/dashboard/presentation/view_models/dashboard_memory_ui_state.dart';
 import 'package:lumivent/features/dashboard/presentation/view_models/dashboard_reading_ui_state.dart';
-import 'package:lumivent/features/dashboard/presentation/view_models/dashboard_tone.dart';
+import 'package:lumivent/core/ui/status_tone.dart';
 import 'package:lumivent/features/preferences/preferences.dart';
 
 const _none = DashboardReadingUiState.none();
@@ -91,10 +91,10 @@ void main() {
     });
 
     test('tone: stale is muted, invalid is a warning, else normal', () {
-      expect(_cpu().tone, DashboardTone.normal);
-      expect(_cpu(stale: true).tone, DashboardTone.muted);
-      expect(_cpu(temp: _invalid).tone, DashboardTone.warning);
-      expect(_cpu(stale: true, temp: _invalid).tone, DashboardTone.muted);
+      expect(_cpu().tone, StatusTone.ok);
+      expect(_cpu(stale: true).tone, StatusTone.neutral);
+      expect(_cpu(temp: _invalid).tone, StatusTone.warn);
+      expect(_cpu(stale: true, temp: _invalid).tone, StatusTone.neutral);
     });
 
     test('equality covers the series', () {
@@ -121,9 +121,9 @@ void main() {
     });
 
     test('tone follows staleness and an invalid junction', () {
-      expect(_gpu().tone, DashboardTone.normal);
-      expect(_gpu(stale: true).tone, DashboardTone.muted);
-      expect(_gpu(junction: _invalid).tone, DashboardTone.warning);
+      expect(_gpu().tone, StatusTone.ok);
+      expect(_gpu(stale: true).tone, StatusTone.neutral);
+      expect(_gpu(junction: _invalid).tone, StatusTone.warn);
     });
 
     test('equality compares every reading', () {
@@ -172,9 +172,9 @@ void main() {
     });
 
     test('tone and equality', () {
-      expect(_memory().tone, DashboardTone.normal);
-      expect(_memory(stale: true).tone, DashboardTone.muted);
-      expect(_memory(used: _invalid).tone, DashboardTone.warning);
+      expect(_memory().tone, StatusTone.ok);
+      expect(_memory(stale: true).tone, StatusTone.neutral);
+      expect(_memory(used: _invalid).tone, StatusTone.warn);
       expect(_memory(), _memory());
       expect(_memory().hashCode, _memory().hashCode);
       expect(

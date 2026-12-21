@@ -7,7 +7,7 @@ import '../../../monitoring/monitoring.dart' show ssdHealthColor;
 import '../view_models/dashboard_storage_ui_state.dart';
 import 'dashboard_card.dart';
 import 'dashboard_note.dart';
-import 'dashboard_stat.dart';
+import '../../../../core/ui/stat_value.dart';
 
 /// Storage summary: number of drives, hottest temperature, and worst health.
 class DashboardStorageCard extends StatelessWidget {
@@ -38,15 +38,15 @@ class DashboardStorageCard extends StatelessWidget {
               spacing: WeSizes.unit * 4,
               runSpacing: WeSizes.unit * 1.5,
               children: [
-                DashboardStat(
+                StatValue(
                   label: 'NVMe',
                   value: strings.dashboard.driveCount(storage.driveCount),
                 ),
-                DashboardStat(
+                StatValue(
                   label: strings.dashboard.hottest,
                   value: storage.hottestText(),
                 ),
-                DashboardStat(
+                StatValue(
                   label: strings.dashboard.health,
                   value: storage.healthText(strings),
                   color: health == null

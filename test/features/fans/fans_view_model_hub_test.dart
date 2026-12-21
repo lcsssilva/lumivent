@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lumivent/core/ui/status_tone.dart';
 import 'package:lumivent/features/devices/devices.dart';
 import 'package:lumivent/features/fans/fans.dart';
 import 'package:lumivent/features/fans/presentation/view_models/fans_ui_state.dart';
@@ -75,6 +76,29 @@ void main() {
     engine.emit(sensorsUpdate({Metrics.cpuTctl: 50}));
     await settle();
     expect(ui().stale, isFalse);
+  });
+
+  test('a hub lost during the session is told from one never found', () async {
+    engine.emit(
+      scanOf([deviceOf(DeviceKind.fans, status: DeviceStatus.missing)]),
+    );
+    await settle();
+    expect(ui().hubLost, isFalse);
+    expect(ui().hubBannerTone, StatusTone.warn);
+
+    engine.emit(scanOf([deviceOf(DeviceKind.fans)]));
+    await settle();
+    expect(ui().hubLost, isFalse);
+
+    engine.emit(
+      scanOf([deviceOf(DeviceKind.fans, status: DeviceStatus.missing)]),
+    );
+    await settle();
+    expect(ui().hubLost, isTrue);
+    expect(ui().hubBannerTone, StatusTone.disconnected);
+
+    container.read(fansViewModelProvider.notifier).selectGroup(2);
+    expect(ui().hubLost, isTrue);
   });
 
   test('renaming works with the hub unusable', () async {

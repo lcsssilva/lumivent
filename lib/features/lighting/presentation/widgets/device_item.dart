@@ -13,6 +13,7 @@ import '../device_output_labels.dart';
 import '../lighting_labels.dart';
 import '../view_models/device_output_phase.dart';
 import 'panel_dropdown.dart';
+import '../../../../core/ui/we_sizes.dart';
 
 /// One lighting device in the horizontal device strip.
 class DeviceItem extends StatelessWidget {
@@ -81,7 +82,12 @@ class DeviceItem extends StatelessWidget {
           borderRadius: BorderRadius.circular(10),
           onTap: supported ? onTap : null,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(10, 8, 6, 8),
+            padding: const EdgeInsets.fromLTRB(
+              WeSizes.unit,
+              WeSizes.unit,
+              WeSizes.unit / 2,
+              WeSizes.unit,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -90,14 +96,14 @@ class DeviceItem extends StatelessWidget {
                     Tooltip(
                       message: tip,
                       child: Padding(
-                        padding: const EdgeInsets.all(4),
+                        padding: const EdgeInsets.all(WeSizes.unit / 2),
                         child: StatusDot(
                           dot,
                           key: ValueKey('status-${id.name}'),
                         ),
                       ),
                     ),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: WeSizes.unit / 2),
                     Expanded(
                       child: Text(
                         deviceLabel(strings, id, fanGroupNames),
@@ -123,20 +129,22 @@ class DeviceItem extends StatelessWidget {
                 ),
                 if (!supported)
                   Padding(
-                    padding: const EdgeInsets.only(left: 24),
+                    padding: const EdgeInsets.only(left: WeSizes.unit * 3),
                     child: Text(
                       l.unsupported,
-                      style: TextStyle(
-                        color: context.colors.muted,
-                        fontSize: 12,
-                      ),
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(color: context.colors.muted),
                     ),
                   )
                 else ...[
                   if (outputPhaseLabel(strings, phase) case final label?)
                     Padding(
-                      padding: const EdgeInsets.only(left: 24, bottom: 2),
+                      padding: const EdgeInsets.only(
+                        left: WeSizes.unit * 3,
+                        bottom: WeSizes.tight,
+                      ),
                       child: _phaseLine(
+                        context,
                         key: ValueKey('phase-${id.name}'),
                         // The dot already carries the issue text of an
                         // unavailable device.
@@ -150,8 +158,12 @@ class DeviceItem extends StatelessWidget {
                     ),
                   if (turnedOff)
                     Padding(
-                      padding: const EdgeInsets.only(left: 24, bottom: 2),
+                      padding: const EdgeInsets.only(
+                        left: WeSizes.unit * 3,
+                        bottom: WeSizes.tight,
+                      ),
                       child: _phaseLine(
+                        context,
                         key: ValueKey('off-${id.name}'),
                         tooltip: l.turnedOffByConfigHint,
                         icon: Icons.power_settings_new,
@@ -161,17 +173,18 @@ class DeviceItem extends StatelessWidget {
                     ),
                   if (auto)
                     Padding(
-                      padding: const EdgeInsets.only(left: 24, bottom: 2),
+                      padding: const EdgeInsets.only(
+                        left: WeSizes.unit * 3,
+                        bottom: WeSizes.tight,
+                      ),
                       child: Text(
                         l.autoHardware,
                         key: const Key('auto-badge'),
-                        style: TextStyle(
-                          color: context.colors.muted,
-                          fontSize: 12,
-                        ),
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(color: context.colors.muted),
                       ),
                     ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: WeSizes.tight),
                   // Full-width dropdown: the strip is narrow, so the mode must
                   // have the whole item width instead of sharing a row.
                   PanelDropdown<LightMode>(
@@ -200,7 +213,8 @@ class DeviceItem extends StatelessWidget {
 }
 
 /// Icon and short text of a status line; the tooltip explains it.
-Widget _phaseLine({
+Widget _phaseLine(
+  BuildContext context, {
   required Key key,
   required String? tooltip,
   required IconData icon,
@@ -212,12 +226,12 @@ Widget _phaseLine({
     mainAxisSize: MainAxisSize.min,
     children: [
       Icon(icon, size: 13, color: color),
-      const SizedBox(width: 4),
+      const SizedBox(width: WeSizes.unit / 2),
       Flexible(
         child: Text(
           label,
           overflow: TextOverflow.ellipsis,
-          style: TextStyle(color: color, fontSize: 12),
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(color: color),
         ),
       ),
     ],

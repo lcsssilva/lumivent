@@ -19,7 +19,7 @@ class ExploreDropdown extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 12),
+    padding: const EdgeInsets.symmetric(horizontal: WeSizes.unit * 1.5),
     decoration: BoxDecoration(
       color: context.colors.surface2,
       borderRadius: BorderRadius.circular(WeSizes.radius),
@@ -30,7 +30,8 @@ class ExploreDropdown extends StatelessWidget {
         value: value != null && values.contains(value) ? value! : '',
         isDense: true,
         dropdownColor: context.colors.surface2,
-        style: TextStyle(color: context.colors.text, fontSize: 13),
+        style: Theme.of(context).textTheme.bodyMedium
+            ?.copyWith(color: context.colors.text),
         items: [
           DropdownMenuItem(value: '', child: Text(hint)),
           for (final value in values)

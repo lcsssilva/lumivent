@@ -18,6 +18,7 @@ import '../../domain/native_effects/native_effects.dart';
 import '../lighting_labels.dart';
 import 'effect_param_control.dart';
 import 'html_effect_panel.dart';
+import '../../../../core/ui/we_sizes.dart';
 
 class EffectPanel extends StatelessWidget {
   const EffectPanel({
@@ -67,7 +68,7 @@ class EffectPanel extends StatelessWidget {
         children: [
           for (final param in effect.params)
             Padding(
-              padding: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.only(bottom: WeSizes.unit),
               child: EffectParamControl(
                 key: ValueKey('param-${param.id}'),
                 param: param,
@@ -80,7 +81,8 @@ class EffectPanel extends StatelessWidget {
             Text(
               l.fixedSpeedNotice,
               key: const Key('fixed-speed-notice'),
-              style: TextStyle(color: context.colors.muted, fontSize: 12),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: context.colors.muted),
             ),
         ],
       ),

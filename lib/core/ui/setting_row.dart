@@ -26,9 +26,10 @@ class SettingRow extends StatelessWidget {
             children: [
               Text(title, style: const TextStyle(fontWeight: FontWeight.w500)),
               if (subtitle != null) ...[
-                const SizedBox(height: 2),
+                const SizedBox(height: WeSizes.tight),
                 DefaultTextStyle.merge(
-                  style: TextStyle(color: context.colors.muted, fontSize: 12.5),
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: context.colors.muted),
                   child: subtitle!,
                 ),
               ],

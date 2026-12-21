@@ -36,29 +36,27 @@ class HardwareDeviceTile extends StatelessWidget {
                   deviceName(d, strings),
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: WeSizes.tight),
                 Text(
                   d.model,
-                  style: TextStyle(color: colors.muted, fontSize: 12.5),
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: colors.muted),
                 ),
                 if (d.detail != null)
                   SelectableText(
                     d.detail!,
-                    style: TextStyle(
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: colors.muted,
-                      fontSize: 12,
                       fontFamily: 'monospace',
                     ),
                   ),
                 if (issue != null && d.status != DeviceStatus.ok)
                   Padding(
-                    padding: const EdgeInsets.only(top: 4),
+                    padding: const EdgeInsets.only(top: WeSizes.unit / 2),
                     child: Text(
                       issue,
-                      style: TextStyle(
-                        color: d.status.color(colors, lost: lost),
-                        fontSize: 12.5,
-                      ),
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(color: d.status.color(colors, lost: lost)),
                     ),
                   ),
               ],

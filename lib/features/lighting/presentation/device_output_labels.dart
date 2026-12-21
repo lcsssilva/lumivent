@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/i18n/app_strings.dart';
 import '../../../core/ui/lumivent_colors.dart';
+import '../../../core/ui/status_tone.dart';
 import 'view_models/device_output_phase.dart';
 
 /// Short label shown next to the status icon, or `null` when there is nothing
@@ -28,20 +29,23 @@ String? outputPhaseHint(AppStrings strings, DeviceOutputPhase phase) =>
       _ => null,
     };
 
-Color outputPhaseColor(LumiventColors colors, DeviceOutputPhase phase) =>
-    switch (phase) {
-      DeviceOutputPhase.waiting ||
-      DeviceOutputPhase.unsupported => colors.muted,
-      DeviceOutputPhase.unavailable => colors.danger,
-      DeviceOutputPhase.pending => colors.warn,
-      DeviceOutputPhase.sent => colors.ok,
-    };
+StatusTone outputPhaseTone(DeviceOutputPhase phase) => switch (phase) {
+  DeviceOutputPhase.waiting ||
+  DeviceOutputPhase.unsupported => StatusTone.neutral,
+  DeviceOutputPhase.unavailable => StatusTone.danger,
+  DeviceOutputPhase.pending => StatusTone.warn,
+  DeviceOutputPhase.sent => StatusTone.ok,
+};
 
-/// Icon that repeats the phase so color is never the only signal.
+Color outputPhaseColor(LumiventColors colors, DeviceOutputPhase phase) =>
+    outputPhaseTone(phase).color(colors);
+
+/// Icon that repeats the phase so color is never the only signal. Phases that
+/// are a process (waiting, pending) or a limit (unsupported) keep their own.
 IconData outputPhaseIcon(DeviceOutputPhase phase) => switch (phase) {
   DeviceOutputPhase.waiting => Icons.hourglass_empty,
   DeviceOutputPhase.unsupported => Icons.block,
-  DeviceOutputPhase.unavailable => Icons.error_outline,
   DeviceOutputPhase.pending => Icons.sync,
-  DeviceOutputPhase.sent => Icons.check_circle_outline,
+  DeviceOutputPhase.unavailable ||
+  DeviceOutputPhase.sent => outputPhaseTone(phase).icon,
 };

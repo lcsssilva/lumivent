@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lumivent/core/i18n/app_strings.dart';
 import 'package:lumivent/features/dashboard/presentation/view_models/dashboard_lighting_ui_state.dart';
 import 'package:lumivent/features/dashboard/presentation/view_models/dashboard_storage_ui_state.dart';
-import 'package:lumivent/features/dashboard/presentation/view_models/dashboard_tone.dart';
+import 'package:lumivent/core/ui/status_tone.dart';
 import 'package:lumivent/features/monitoring/monitoring.dart';
 import 'package:lumivent/features/preferences/preferences.dart';
 
@@ -57,15 +57,12 @@ void main() {
     });
 
     test('tone: off is muted, an unavailable output a warning', () {
-      expect(_lighting().tone, DashboardTone.normal);
-      expect(_lighting(argbOff: true).tone, DashboardTone.muted);
-      expect(
-        _lighting(available: 5, unavailable: 1).tone,
-        DashboardTone.warning,
-      );
+      expect(_lighting().tone, StatusTone.ok);
+      expect(_lighting(argbOff: true).tone, StatusTone.neutral);
+      expect(_lighting(available: 5, unavailable: 1).tone, StatusTone.warn);
       expect(
         _lighting(argbOff: true, available: 5, unavailable: 1).tone,
-        DashboardTone.muted,
+        StatusTone.neutral,
       );
     });
 
@@ -144,13 +141,13 @@ void main() {
     });
 
     test('tone maps health, and stale is muted', () {
-      expect(_storage().tone, DashboardTone.normal);
-      expect(_storage(worst: null).tone, DashboardTone.normal);
-      expect(_storage(worst: SsdHealth.caution).tone, DashboardTone.warning);
-      expect(_storage(worst: SsdHealth.bad).tone, DashboardTone.danger);
+      expect(_storage().tone, StatusTone.ok);
+      expect(_storage(worst: null).tone, StatusTone.ok);
+      expect(_storage(worst: SsdHealth.caution).tone, StatusTone.warn);
+      expect(_storage(worst: SsdHealth.bad).tone, StatusTone.danger);
       expect(
         _storage(stale: true, worst: SsdHealth.bad).tone,
-        DashboardTone.muted,
+        StatusTone.neutral,
       );
     });
 

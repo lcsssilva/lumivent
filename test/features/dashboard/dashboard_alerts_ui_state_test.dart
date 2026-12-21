@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumivent/features/alerts/domain/alert_kind.dart';
 import 'package:lumivent/features/dashboard/presentation/view_models/dashboard_alerts_ui_state.dart';
-import 'package:lumivent/features/dashboard/presentation/view_models/dashboard_tone.dart';
+import 'package:lumivent/core/ui/status_tone.dart';
 
 import '../../support/sample_alert.dart';
 
@@ -9,18 +9,15 @@ void main() {
   test('tone follows off, no alerts, and active alerts', () {
     expect(
       const DashboardAlertsUiState(enabled: false).tone,
-      DashboardTone.muted,
+      StatusTone.neutral,
     );
-    expect(
-      const DashboardAlertsUiState(enabled: true).tone,
-      DashboardTone.normal,
-    );
+    expect(const DashboardAlertsUiState(enabled: true).tone, StatusTone.ok);
     expect(
       DashboardAlertsUiState(
         enabled: true,
         alerts: [sampleAlert(AlertKind.telemetryStalled)],
       ).tone,
-      DashboardTone.danger,
+      StatusTone.danger,
     );
   });
 

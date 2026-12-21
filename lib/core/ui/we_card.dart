@@ -33,10 +33,9 @@ class WeCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   title!,
-                  style: TextStyle(
-                    fontSize: flat ? 13.5 : 15,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: flat
+                      ? Theme.of(context).textTheme.titleSmall
+                      : Theme.of(context).textTheme.titleMedium,
                 ),
               ),
               ?trailing,

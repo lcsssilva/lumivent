@@ -33,14 +33,14 @@ class FanReadOnlyRow extends StatelessWidget {
               child: Text(
                 fan.label(strings),
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: colors.muted, fontSize: 13),
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(color: colors.muted),
               ),
             ),
             Text(
               fan.text(strings, unit),
               key: ValueKey('read-only-${fan.metricId}'),
-              style: TextStyle(
-                fontSize: 14,
+              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                 fontWeight: FontWeight.w600,
                 color: fan.isFault ? colors.warn : colors.text,
               ),

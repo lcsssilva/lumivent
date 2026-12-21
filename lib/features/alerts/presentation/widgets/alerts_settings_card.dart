@@ -85,7 +85,8 @@ class AlertsSettingsCard extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: Text(
               s.limitHint,
-              style: TextStyle(color: context.colors.muted, fontSize: 12.5),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: context.colors.muted),
             ),
           ),
           divider,

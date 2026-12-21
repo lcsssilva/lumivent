@@ -42,7 +42,8 @@ class SsdSection extends StatelessWidget {
           ? null
           : Text(
               s.ssdRefreshedAt(_hms(readAt)),
-              style: TextStyle(color: context.colors.muted, fontSize: 12),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: context.colors.muted),
             ),
       child: switch (ssds) {
         null => NoReading(s.readingSsds),

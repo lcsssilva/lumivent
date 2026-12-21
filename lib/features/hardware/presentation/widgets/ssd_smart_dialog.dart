@@ -65,22 +65,17 @@ Future<void> showSmartDetails(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 560, maxHeight: 640),
         child: Padding(
-          padding: const EdgeInsets.all(WeSizes.unit * 3),
+          padding: const EdgeInsets.all(WeSizes.unit * 2),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                ssd.model,
-                style: const TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 2),
+              Text(ssd.model, style: Theme.of(context).textTheme.titleLarge),
+              const SizedBox(height: WeSizes.tight),
               Text(
                 '${ssd.controller} · ${s.smartDialogSubtitle}',
-                style: TextStyle(color: context.colors.muted, fontSize: 12.5),
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: context.colors.muted),
               ),
               const SizedBox(height: WeSizes.unit * 2),
               Flexible(
@@ -93,8 +88,8 @@ Future<void> showSmartDetails(
                               ? context.colors.surface2.withValues(alpha: .5)
                               : null,
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 8,
+                            horizontal: WeSizes.unit * 1.5,
+                            vertical: WeSizes.unit,
                           ),
                           child: Row(
                             children: [

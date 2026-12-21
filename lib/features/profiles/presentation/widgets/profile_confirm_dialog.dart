@@ -50,7 +50,8 @@ class ProfileConfirmDialog extends StatelessWidget {
                 padding: const EdgeInsets.only(top: WeSizes.unit * 1.5),
                 child: Text(
                   note!,
-                  style: TextStyle(color: context.colors.muted, fontSize: 12.5),
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: context.colors.muted),
                 ),
               ),
           ],

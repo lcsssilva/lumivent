@@ -84,7 +84,12 @@ class EffectCard extends StatelessWidget {
           ),
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
+              padding: const EdgeInsets.fromLTRB(
+                WeSizes.unit * 1.5,
+                WeSizes.unit,
+                WeSizes.unit * 1.5,
+                WeSizes.unit,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -92,12 +97,10 @@ class EffectCard extends StatelessWidget {
                     effect.title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 14,
-                    ),
+                    style: Theme.of(context).textTheme.bodyLarge
+                        ?.copyWith(fontWeight: FontWeight.w600),
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: WeSizes.tight),
                   Text(
                     effect.publisher ??
                         switch (effect.origin) {
@@ -109,9 +112,10 @@ class EffectCard extends StatelessWidget {
                         },
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: context.colors.muted, fontSize: 12),
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(color: context.colors.muted),
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: WeSizes.unit / 2),
                   SizedBox(
                     height: 22,
                     child: ListView(
@@ -119,14 +123,16 @@ class EffectCard extends StatelessWidget {
                       children: [
                         for (final tag in effect.tags.take(4))
                           Padding(
-                            padding: const EdgeInsets.only(right: 4),
+                            padding: const EdgeInsets.only(
+                              right: WeSizes.unit / 2,
+                            ),
                             child: EffectTag(text: tag),
                           ),
                       ],
                     ),
                   ),
                   if (!effect.canRun) ...[
-                    const SizedBox(height: 4),
+                    const SizedBox(height: WeSizes.unit / 2),
                     Text(
                       explore.requires(
                         [
@@ -136,10 +142,8 @@ class EffectCard extends StatelessWidget {
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: context.colors.danger,
-                        fontSize: 11,
-                      ),
+                      style: Theme.of(context).textTheme.labelSmall
+                          ?.copyWith(color: context.colors.danger),
                     ),
                   ],
                   const Spacer(),
@@ -151,24 +155,27 @@ class EffectCard extends StatelessWidget {
                                 onPressed: null,
                                 icon: const Icon(
                                   Icons.check_circle_outline,
-                                  size: 16,
+                                  size: WeSizes.iconSmall,
                                 ),
                                 label: Text(explore.applied),
                               )
                             : FilledButton.tonalIcon(
                                 onPressed: onApply,
-                                icon: const Icon(Icons.play_arrow, size: 18),
+                                icon: const Icon(
+                                  Icons.play_arrow,
+                                  size: WeSizes.iconMedium,
+                                ),
                                 label: Text(explore.apply),
                               ),
                       ),
-                      const SizedBox(width: 4),
+                      const SizedBox(width: WeSizes.unit / 2),
                       IconButton(
                         key: ValueKey('remove-${effect.id}'),
                         onPressed: onRemove,
                         tooltip: explore.removeFromLibrary,
                         icon: Icon(
                           Icons.delete_outline,
-                          size: 18,
+                          size: WeSizes.iconMedium,
                           color: context.colors.muted,
                         ),
                       ),

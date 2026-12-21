@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/ui/status_tone.dart';
 import '../../../../core/i18n/app_strings_scope.dart';
 import '../../../../core/ui/lumivent_colors.dart';
 import '../../../../core/ui/we_sizes.dart';
@@ -73,24 +74,22 @@ class FanGroupTile extends StatelessWidget {
                       Tooltip(
                         message: strings.fans.noTemperatureSafeSpeed,
                         child: Icon(
-                          Icons.warning_amber_rounded,
+                          StatusTone.warn.icon,
                           key: ValueKey('group-failsafe-${config.group}'),
-                          size: 16,
-                          color: context.colors.warn,
+                          size: WeSizes.iconSmall,
+                          color: StatusTone.warn.color(context.colors),
                         ),
                       ),
-                      const SizedBox(width: 6),
+                      const SizedBox(width: WeSizes.unit / 2),
                     ],
                     Text(
                       '${config.size.diameterMm} mm',
-                      style: TextStyle(
-                        color: context.colors.muted,
-                        fontSize: 12,
-                      ),
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(color: context.colors.muted),
                     ),
                   ],
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: WeSizes.unit / 2),
                 Opacity(
                   opacity: stale ? .5 : 1,
                   child: Text(
@@ -99,9 +98,7 @@ class FanGroupTile extends StatelessWidget {
                         : hasFan
                         ? '${strings.grouped((rpm ?? 0).round())} RPM'
                         : strings.fans.noFan,
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w600,
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       color: invalid
                           ? context.colors.warn
                           : hasFan

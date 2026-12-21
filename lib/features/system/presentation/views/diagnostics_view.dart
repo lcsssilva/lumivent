@@ -22,7 +22,7 @@ class DiagnosticsView extends ConsumerWidget {
     final strings = context.strings;
     const gap = SizedBox(height: WeSizes.unit * 2);
     return ListView(
-      padding: const EdgeInsets.all(WeSizes.unit * 3),
+      padding: const EdgeInsets.all(WeSizes.unit * 2),
       children: [
         Center(
           child: ConstrainedBox(

@@ -46,7 +46,7 @@ class ProfileTile extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: WeSizes.tight),
                 Wrap(
                   spacing: WeSizes.unit,
                   runSpacing: 4,
@@ -54,7 +54,8 @@ class ProfileTile extends StatelessWidget {
                   children: [
                     Text(
                       strings.profiles.savedOn(formatSavedAt(savedAt)),
-                      style: TextStyle(color: colors.muted, fontSize: 12.5),
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(color: colors.muted),
                     ),
                     if (matches)
                       StatusPill(

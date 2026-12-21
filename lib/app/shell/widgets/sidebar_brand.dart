@@ -11,7 +11,7 @@ class SidebarBrand extends StatelessWidget {
     height: WeSizes.topbarHeight,
     child: Row(
       children: [
-        const SizedBox(width: 6),
+        const SizedBox(width: WeSizes.unit / 2),
         Transform.rotate(
           angle: .785398,
           child: Container(
@@ -25,10 +25,11 @@ class SidebarBrand extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(width: 14),
-        const Text(
+        const SizedBox(width: WeSizes.unit * 1.5),
+        Text(
           'Lumivent',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+          style: Theme.of(context).textTheme.titleMedium
+              ?.copyWith(fontWeight: FontWeight.w700),
         ),
       ],
     ),

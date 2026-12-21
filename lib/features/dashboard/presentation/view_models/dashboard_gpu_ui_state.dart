@@ -5,7 +5,7 @@ import '../../../monitoring/monitoring.dart'
     show MetricUnit, dash, formatGiB, formatMetric, formatTemp;
 import '../../../preferences/preferences.dart' show TemperatureUnit;
 import 'dashboard_reading_ui_state.dart';
-import 'dashboard_tone.dart';
+import '../../../../core/ui/status_tone.dart';
 
 /// GPU card: junction temperature with its history, usage, memory in use, and
 /// power. The GPU fan belongs to the cooling card.
@@ -35,11 +35,11 @@ class DashboardGpuUiState {
   final DashboardReadingUiState vramUsed;
   final DashboardReadingUiState vramTotal;
 
-  DashboardTone get tone => stale
-      ? DashboardTone.muted
+  StatusTone get tone => stale
+      ? StatusTone.neutral
       : junction.invalid
-      ? DashboardTone.warning
-      : DashboardTone.normal;
+      ? StatusTone.warn
+      : StatusTone.ok;
 
   String junctionText(AppStrings strings) =>
       junction.text(strings, (v) => formatTemp(v, unit));

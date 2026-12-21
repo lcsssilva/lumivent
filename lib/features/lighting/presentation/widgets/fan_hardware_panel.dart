@@ -17,6 +17,7 @@ import 'panel_slider.dart';
 import 'panel_row.dart';
 import 'panel_dropdown.dart';
 import 'color_swatch_button.dart';
+import '../../../../core/ui/we_sizes.dart';
 
 class FanHardwarePanel extends StatelessWidget {
   const FanHardwarePanel({
@@ -92,11 +93,17 @@ class FanHardwarePanel extends StatelessWidget {
             segments: [
               ButtonSegment(
                 value: Alv2Scope.whole,
-                label: Text(l.wholeFan, style: const TextStyle(fontSize: 12)),
+                label: Text(
+                  l.wholeFan,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
               ),
               ButtonSegment(
                 value: Alv2Scope.innerOuter,
-                label: Text(l.innerOuter, style: const TextStyle(fontSize: 12)),
+                label: Text(
+                  l.innerOuter,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
               ),
             ],
             selected: {hw.scope},
@@ -111,7 +118,7 @@ class FanHardwarePanel extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: WeSizes.unit),
           PanelRow(
             label: l.mode,
             control: PanelDropdown<String>(
@@ -124,10 +131,11 @@ class FanHardwarePanel extends StatelessWidget {
           ),
           if (cfg.alv2Merge)
             Padding(
-              padding: const EdgeInsets.only(bottom: 4),
+              padding: const EdgeInsets.only(bottom: WeSizes.unit / 2),
               child: Text(
                 l.mergeActive,
-                style: TextStyle(color: context.colors.warn, fontSize: 12),
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: context.colors.warn),
               ),
             ),
           ..._effectControls(strings, mode, hw, setHw, 'hw'),
@@ -192,13 +200,16 @@ class FanHardwarePanel extends StatelessWidget {
                           '${n + 1}. '
                           '${fanGroupName(strings, order[i], groupNames)}',
                           key: ValueKey('merge-order-${n + 1}'),
-                          style: const TextStyle(fontSize: 13),
+                          style: Theme.of(context).textTheme.bodyMedium,
                         ),
                         IconButton(
                           key: ValueKey('merge-up-${n + 1}'),
                           visualDensity: VisualDensity.compact,
                           tooltip: strings.common.before,
-                          icon: const Icon(Icons.arrow_upward, size: 18),
+                          icon: const Icon(
+                            Icons.arrow_upward,
+                            size: WeSizes.iconMedium,
+                          ),
                           onPressed: n > 0
                               ? () => onEdit(
                                   (c) =>
@@ -210,7 +221,10 @@ class FanHardwarePanel extends StatelessWidget {
                           key: ValueKey('merge-down-${n + 1}'),
                           visualDensity: VisualDensity.compact,
                           tooltip: strings.common.after,
-                          icon: const Icon(Icons.arrow_downward, size: 18),
+                          icon: const Icon(
+                            Icons.arrow_downward,
+                            size: WeSizes.iconMedium,
+                          ),
                           onPressed: n < path.length - 1
                               ? () => onEdit(
                                   (c) =>
@@ -224,10 +238,11 @@ class FanHardwarePanel extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.only(bottom: 4),
+              padding: const EdgeInsets.only(bottom: WeSizes.unit / 2),
               child: Text(
                 l.mergeShared,
-                style: TextStyle(color: context.colors.warn, fontSize: 12),
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: context.colors.warn),
               ),
             ),
             ..._effectControls(strings, mergeMode, merge, setMerge, 'merge'),

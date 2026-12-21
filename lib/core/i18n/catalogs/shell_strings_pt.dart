@@ -137,8 +137,4 @@ class ShellStringsPt extends ShellStrings {
   String fanPortAmbiguous(int port) =>
       'Fans encontradas na porta $port do hub, mas mais de uma porta parou de '
       'girar: confira as configurações dela em Iluminação e Fans.';
-  @override
-  String get underConstruction => 'Em construção';
-  @override
-  String phase(int phase) => 'Fase $phase';
 }

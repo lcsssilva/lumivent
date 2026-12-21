@@ -4,7 +4,7 @@ import '../../../../core/i18n/app_strings.dart';
 import '../../../monitoring/monitoring.dart' show dash, formatGiB, formatTemp;
 import '../../../preferences/preferences.dart' show TemperatureUnit;
 import 'dashboard_reading_ui_state.dart';
-import 'dashboard_tone.dart';
+import '../../../../core/ui/status_tone.dart';
 
 /// Memory card: RAM in use and, when the modules report it, their temperature.
 class DashboardMemoryUiState {
@@ -27,11 +27,11 @@ class DashboardMemoryUiState {
   /// Temperature of each module that has ever reported one.
   final List<DashboardReadingUiState> dimmTemps;
 
-  DashboardTone get tone => stale
-      ? DashboardTone.muted
+  StatusTone get tone => stale
+      ? StatusTone.neutral
       : used.invalid || total.invalid
-      ? DashboardTone.warning
-      : DashboardTone.normal;
+      ? StatusTone.warn
+      : StatusTone.ok;
 
   /// Share of the memory in use, 0–100; `null` without both readings.
   double? get percent {

@@ -45,14 +45,17 @@ class HardwareDetailView extends StatelessWidget {
         // the page.
         return SizedBox.expand(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(WeSizes.unit * 3),
+            padding: const EdgeInsets.all(WeSizes.unit * 2),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Align(
                   alignment: Alignment.centerLeft,
                   child: TextButton.icon(
-                    icon: const Icon(Icons.arrow_back, size: 18),
+                    icon: const Icon(
+                      Icons.arrow_back,
+                      size: WeSizes.iconMedium,
+                    ),
                     label: Text(context.strings.hardware.back),
                     onPressed: onBack,
                   ),

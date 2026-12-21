@@ -12,9 +12,8 @@ class HardwareSubtitle extends StatelessWidget {
     padding: const EdgeInsets.only(bottom: WeSizes.unit * 1.5),
     child: Text(
       text.toUpperCase(),
-      style: TextStyle(
+      style: Theme.of(context).textTheme.labelSmall?.copyWith(
         color: context.colors.muted,
-        fontSize: 11,
         fontWeight: FontWeight.w600,
         letterSpacing: .6,
       ),

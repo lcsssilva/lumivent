@@ -2,14 +2,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/i18n/app_strings_scope.dart';
 import '../../../../core/ui/lumivent_colors.dart';
+import '../../../../core/ui/status_tone.dart';
 import '../../../../core/ui/sparkline.dart';
 import '../../../../core/ui/we_sizes.dart';
-import '../dashboard_tone_color.dart';
 import '../view_models/dashboard_cpu_ui_state.dart';
 import 'dashboard_card.dart';
 import 'dashboard_headline.dart';
 import 'dashboard_note.dart';
-import 'dashboard_stat.dart';
+import '../../../../core/ui/stat_value.dart';
 
 /// CPU summary: Tctl temperature and history, usage, and average clock.
 class DashboardCpuCard extends StatelessWidget {
@@ -21,11 +21,7 @@ class DashboardCpuCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = context.strings;
-    final color = toneColor(
-      cpu.tone,
-      context.colors,
-      normal: context.colors.accent,
-    );
+    final color = cpu.tone.color(context.colors, ok: context.colors.accent);
     return DashboardCard(
       title: 'CPU',
       icon: Icons.memory_outlined,
@@ -47,13 +43,13 @@ class DashboardCpuCard extends StatelessWidget {
                 Row(
                   children: [
                     Expanded(
-                      child: DashboardStat(
+                      child: StatValue(
                         label: strings.monitoring.usage,
                         value: cpu.usageText(strings),
                       ),
                     ),
                     Expanded(
-                      child: DashboardStat(
+                      child: StatValue(
                         label: strings.monitoring.averageClock,
                         value: cpu.clockText(strings),
                       ),

@@ -46,7 +46,7 @@ class _BootstrapFailureAppState extends State<BootstrapFailureApp> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 600),
             child: Padding(
-              padding: const EdgeInsets.all(32),
+              padding: const EdgeInsets.all(WeSizes.unit * 4),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -57,17 +57,17 @@ class _BootstrapFailureAppState extends State<BootstrapFailureApp> {
                       style: Theme.of(context).textTheme.headlineSmall,
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: WeSizes.unit * 2),
                   Text(s.startupFailedHint),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: WeSizes.unit * 1.5),
                   SelectableText('${widget.error}'),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: WeSizes.unit * 2),
                   Text(s.configurationAt(widget.configDir.path)),
                   if (_openError case final error?) ...[
-                    const SizedBox(height: 8),
+                    const SizedBox(height: WeSizes.unit),
                     SelectableText(s.openFolderFailed(error)),
                   ],
-                  const SizedBox(height: 20),
+                  const SizedBox(height: WeSizes.unit * 2.5),
                   FilledButton(
                     onPressed: _openConfigFolder,
                     child: Text(s.openConfigurationFolder),

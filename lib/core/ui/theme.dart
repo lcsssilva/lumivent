@@ -61,6 +61,7 @@ ThemeData buildTheme(Brightness brightness) {
     visualDensity: VisualDensity.standard,
     extensions: [c],
   );
+  final text = _textTheme(base.textTheme, c);
   final shape = RoundedRectangleBorder(
     borderRadius: BorderRadius.circular(WeSizes.radius),
   );
@@ -79,7 +80,7 @@ ThemeData buildTheme(Brightness brightness) {
     ),
   );
   return base.copyWith(
-    textTheme: base.textTheme.apply(bodyColor: c.text, displayColor: c.text),
+    textTheme: text,
     dividerTheme: DividerThemeData(color: c.border, thickness: 1, space: 1),
     cardTheme: CardThemeData(
       color: c.surface,
@@ -98,7 +99,7 @@ ThemeData buildTheme(Brightness brightness) {
     ),
     snackBarTheme: SnackBarThemeData(
       backgroundColor: c.surface2,
-      contentTextStyle: TextStyle(color: c.text, fontSize: 13),
+      contentTextStyle: text.bodyMedium,
       actionTextColor: c.accentHover,
       behavior: SnackBarBehavior.floating,
       elevation: 0,
@@ -110,14 +111,14 @@ ThemeData buildTheme(Brightness brightness) {
         border: Border.all(color: c.border),
         borderRadius: BorderRadius.circular(8),
       ),
-      textStyle: TextStyle(color: c.text, fontSize: 12),
+      textStyle: text.bodySmall,
     ),
     popupMenuTheme: PopupMenuThemeData(
       color: c.surface2,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       shape: popupShape,
-      textStyle: TextStyle(color: c.text, fontSize: 13),
+      textStyle: text.bodyMedium,
     ),
     menuTheme: MenuThemeData(style: menuStyle),
     dropdownMenuTheme: DropdownMenuThemeData(
@@ -227,6 +228,48 @@ ThemeData buildTheme(Brightness brightness) {
       ),
     ),
   );
+}
+
+/// The type scale of the app: Inter, mapped to the Material roles. Widgets ask
+/// for a role (`Theme.of(context).textTheme.bodySmall`) and vary it with
+/// `copyWith(color: ...)`; no widget picks a font size. Every role keeps the
+/// primary text color; muted text is a `copyWith` at the call site.
+///
+/// | Role | Size | Weight | Use |
+/// |---|---|---|---|
+/// | `displaySmall` | 40 | 600 | placeholder initial of an effect |
+/// | `headlineSmall` | 28 | 600 | hero readings |
+/// | `titleLarge` | 18 | 600 | page headings, dialog titles |
+/// | `titleMedium` | 15 | 600 | card titles, row titles |
+/// | `titleSmall` | 13.5 | 600 | nested section titles |
+/// | `bodyLarge` | 14 | 400 | values and emphasized body |
+/// | `bodyMedium` | 13 | 400 | default body |
+/// | `bodySmall` | 12.5 | 400 | secondary and muted prose |
+/// | `labelMedium` | 12 | 500 | labels and pills |
+/// | `labelSmall` | 11 | 400 | captions |
+TextTheme _textTheme(TextTheme base, LumiventColors c) {
+  TextStyle style(double size, FontWeight weight) => TextStyle(
+    fontFamily: 'Inter',
+    fontSize: size,
+    fontWeight: weight,
+    height: 1.4,
+    letterSpacing: 0,
+    color: c.text,
+  );
+  return base
+      .copyWith(
+        displaySmall: style(40, FontWeight.w600),
+        headlineSmall: style(28, FontWeight.w600),
+        titleLarge: style(18, FontWeight.w600),
+        titleMedium: style(15, FontWeight.w600),
+        titleSmall: style(13.5, FontWeight.w600),
+        bodyLarge: style(14, FontWeight.w400),
+        bodyMedium: style(13, FontWeight.w400),
+        bodySmall: style(12.5, FontWeight.w400),
+        labelMedium: style(12, FontWeight.w500),
+        labelSmall: style(11, FontWeight.w400),
+      )
+      .apply(bodyColor: c.text, displayColor: c.text);
 }
 
 InputDecorationThemeData _inputDecoration(LumiventColors c) =>

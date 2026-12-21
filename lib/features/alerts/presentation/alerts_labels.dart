@@ -5,18 +5,18 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/i18n/app_strings.dart';
 import '../../../core/ui/lumivent_colors.dart';
+import '../../../core/ui/status_tone.dart';
 import '../domain/alert_severity.dart';
 
-IconData severityIcon(AlertSeverity severity) => switch (severity) {
-  AlertSeverity.critical => Icons.error_outline,
-  AlertSeverity.warning => Icons.warning_amber_rounded,
+StatusTone severityTone(AlertSeverity severity) => switch (severity) {
+  AlertSeverity.critical => StatusTone.danger,
+  AlertSeverity.warning => StatusTone.warn,
 };
 
+IconData severityIcon(AlertSeverity severity) => severityTone(severity).icon;
+
 Color severityColor(AlertSeverity severity, LumiventColors colors) =>
-    switch (severity) {
-      AlertSeverity.critical => colors.danger,
-      AlertSeverity.warning => colors.warn,
-    };
+    severityTone(severity).color(colors);
 
 String severityLabel(AlertSeverity severity, AppStrings strings) =>
     switch (severity) {

@@ -1,5 +1,5 @@
 import '../../../../core/i18n/app_strings.dart';
-import 'dashboard_tone.dart';
+import '../../../../core/ui/status_tone.dart';
 
 /// The overview strip: whether the sensors are live and how many detected
 /// devices have a problem.
@@ -31,14 +31,14 @@ class DashboardStatusUiState {
   /// No sample yet.
   bool get loading => !hasSample;
 
-  DashboardTone get sensorsTone =>
-      !hasSample || stale ? DashboardTone.muted : DashboardTone.normal;
+  StatusTone get sensorsTone =>
+      !hasSample || stale ? StatusTone.neutral : StatusTone.ok;
 
-  DashboardTone get devicesTone => !devicesKnown || deviceCount == 0
-      ? DashboardTone.muted
+  StatusTone get devicesTone => !devicesKnown || deviceCount == 0
+      ? StatusTone.neutral
       : problemCount > 0
-      ? DashboardTone.warning
-      : DashboardTone.normal;
+      ? StatusTone.warn
+      : StatusTone.ok;
 
   String sensorsText(AppStrings strings) => !hasSample
       ? strings.dashboard.waitingFirstReading

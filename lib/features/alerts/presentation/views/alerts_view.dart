@@ -23,7 +23,7 @@ class AlertsView extends ConsumerWidget {
     final viewModel = ref.read(alertsViewModelProvider.notifier);
     const gap = SizedBox(height: WeSizes.unit * 2);
     return ListView(
-      padding: const EdgeInsets.all(WeSizes.unit * 3),
+      padding: const EdgeInsets.all(WeSizes.unit * 2),
       children: [
         Center(
           child: ConstrainedBox(

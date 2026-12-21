@@ -51,13 +51,11 @@ class SsdRow extends StatelessWidget {
                       ssd.model,
                       style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: WeSizes.tight),
                     Text(
                       ident,
-                      style: TextStyle(
-                        color: context.colors.muted,
-                        fontSize: 12.5,
-                      ),
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(color: context.colors.muted),
                     ),
                   ],
                 ),
@@ -163,16 +161,14 @@ class SsdRow extends StatelessWidget {
       children: [
         Text(
           label,
-          style: TextStyle(color: context.colors.muted, fontSize: 12),
+          style: Theme.of(context).textTheme.bodySmall
+              ?.copyWith(color: context.colors.muted),
         ),
-        const SizedBox(height: 2),
+        const SizedBox(height: WeSizes.tight),
         Text(
           value,
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            color: color,
-          ),
+          style: Theme.of(context).textTheme.bodyLarge
+              ?.copyWith(fontWeight: FontWeight.w600, color: color),
         ),
       ],
     ),

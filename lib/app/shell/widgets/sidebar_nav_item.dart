@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/i18n/app_strings_scope.dart';
 import '../../../core/ui/lumivent_colors.dart';
 import '../../navigation/app_route.dart';
+import '../../../core/ui/we_sizes.dart';
 
 class SidebarNavItem extends StatelessWidget {
   const SidebarNavItem({
@@ -23,7 +24,7 @@ class SidebarNavItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final fg = selected ? context.colors.text : context.colors.muted;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
+      padding: const EdgeInsets.only(bottom: WeSizes.unit / 2),
       child: Material(
         color: selected ? context.colors.surface2 : Colors.transparent,
         borderRadius: BorderRadius.circular(8),
@@ -33,7 +34,7 @@ class SidebarNavItem extends StatelessWidget {
           onTap: onTap,
           child: Container(
             height: 40,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
+            padding: const EdgeInsets.symmetric(horizontal: WeSizes.unit * 1.5),
             decoration: selected
                 ? BoxDecoration(
                     border: Border(
@@ -45,10 +46,10 @@ class SidebarNavItem extends StatelessWidget {
               children: [
                 Icon(
                   route.icon,
-                  size: 20,
+                  size: WeSizes.iconLarge,
                   color: selected ? context.colors.accentHover : fg,
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: WeSizes.unit * 1.5),
                 Expanded(
                   child: Text(
                     route.label(context.strings),
@@ -60,14 +61,14 @@ class SidebarNavItem extends StatelessWidget {
                   ),
                 ),
                 if (badgeCount != null) ...[
-                  const SizedBox(width: 8),
+                  const SizedBox(width: WeSizes.unit),
                   Semantics(
                     label: context.strings.alerts.activeCount(badgeCount!),
                     child: ExcludeSemantics(
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 7,
-                          vertical: 2,
+                          horizontal: WeSizes.unit,
+                          vertical: WeSizes.tight,
                         ),
                         decoration: BoxDecoration(
                           color: context.colors.danger.withValues(alpha: .15),
@@ -75,11 +76,11 @@ class SidebarNavItem extends StatelessWidget {
                         ),
                         child: Text(
                           '$badgeCount',
-                          style: TextStyle(
-                            color: context.colors.danger,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style: Theme.of(context).textTheme.labelSmall
+                              ?.copyWith(
+                                color: context.colors.danger,
+                                fontWeight: FontWeight.w600,
+                              ),
                         ),
                       ),
                     ),

@@ -12,6 +12,7 @@ import '../../domain/config/lighting_config.dart';
 import '../lighting_labels.dart';
 import 'effect_support_line.dart';
 import 'html_effect_controls.dart';
+import '../../../../core/ui/we_sizes.dart';
 
 /// Controls of an installed HTML effect, generated from its metadata.
 class HtmlEffectPanel extends StatelessWidget {
@@ -60,24 +61,26 @@ class HtmlEffectPanel extends StatelessWidget {
             children: [
               EffectSupportLine(effect: effect),
               if (status.effectId == effectId && status.issue != null) ...[
-                const SizedBox(height: 8),
+                const SizedBox(height: WeSizes.unit),
                 Text(
                   _htmlIssue(strings, status),
                   key: const ValueKey('html-effect-status'),
-                  style: TextStyle(color: context.colors.warn, fontSize: 12),
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: context.colors.warn),
                 ),
               ],
               if (status.effectId == effectId && status.running) ...[
-                const SizedBox(height: 8),
+                const SizedBox(height: WeSizes.unit),
                 Text(
                   l.htmlStats(
                     strings.decimal(status.fps, 0),
                     strings.decimal(status.frameMs, 1),
                   ),
-                  style: TextStyle(color: context.colors.muted, fontSize: 12),
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: context.colors.muted),
                 ),
               ],
-              const SizedBox(height: 8),
+              const SizedBox(height: WeSizes.unit),
               HtmlEffectControls(
                 effect: effect,
                 config: config,

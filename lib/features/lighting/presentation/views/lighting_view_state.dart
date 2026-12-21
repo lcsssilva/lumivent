@@ -33,7 +33,10 @@ class _LightingViewState extends ConsumerState<LightingView>
     final l = context.strings.lighting;
     return Container(
       key: const ValueKey('argb-off-banner'),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+      padding: const EdgeInsets.symmetric(
+        horizontal: WeSizes.unit * 1.5,
+        vertical: WeSizes.unit / 2,
+      ),
       decoration: BoxDecoration(
         color: context.colors.warn.withValues(alpha: .1),
         border: Border.all(color: context.colors.warn.withValues(alpha: .4)),
@@ -41,8 +44,12 @@ class _LightingViewState extends ConsumerState<LightingView>
       ),
       child: Row(
         children: [
-          Icon(Icons.lightbulb_outline, size: 16, color: context.colors.warn),
-          const SizedBox(width: 8),
+          Icon(
+            Icons.lightbulb_outline,
+            size: WeSizes.iconSmall,
+            color: context.colors.warn,
+          ),
+          const SizedBox(width: WeSizes.unit),
           Expanded(child: Text(l.allArgbOff)),
           TextButton(
             key: const ValueKey('argb-on'),
@@ -58,7 +65,10 @@ class _LightingViewState extends ConsumerState<LightingView>
     final l = strings.lighting;
     const gap = WeSizes.unit * 2;
     return WeCard(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+      padding: const EdgeInsets.symmetric(
+        horizontal: WeSizes.unit * 2.5,
+        vertical: WeSizes.unit,
+      ),
       child: Column(
         children: [
           Row(
@@ -87,7 +97,7 @@ class _LightingViewState extends ConsumerState<LightingView>
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: WeSizes.unit),
               Switch(
                 key: const ValueKey('off-on-sleep'),
                 value: cfg.offOnSleep,
@@ -102,11 +112,11 @@ class _LightingViewState extends ConsumerState<LightingView>
                 message: l.hardwareEffectsHint,
                 child: Icon(
                   Icons.info_outline,
-                  size: 16,
+                  size: WeSizes.iconSmall,
                   color: context.colors.muted,
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: WeSizes.unit),
               Switch(
                 key: const ValueKey('auto-hardware'),
                 value: cfg.autoHardware,
@@ -136,7 +146,8 @@ class _LightingViewState extends ConsumerState<LightingView>
             key: const ValueKey('preview-note'),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(color: context.colors.muted, fontSize: 12),
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: context.colors.muted),
           ),
         ),
       ),
@@ -180,12 +191,10 @@ class _LightingViewState extends ConsumerState<LightingView>
                             children: [
                               Text(
                                 l.effectLibrary,
-                                style: TextStyle(
-                                  color: context.colors.muted,
-                                  fontSize: 12.5,
-                                ),
+                                style: Theme.of(context).textTheme.bodySmall
+                                    ?.copyWith(color: context.colors.muted),
                               ),
-                              const SizedBox(height: 8),
+                              const SizedBox(height: WeSizes.unit),
                               Wrap(
                                 spacing: 8,
                                 runSpacing: 8,
@@ -214,14 +223,12 @@ class _LightingViewState extends ConsumerState<LightingView>
                                 ],
                               ),
                               if (installed.isEmpty) ...[
-                                const SizedBox(height: 8),
+                                const SizedBox(height: WeSizes.unit),
                                 Text(
                                   l.importEffectsHint,
                                   key: const Key('no-installed-effects'),
-                                  style: TextStyle(
-                                    color: context.colors.muted,
-                                    fontSize: 12,
-                                  ),
+                                  style: Theme.of(context).textTheme.bodySmall
+                                      ?.copyWith(color: context.colors.muted),
                                 ),
                               ],
                             ],
@@ -257,7 +264,7 @@ class _LightingViewState extends ConsumerState<LightingView>
     const gap = WeSizes.unit * 2;
 
     return Padding(
-      padding: const EdgeInsets.all(WeSizes.unit * 3),
+      padding: const EdgeInsets.all(WeSizes.unit * 2),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

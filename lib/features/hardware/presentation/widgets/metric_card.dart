@@ -45,7 +45,11 @@ class MetricCard extends StatelessWidget {
     final present = series?.whereType<double>().toList() ?? const <double>[];
     return WeCard(
       title: title,
-      trailing: Icon(icon, size: 20, color: context.colors.muted),
+      trailing: Icon(
+        icon,
+        size: WeSizes.iconLarge,
+        color: context.colors.muted,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -56,11 +60,8 @@ class MetricCard extends StatelessWidget {
               children: [
                 Text(
                   headline!,
-                  style: const TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.w600,
-                    height: 1.1,
-                  ),
+                  style: Theme.of(context).textTheme.headlineSmall
+                      ?.copyWith(height: 1.1),
                 ),
                 if (caption != null) ...[
                   const SizedBox(width: WeSizes.unit),
@@ -68,10 +69,8 @@ class MetricCard extends StatelessWidget {
                     child: Text(
                       caption!,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: context.colors.muted,
-                        fontSize: 12.5,
-                      ),
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(color: context.colors.muted),
                     ),
                   ),
                 ],
@@ -86,7 +85,7 @@ class MetricCard extends StatelessWidget {
               max: seriesMax,
               color: color ?? context.colors.accent,
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: WeSizes.unit / 2),
             Text(
               present.isEmpty || seriesLabel == null
                   ? context.strings.monitoring.lastFiveMinutes
@@ -94,7 +93,8 @@ class MetricCard extends StatelessWidget {
                       seriesLabel!(present.reduce((a, b) => a < b ? a : b)),
                       seriesLabel!(present.reduce((a, b) => a > b ? a : b)),
                     ),
-              style: TextStyle(color: context.colors.muted, fontSize: 11.5),
+              style: Theme.of(context).textTheme.labelSmall
+                  ?.copyWith(color: context.colors.muted),
             ),
           ],
           if (stats.isNotEmpty) ...[

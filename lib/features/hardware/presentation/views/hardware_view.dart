@@ -27,7 +27,7 @@ class HardwareView extends StatelessWidget {
     // page.
     return SizedBox.expand(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(WeSizes.unit * 3),
+        padding: const EdgeInsets.all(WeSizes.unit * 2),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

@@ -2,13 +2,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/i18n/app_strings_scope.dart';
 import '../../../../core/ui/lumivent_colors.dart';
+import '../../../../core/ui/status_tone.dart';
 import '../../../../core/ui/status_pill.dart';
 import '../../../../core/ui/we_sizes.dart';
-import '../dashboard_tone_color.dart';
 import '../view_models/dashboard_lighting_ui_state.dart';
 import 'dashboard_card.dart';
 import 'dashboard_note.dart';
-import 'dashboard_stat.dart';
+import '../../../../core/ui/stat_value.dart';
 
 /// RGB summary: the active effect and how many lighting outputs work.
 class DashboardLightingCard extends StatelessWidget {
@@ -46,7 +46,7 @@ class DashboardLightingCard extends StatelessWidget {
             spacing: WeSizes.unit * 4,
             runSpacing: WeSizes.unit * 1.5,
             children: [
-              DashboardStat(
+              StatValue(
                 label: strings.dashboard.effect,
                 value: lighting.effectText(strings),
                 detail: strings.dashboard.brightnessValue(
@@ -54,13 +54,13 @@ class DashboardLightingCard extends StatelessWidget {
                 ),
               ),
               if (lighting.hasStatus && !lighting.empty)
-                DashboardStat(
+                StatValue(
                   label: strings.dashboard.outputs,
                   value: strings.dashboard.outputsAvailable(
                     lighting.available,
                     lighting.total,
                   ),
-                  color: toneColor(lighting.tone, colors, normal: colors.text),
+                  color: lighting.tone.color(colors, ok: colors.text),
                 ),
             ],
           ),

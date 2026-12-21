@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/i18n/app_strings_scope.dart';
 import '../../../../core/ui/lumivent_colors.dart';
+import '../../../../core/ui/we_sizes.dart';
 
 /// Global "ARGB" switch: off means all LEDs are off.
 class ArgbToggle extends StatelessWidget {
@@ -23,7 +24,10 @@ class ArgbToggle extends StatelessWidget {
         borderRadius: BorderRadius.circular(999),
         onTap: () => set(!off),
         child: Container(
-          padding: const EdgeInsets.only(left: 14, right: 4),
+          padding: const EdgeInsets.only(
+            left: WeSizes.unit * 1.5,
+            right: WeSizes.unit / 2,
+          ),
           height: 36,
           decoration: BoxDecoration(
             color: context.colors.surface,
@@ -35,19 +39,18 @@ class ArgbToggle extends StatelessWidget {
             children: [
               Icon(
                 off ? Icons.lightbulb_outline : Icons.lightbulb,
-                size: 16,
+                size: WeSizes.iconSmall,
                 color: off ? context.colors.muted : context.colors.accentHover,
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: WeSizes.unit),
               Text(
                 off ? l.argbOff : l.argb,
-                style: TextStyle(
-                  fontSize: 13,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   fontWeight: FontWeight.w500,
                   color: off ? context.colors.muted : context.colors.text,
                 ),
               ),
-              const SizedBox(width: 4),
+              const SizedBox(width: WeSizes.unit / 2),
               Transform.scale(
                 scale: .8,
                 child: Switch(value: !off, onChanged: (on) => set(!on)),

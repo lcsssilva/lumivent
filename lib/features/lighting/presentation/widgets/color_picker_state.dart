@@ -76,7 +76,7 @@ class _ColorPickerState extends State<ColorPicker> {
             );
           },
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: WeSizes.unit * 1.5),
         LayoutBuilder(
           builder: (context, box) {
             final size = Size(box.maxWidth, 16);
@@ -88,7 +88,7 @@ class _ColorPickerState extends State<ColorPicker> {
             );
           },
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: WeSizes.unit * 1.5),
         Row(
           children: [
             Container(
@@ -100,7 +100,7 @@ class _ColorPickerState extends State<ColorPicker> {
                 border: Border.all(color: context.colors.border),
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: WeSizes.unit * 1.5),
             Expanded(
               child: TextField(
                 key: const ValueKey('picker-hex'),
@@ -125,7 +125,7 @@ class _ColorPickerState extends State<ColorPicker> {
             ),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: WeSizes.unit * 1.5),
         Wrap(
           spacing: 6,
           runSpacing: 6,

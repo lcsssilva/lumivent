@@ -1,4 +1,5 @@
 import '../../../../core/i18n/app_strings.dart';
+import '../../../../core/ui/status_tone.dart';
 import '../../../devices/devices.dart' show DeviceCapability, DeviceInfo;
 import '../../../monitoring/monitoring.dart';
 import '../../../preferences/preferences.dart';
@@ -21,6 +22,7 @@ class FansUiState {
     required this.temperatureUnit,
     this.selectedGroup,
     this.hubDevice,
+    this.hubLost = false,
     this.stale = false,
   });
 
@@ -44,6 +46,10 @@ class FansUiState {
   /// The AL V2 hub in the last device scan; `null` before the first scan.
   final DeviceInfo? hubDevice;
 
+  /// The hub was connected earlier in this session and went away (see
+  /// `lostDevicesProvider`), as opposed to never having been found.
+  final bool hubLost;
+
   /// Sampling stopped: live readings are old, saved settings are not.
   final bool stale;
 
@@ -54,6 +60,7 @@ class FansUiState {
     temperatureUnit: temperatureUnit,
     selectedGroup: group,
     hubDevice: hubDevice,
+    hubLost: hubLost,
     stale: stale,
   );
 
@@ -95,6 +102,11 @@ class FansUiState {
 
   /// The hub is known to be unusable: show why and disable the controls.
   bool get hubUnusable => !hubControlsEnabled;
+
+  /// Tone of the unusable-hub banner: a lost hub is disconnected, any other
+  /// problem is a warning.
+  StatusTone get hubBannerTone =>
+      hubLost ? StatusTone.disconnected : StatusTone.warn;
 
   FanGroupStatus? _statusOf(int group) =>
       status?.groups.where((g) => g.group == group).firstOrNull;

@@ -12,6 +12,7 @@ import 'effect_panel.dart';
 import 'fan_hardware_panel.dart';
 import 'fixed_color_panel.dart';
 import 'gpu_hardware_panel.dart';
+import '../../../../core/ui/we_sizes.dart';
 
 class LightingModePanel extends StatelessWidget {
   const LightingModePanel({
@@ -46,7 +47,7 @@ class LightingModePanel extends StatelessWidget {
           status: ui.deviceStatus(sel),
           turnedOff: ui.isTurnedOff(sel),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: WeSizes.unit),
         _modePanel(sel, effect),
       ],
     );

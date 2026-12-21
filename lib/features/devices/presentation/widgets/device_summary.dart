@@ -6,6 +6,7 @@ import '../../../../core/ui/status_dot.dart';
 import '../../domain/device.dart';
 import '../device_status_ui.dart';
 import '../../domain/device_snapshot.dart';
+import '../../../../core/ui/we_sizes.dart';
 
 /// Compact device status (sidebar footer).
 class DeviceSummary extends StatelessWidget {
@@ -41,12 +42,16 @@ class DeviceSummary extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+          padding: const EdgeInsets.fromLTRB(
+            WeSizes.unit * 1.5,
+            0,
+            WeSizes.unit * 1.5,
+            WeSizes.unit,
+          ),
           child: Text(
             s.devicesHeader,
-            style: TextStyle(
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
               color: context.colors.muted,
-              fontSize: 11,
               fontWeight: FontWeight.w600,
               letterSpacing: .8,
             ),
@@ -57,22 +62,23 @@ class DeviceSummary extends StatelessWidget {
             message: status?.label(strings, lost: lost) ?? '',
             waitDuration: const Duration(milliseconds: 400),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+              padding: const EdgeInsets.symmetric(
+                horizontal: WeSizes.unit * 1.5,
+                vertical: WeSizes.unit / 2,
+              ),
               child: Row(
                 children: [
                   StatusDot(
                     status?.color(context.colors, lost: lost) ??
                         context.colors.muted,
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: WeSizes.unit),
                   Expanded(
                     child: Text(
                       label,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: context.colors.text,
-                      ),
+                      style: Theme.of(context).textTheme.bodyMedium
+                          ?.copyWith(color: context.colors.text),
                     ),
                   ),
                 ],

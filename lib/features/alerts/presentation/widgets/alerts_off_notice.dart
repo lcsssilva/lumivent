@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/i18n/app_strings_scope.dart';
 import '../../../../core/ui/lumivent_colors.dart';
 import '../../../../core/ui/we_card.dart';
+import '../../../../core/ui/we_sizes.dart';
 
 /// Says that alerts are off, so an empty list is not read as "all is well".
 class AlertsOffNotice extends StatelessWidget {
@@ -16,7 +17,7 @@ class AlertsOffNotice extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(Icons.notifications_off_outlined, color: context.colors.warn),
-          const SizedBox(width: 12),
+          const SizedBox(width: WeSizes.unit * 1.5),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -25,10 +26,11 @@ class AlertsOffNotice extends StatelessWidget {
                   s.offTitle,
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: WeSizes.tight),
                 Text(
                   s.offNotice,
-                  style: TextStyle(color: context.colors.muted, fontSize: 12.5),
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: context.colors.muted),
                 ),
               ],
             ),

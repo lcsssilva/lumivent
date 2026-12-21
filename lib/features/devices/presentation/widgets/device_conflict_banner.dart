@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/ui/status_tone.dart';
 import '../../../../core/i18n/app_strings_scope.dart';
 import '../../../../core/ui/lumivent_colors.dart';
 import '../../../../core/ui/we_sizes.dart';
@@ -22,11 +23,11 @@ class DeviceConflictBanner extends StatelessWidget {
       child: Row(
         children: [
           Icon(
-            Icons.warning_amber_rounded,
-            color: context.colors.warn,
-            size: 20,
+            StatusTone.warn.icon,
+            color: StatusTone.warn.color(context.colors),
+            size: WeSizes.iconLarge,
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: WeSizes.unit * 1.5),
           Expanded(
             child: Text(
               s.conflicts(

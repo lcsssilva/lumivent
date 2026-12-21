@@ -49,7 +49,7 @@ class Sidebar extends StatelessWidget {
     return Container(
       width: WeSizes.sidebarWidth,
       color: context.colors.surface,
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+      padding: const EdgeInsets.symmetric(horizontal: WeSizes.unit * 1.5),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -78,7 +78,7 @@ class Sidebar extends StatelessWidget {
             selected: route == AppRoute.settings,
             onTap: () => go(AppRoute.settings),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: WeSizes.unit * 1.5),
         ],
       ),
     );

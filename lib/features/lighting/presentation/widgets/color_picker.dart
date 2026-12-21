@@ -12,6 +12,7 @@ import '../../../../core/ui/lumivent_colors.dart';
 import '../../domain/rgb.dart';
 import 'color_hue_painter.dart';
 import 'color_sv_painter.dart';
+import '../../../../core/ui/we_sizes.dart';
 
 part 'color_picker_state.dart';
 

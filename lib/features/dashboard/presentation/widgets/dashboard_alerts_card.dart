@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/ui/status_tone.dart';
 import '../../../../core/i18n/app_strings_scope.dart';
 import '../../../../core/ui/lumivent_colors.dart';
 import '../../../../core/ui/we_sizes.dart';
@@ -29,14 +30,15 @@ class DashboardAlertsCard extends StatelessWidget {
       final kind = alert.key.kind;
       final subject = alertSubject(alert, strings);
       final critical = kind.severity == AlertSeverity.critical;
+      final tone = critical ? StatusTone.danger : StatusTone.warn;
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: WeSizes.unit / 2),
         child: Row(
           children: [
             Icon(
-              critical ? Icons.error_outline : Icons.warning_amber_rounded,
-              size: 18,
-              color: critical ? colors.danger : colors.warn,
+              tone.icon,
+              size: WeSizes.iconMedium,
+              color: tone.color(colors),
             ),
             const SizedBox(width: WeSizes.unit),
             Expanded(

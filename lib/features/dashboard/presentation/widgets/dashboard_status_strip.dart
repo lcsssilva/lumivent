@@ -2,9 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/i18n/app_strings_scope.dart';
 import '../../../../core/ui/lumivent_colors.dart';
+import '../../../../core/ui/status_tone.dart';
 import '../../../../core/ui/status_pill.dart';
 import '../../../../core/ui/we_sizes.dart';
-import '../dashboard_tone_color.dart';
 import '../view_models/dashboard_status_ui_state.dart';
 
 /// Overview strip: whether the sensors are live and the state of the devices.
@@ -23,11 +23,11 @@ class DashboardStatusStrip extends StatelessWidget {
       children: [
         StatusPill(
           label: '${d.sensors}: ${status.sensorsText(strings)}',
-          color: toneColor(status.sensorsTone, context.colors),
+          color: status.sensorsTone.color(context.colors),
         ),
         StatusPill(
           label: '${d.devices}: ${status.devicesText(strings)}',
-          color: toneColor(status.devicesTone, context.colors),
+          color: status.devicesTone.color(context.colors),
         ),
       ],
     );

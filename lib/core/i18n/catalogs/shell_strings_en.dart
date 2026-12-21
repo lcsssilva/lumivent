@@ -136,8 +136,4 @@ class ShellStringsEn extends ShellStrings {
   String fanPortAmbiguous(int port) =>
       'Fans found on hub port $port, but more than one port went silent: '
       'check its settings in Lighting and Fans.';
-  @override
-  String get underConstruction => 'Under construction';
-  @override
-  String phase(int phase) => 'Phase $phase';
 }

@@ -12,6 +12,7 @@ import 'panel_slider.dart';
 import 'panel_row.dart';
 import 'panel_dropdown.dart';
 import 'color_swatch_button.dart';
+import '../../../../core/ui/we_sizes.dart';
 
 class GpuHardwarePanel extends StatelessWidget {
   const GpuHardwarePanel({
@@ -106,10 +107,11 @@ class GpuHardwarePanel extends StatelessWidget {
               ),
             ),
           Padding(
-            padding: const EdgeInsets.only(top: 8),
+            padding: const EdgeInsets.only(top: WeSizes.unit),
             child: Text(
               l.gpuNote,
-              style: TextStyle(color: context.colors.muted, fontSize: 12),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: context.colors.muted),
             ),
           ),
         ],

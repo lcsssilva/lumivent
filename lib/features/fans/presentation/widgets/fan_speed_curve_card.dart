@@ -90,7 +90,8 @@ class FanSpeedCurveCard extends StatelessWidget {
             group.preset == FanPreset.fixed
                 ? f.dragFixedHint
                 : f.dragHint(FanPresets.maxPoints),
-            style: TextStyle(color: context.colors.muted, fontSize: 12.5),
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: context.colors.muted),
           ),
         ],
       ),

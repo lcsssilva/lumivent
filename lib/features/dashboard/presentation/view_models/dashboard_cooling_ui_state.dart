@@ -6,7 +6,7 @@ import '../../../monitoring/monitoring.dart'
 import '../../../preferences/preferences.dart' show TemperatureUnit;
 import 'dashboard_cooling_group_ui_state.dart';
 import 'dashboard_reading_ui_state.dart';
-import 'dashboard_tone.dart';
+import '../../../../core/ui/status_tone.dart';
 
 /// Cooling card: the hub fan groups, the AIO pump, and the GPU fan.
 class DashboardCoolingUiState {
@@ -40,25 +40,25 @@ class DashboardCoolingUiState {
   /// No hub group has a fan to show.
   bool get empty => groups.isEmpty;
 
-  DashboardTone get tone => stale
-      ? DashboardTone.muted
+  StatusTone get tone => stale
+      ? StatusTone.neutral
       : hubOk == false || gpuFanState == GpuFanState.stoppedHot
-      ? DashboardTone.danger
+      ? StatusTone.danger
       : groups.any((g) => g.failsafe)
-      ? DashboardTone.warning
-      : DashboardTone.normal;
+      ? StatusTone.warn
+      : StatusTone.ok;
 
-  DashboardTone get pumpTone => pump.invalid || pump.value == 0
-      ? DashboardTone.warning
+  StatusTone get pumpTone => pump.invalid || pump.value == 0
+      ? StatusTone.warn
       : pump.missing
-      ? DashboardTone.muted
-      : DashboardTone.normal;
+      ? StatusTone.neutral
+      : StatusTone.ok;
 
-  DashboardTone get gpuFanTone => switch (gpuFanState) {
-    GpuFanState.stoppedHot => DashboardTone.danger,
+  StatusTone get gpuFanTone => switch (gpuFanState) {
+    GpuFanState.stoppedHot => StatusTone.danger,
     GpuFanState.unknown =>
-      gpuFan.invalid ? DashboardTone.warning : DashboardTone.muted,
-    _ => DashboardTone.normal,
+      gpuFan.invalid ? StatusTone.warn : StatusTone.neutral,
+    _ => StatusTone.ok,
   };
 
   String pumpText(AppStrings strings) => _rpmText(pump, strings);

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/i18n/app_strings.dart';
 import '../../../core/ui/lumivent_colors.dart';
+import '../../../core/ui/status_tone.dart';
 import '../domain/device.dart';
 import '../domain/device_info.dart';
 
@@ -22,16 +23,21 @@ extension DeviceStatusUi on DeviceStatus {
     };
   }
 
-  /// Color of the status; a [lost] device is a problem, not muted.
-  Color color(LumiventColors colors, {bool lost = false}) => switch (this) {
-    DeviceStatus.missing when lost => colors.warn,
-    DeviceStatus.ok => colors.ok,
-    DeviceStatus.missing || DeviceStatus.unsupported => colors.muted,
+  /// Tone of the status; a [lost] device is disconnected (a problem), not
+  /// never found.
+  StatusTone tone({bool lost = false}) => switch (this) {
+    DeviceStatus.missing when lost => StatusTone.disconnected,
+    DeviceStatus.ok => StatusTone.ok,
+    DeviceStatus.missing || DeviceStatus.unsupported => StatusTone.neutral,
     DeviceStatus.noPermission ||
     DeviceStatus.unavailable ||
-    DeviceStatus.blocked => colors.warn,
-    DeviceStatus.error => colors.danger,
+    DeviceStatus.blocked => StatusTone.warn,
+    DeviceStatus.error => StatusTone.danger,
   };
+
+  /// Color of the status, from its [tone].
+  Color color(LumiventColors colors, {bool lost = false}) =>
+      tone(lost: lost).color(colors);
 }
 
 /// Localized generic device name. The model (hardware) is not translated.

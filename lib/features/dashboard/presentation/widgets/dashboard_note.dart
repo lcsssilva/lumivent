@@ -21,7 +21,8 @@ class DashboardNote extends StatelessWidget {
         Expanded(
           child: Text(
             text,
-            style: TextStyle(color: context.colors.muted, fontSize: 12.5),
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: context.colors.muted),
           ),
         ),
       ],

@@ -2,7 +2,7 @@ import '../../../../core/i18n/app_strings.dart';
 import '../../../monitoring/monitoring.dart'
     show SsdHealth, formatTemp, healthLabel;
 import '../../../preferences/preferences.dart' show TemperatureUnit;
-import 'dashboard_tone.dart';
+import '../../../../core/ui/status_tone.dart';
 
 /// Storage card: how many NVMe drives there are, the hottest temperature, and
 /// the worst health.
@@ -31,12 +31,12 @@ class DashboardStorageUiState {
   /// The reading arrived and found no drive.
   bool get empty => !loading && driveCount == 0;
 
-  DashboardTone get tone => stale
-      ? DashboardTone.muted
+  StatusTone get tone => stale
+      ? StatusTone.neutral
       : switch (worstHealth) {
-          SsdHealth.bad => DashboardTone.danger,
-          SsdHealth.caution => DashboardTone.warning,
-          _ => DashboardTone.normal,
+          SsdHealth.bad => StatusTone.danger,
+          SsdHealth.caution => StatusTone.warn,
+          _ => StatusTone.ok,
         };
 
   String hottestText() => formatTemp(hottestCelsius, unit);

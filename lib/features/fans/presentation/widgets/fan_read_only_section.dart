@@ -33,7 +33,8 @@ class FanReadOnlySection extends StatelessWidget {
         children: [
           Text(
             f.readOnlyHint,
-            style: TextStyle(color: context.colors.muted, fontSize: 12.5),
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: context.colors.muted),
           ),
           const SizedBox(height: WeSizes.unit),
           if (fans.isEmpty)

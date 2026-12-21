@@ -21,7 +21,8 @@ class HardwareCapabilitySummary extends StatelessWidget {
           : capabilities.map((c) => capabilityText(strings, c)).join(' · '),
       maxLines: 2,
       overflow: TextOverflow.ellipsis,
-      style: TextStyle(color: context.colors.muted, fontSize: 12.5),
+      style: Theme.of(context).textTheme.bodySmall
+          ?.copyWith(color: context.colors.muted),
     );
   }
 }

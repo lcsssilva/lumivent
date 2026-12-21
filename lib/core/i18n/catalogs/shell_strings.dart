@@ -72,8 +72,4 @@ abstract class ShellStrings {
   String fanPortMoved(int from, int to);
   String fanPortAdded(int port);
   String fanPortAmbiguous(int port);
-
-  /// Placeholder card title for areas not built yet.
-  String get underConstruction;
-  String phase(int phase);
 }

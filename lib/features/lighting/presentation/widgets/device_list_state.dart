@@ -93,12 +93,17 @@ class _DeviceListState extends State<DeviceList> {
           tooltip: tooltip,
           onPressed: enabled ? () => _page(direction) : null,
           visualDensity: VisualDensity.compact,
-          icon: Icon(icon, size: 20),
+          icon: Icon(icon, size: WeSizes.iconLarge),
         );
 
     return WeCard(
       title: l.devices,
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+      padding: const EdgeInsets.fromLTRB(
+        WeSizes.unit * 2,
+        WeSizes.unit,
+        WeSizes.unit * 2,
+        WeSizes.unit * 1.5,
+      ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

@@ -63,7 +63,7 @@ class _ConfigTransferCardState extends State<ConfigTransferCard>
               onPressed: isRunning ? null : _export,
               child: Text(s.export),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: WeSizes.unit),
             OutlinedButton(
               onPressed: isRunning ? null : _import,
               child: Text(s.import),

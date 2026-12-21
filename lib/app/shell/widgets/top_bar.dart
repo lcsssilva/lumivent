@@ -46,7 +46,7 @@ class TopBar extends StatelessWidget {
     final s = context.strings.shell;
     return Container(
       height: WeSizes.topbarHeight,
-      padding: const EdgeInsets.symmetric(horizontal: WeSizes.unit * 3),
+      padding: const EdgeInsets.symmetric(horizontal: WeSizes.unit * 2),
       decoration: BoxDecoration(
         color: context.colors.bg,
         border: Border(bottom: BorderSide(color: context.colors.border)),
@@ -62,17 +62,15 @@ class TopBar extends StatelessWidget {
                   route.label(context.strings),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: Theme.of(context).textTheme.titleLarge,
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: WeSizes.tight),
                 Text(
                   route.subtitle(context.strings),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: context.colors.muted, fontSize: 12.5),
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: context.colors.muted),
                 ),
               ],
             ),

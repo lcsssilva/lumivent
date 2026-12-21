@@ -1,5 +1,5 @@
 import '../../../../core/i18n/app_strings.dart';
-import 'dashboard_tone.dart';
+import '../../../../core/ui/status_tone.dart';
 
 /// RGB card: the active effect and how many lighting outputs work.
 class DashboardLightingUiState {
@@ -43,11 +43,11 @@ class DashboardLightingUiState {
   /// The engine reported and lists no output.
   bool get empty => hasStatus && total == 0;
 
-  DashboardTone get tone => argbOff
-      ? DashboardTone.muted
+  StatusTone get tone => argbOff
+      ? StatusTone.neutral
       : unavailable > 0
-      ? DashboardTone.warning
-      : DashboardTone.normal;
+      ? StatusTone.warn
+      : StatusTone.ok;
 
   String effectText(AppStrings strings) =>
       strings.lighting.effectLabel(effectId, effectTitle);

@@ -27,12 +27,13 @@ class FanNotice extends StatelessWidget {
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, color: color, size: 20),
+        Icon(icon, color: color, size: WeSizes.iconLarge),
         const SizedBox(width: WeSizes.unit * 1.5),
         Expanded(
           child: Text(
             message,
-            style: TextStyle(color: context.colors.text, fontSize: 13),
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(color: context.colors.text),
           ),
         ),
       ],

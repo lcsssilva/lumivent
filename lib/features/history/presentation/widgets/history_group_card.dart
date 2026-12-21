@@ -7,6 +7,7 @@ import '../../../hardware/hardware.dart' show componentIcon, componentName;
 import '../view_models/history_group_ui_state.dart';
 import '../view_models/history_range.dart';
 import 'history_metric_row.dart';
+import '../../../../core/ui/we_sizes.dart';
 
 /// The metrics of one component, each with its figures and chart.
 class HistoryGroupCard extends StatelessWidget {
@@ -20,7 +21,7 @@ class HistoryGroupCard extends StatelessWidget {
     title: componentName(context.strings, group.component),
     trailing: Icon(
       componentIcon(group.component),
-      size: 20,
+      size: WeSizes.iconLarge,
       color: context.colors.muted,
     ),
     child: Column(

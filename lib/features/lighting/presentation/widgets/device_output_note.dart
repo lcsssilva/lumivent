@@ -6,6 +6,7 @@ import '../../application/status/light_output_status.dart';
 import '../device_output_labels.dart';
 import '../lighting_labels.dart';
 import '../view_models/device_output_phase.dart';
+import '../../../../core/ui/we_sizes.dart';
 
 /// What the engine says about the selected device: unavailable with its
 /// reason, applying, or sent (accepted by the system, not confirmed by the
@@ -48,7 +49,7 @@ class DeviceOutputNote extends StatelessWidget {
     };
     return Container(
       key: const ValueKey('device-output-note'),
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.all(WeSizes.unit),
       decoration: BoxDecoration(
         color: color.withValues(alpha: .08),
         border: Border.all(color: color.withValues(alpha: .35)),
@@ -59,8 +60,12 @@ class DeviceOutputNote extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(outputPhaseIcon(phase), size: 16, color: color),
-              const SizedBox(width: 6),
+              Icon(
+                outputPhaseIcon(phase),
+                size: WeSizes.iconSmall,
+                color: color,
+              ),
+              const SizedBox(width: WeSizes.unit / 2),
               Expanded(
                 child: Text(
                   label,
@@ -71,25 +76,27 @@ class DeviceOutputNote extends StatelessWidget {
           ),
           if (detail != null)
             Padding(
-              padding: const EdgeInsets.only(top: 4),
+              padding: const EdgeInsets.only(top: WeSizes.unit / 2),
               child: Text(
                 detail,
-                style: TextStyle(color: colors.muted, fontSize: 12),
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: colors.muted),
               ),
             ),
           if (turnedOff)
             Padding(
-              padding: const EdgeInsets.only(top: 6),
+              padding: const EdgeInsets.only(top: WeSizes.unit / 2),
               child: Row(
                 key: const ValueKey('device-off-note'),
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Icon(Icons.power_settings_new, size: 14, color: colors.muted),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: WeSizes.unit / 2),
                   Expanded(
                     child: Text(
                       l.turnedOffByConfigHint,
-                      style: TextStyle(color: colors.muted, fontSize: 12),
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(color: colors.muted),
                     ),
                   ),
                 ],

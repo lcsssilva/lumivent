@@ -23,7 +23,8 @@ class PanelDropdown<T> extends StatelessWidget {
     underline: const SizedBox.shrink(),
     dropdownColor: context.colors.surface2,
     borderRadius: BorderRadius.circular(8),
-    style: TextStyle(fontSize: 13, color: context.colors.text),
+    style: Theme.of(context).textTheme.bodyMedium
+        ?.copyWith(color: context.colors.text),
     items: [
       for (final i in items)
         DropdownMenuItem<T>(value: i, child: Text(labelOf(i))),

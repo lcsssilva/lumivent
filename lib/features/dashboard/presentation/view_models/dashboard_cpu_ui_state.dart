@@ -5,7 +5,7 @@ import '../../../monitoring/monitoring.dart'
     show MetricUnit, formatMetric, formatTemp;
 import '../../../preferences/preferences.dart' show TemperatureUnit;
 import 'dashboard_reading_ui_state.dart';
-import 'dashboard_tone.dart';
+import '../../../../core/ui/status_tone.dart';
 
 /// CPU card: Tctl temperature with its history, usage, and average clock.
 class DashboardCpuUiState {
@@ -30,11 +30,11 @@ class DashboardCpuUiState {
   final DashboardReadingUiState usage;
   final DashboardReadingUiState clock;
 
-  DashboardTone get tone => stale
-      ? DashboardTone.muted
+  StatusTone get tone => stale
+      ? StatusTone.neutral
       : temp.invalid
-      ? DashboardTone.warning
-      : DashboardTone.normal;
+      ? StatusTone.warn
+      : StatusTone.ok;
 
   String tempText(AppStrings strings) =>
       temp.text(strings, (v) => formatTemp(v, unit));

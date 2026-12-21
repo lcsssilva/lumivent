@@ -25,7 +25,11 @@ class HardwareHeader extends StatelessWidget {
     final c = component;
     return WeCard(
       title: componentName(strings, c.id),
-      trailing: Icon(componentIcon(c.id), size: 20, color: colors.muted),
+      trailing: Icon(
+        componentIcon(c.id),
+        size: WeSizes.iconLarge,
+        color: colors.muted,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

@@ -2,10 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/i18n/app_strings_scope.dart';
+import '../../../../core/ui/empty_state.dart';
 import '../../../../core/ui/no_reading.dart';
 import '../../../../core/ui/we_sizes.dart';
 import '../view_models/history_view_model.dart';
-import '../widgets/history_empty_state.dart';
 import '../widgets/history_group_card.dart';
 import '../widgets/history_range_selector.dart';
 
@@ -24,7 +24,7 @@ class HistoryView extends ConsumerWidget {
     // page.
     return SizedBox.expand(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(WeSizes.unit * 3),
+        padding: const EdgeInsets.all(WeSizes.unit * 2),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -41,7 +41,11 @@ class HistoryView extends ConsumerWidget {
             if (ui.loading)
               NoReading(strings.history.loading)
             else if (ui.isEmpty || ui.groups.isEmpty)
-              const HistoryEmptyState()
+              EmptyState(
+                icon: Icons.timeline_outlined,
+                title: strings.history.emptyTitle,
+                body: strings.history.emptyBody,
+              )
             else
               Opacity(
                 opacity: ui.stale ? .5 : 1,

@@ -30,7 +30,11 @@ class DashboardCard extends StatelessWidget {
       flat: true,
       padding: const EdgeInsets.all(WeSizes.unit * 2.5),
       title: title,
-      trailing: Icon(icon, size: 20, color: context.colors.muted),
+      trailing: Icon(
+        icon,
+        size: WeSizes.iconLarge,
+        color: context.colors.muted,
+      ),
       child: Opacity(opacity: dimmed ? .5 : 1, child: child),
     );
     return Card(

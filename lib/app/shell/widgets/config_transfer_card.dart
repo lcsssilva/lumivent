@@ -10,6 +10,7 @@ import '../../../core/persistence/config_write_failure.dart';
 import '../../../core/ui/async_action.dart';
 import '../../../core/ui/we_card.dart';
 import '../../../core/ui/setting_row.dart';
+import '../../../core/ui/we_sizes.dart';
 
 part 'config_transfer_card_state.dart';
 

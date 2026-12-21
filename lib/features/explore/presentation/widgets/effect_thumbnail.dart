@@ -26,14 +26,14 @@ class EffectThumbnail extends StatelessWidget {
               filterQuality: FilterQuality.medium,
             );
           }
-          return _placeholder();
+          return _placeholder(context);
         },
       );
     }
-    return _placeholder();
+    return _placeholder(context);
   }
 
-  Widget _placeholder() {
+  Widget _placeholder(BuildContext context) {
     final hash = effect.id.hashCode.abs();
     final hue = (hash % 360).toDouble();
     final start = HSVColor.fromAHSV(1, hue, .55, .38).toColor();
@@ -52,8 +52,7 @@ class EffectThumbnail extends StatelessWidget {
       child: Center(
         child: Text(
           initial,
-          style: TextStyle(
-            fontSize: 40,
+          style: Theme.of(context).textTheme.displaySmall?.copyWith(
             fontWeight: FontWeight.w700,
             color: Colors.white.withValues(alpha: .82),
           ),

@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lumivent/core/i18n/app_strings.dart';
 import 'package:lumivent/core/i18n/app_strings_scope.dart';
 import 'package:lumivent/core/ui/lumivent_colors.dart';
+import 'package:lumivent/core/ui/status_tone.dart';
 import 'package:lumivent/core/ui/status_dot.dart';
 import 'package:lumivent/core/ui/theme.dart';
 import 'package:lumivent/features/devices/devices.dart';
@@ -69,5 +70,10 @@ void main() {
     );
     expect(DeviceStatus.missing.color(colors, lost: true), colors.warn);
     expect(DeviceStatus.missing.color(colors), colors.muted);
+    expect(DeviceStatus.missing.tone(lost: true), StatusTone.disconnected);
+    expect(DeviceStatus.missing.tone(), StatusTone.neutral);
+    expect(DeviceStatus.ok.tone(lost: true), StatusTone.ok);
+    expect(DeviceStatus.error.tone(), StatusTone.danger);
+    expect(DeviceStatus.blocked.tone(), StatusTone.warn);
   });
 }

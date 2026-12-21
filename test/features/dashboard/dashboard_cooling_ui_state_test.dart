@@ -3,7 +3,7 @@ import 'package:lumivent/core/i18n/app_strings.dart';
 import 'package:lumivent/features/dashboard/presentation/view_models/dashboard_cooling_group_ui_state.dart';
 import 'package:lumivent/features/dashboard/presentation/view_models/dashboard_cooling_ui_state.dart';
 import 'package:lumivent/features/dashboard/presentation/view_models/dashboard_reading_ui_state.dart';
-import 'package:lumivent/features/dashboard/presentation/view_models/dashboard_tone.dart';
+import 'package:lumivent/core/ui/status_tone.dart';
 import 'package:lumivent/features/monitoring/monitoring.dart';
 import 'package:lumivent/features/preferences/preferences.dart';
 
@@ -56,7 +56,7 @@ void main() {
         stopped.rpmText(AppStrings.en, TemperatureUnit.celsius),
         'Stopped',
       );
-      expect(stopped.tone, DashboardTone.normal);
+      expect(stopped.tone, StatusTone.ok);
 
       final absent = _group(rpm: _none);
       expect(absent.stopped, isFalse);
@@ -64,14 +64,14 @@ void main() {
         absent.rpmText(AppStrings.en, TemperatureUnit.celsius),
         'No reading',
       );
-      expect(absent.tone, DashboardTone.muted);
+      expect(absent.tone, StatusTone.neutral);
 
       final invalid = _group(rpm: _invalid);
       expect(
         invalid.rpmText(AppStrings.en, TemperatureUnit.celsius),
         'invalid',
       );
-      expect(invalid.tone, DashboardTone.warning);
+      expect(invalid.tone, StatusTone.warn);
 
       expect(
         _group().rpmText(AppStrings.en, TemperatureUnit.celsius),
@@ -88,7 +88,7 @@ void main() {
       expect(_group(duty: null).detailText(AppStrings.en), isNull);
       final safe = _group(failsafe: true, duty: 70);
       expect(safe.detailText(AppStrings.en), 'Safe speed');
-      expect(safe.tone, DashboardTone.warning);
+      expect(safe.tone, StatusTone.warn);
     });
 
     test('equality compares every field', () {
@@ -106,65 +106,62 @@ void main() {
     });
 
     test('tone: stale muted, hub or hot GPU fan danger, failsafe warning', () {
-      expect(_cooling().tone, DashboardTone.normal);
-      expect(_cooling(stale: true).tone, DashboardTone.muted);
-      expect(_cooling(hubOk: false).tone, DashboardTone.danger);
-      expect(_cooling(hubOk: null).tone, DashboardTone.normal);
+      expect(_cooling().tone, StatusTone.ok);
+      expect(_cooling(stale: true).tone, StatusTone.neutral);
+      expect(_cooling(hubOk: false).tone, StatusTone.danger);
+      expect(_cooling(hubOk: null).tone, StatusTone.ok);
       expect(
         _cooling(gpuFanState: GpuFanState.stoppedHot).tone,
-        DashboardTone.danger,
+        StatusTone.danger,
       );
-      expect(
-        _cooling(groups: [_group(failsafe: true)]).tone,
-        DashboardTone.warning,
-      );
+      expect(_cooling(groups: [_group(failsafe: true)]).tone, StatusTone.warn);
     });
 
     test('the pump reads stopped, absent, or invalid distinctly', () {
       expect(_cooling().pumpText(AppStrings.en), '2,700 rpm');
-      expect(_cooling().pumpTone, DashboardTone.normal);
+      expect(_cooling().pumpTone, StatusTone.ok);
 
       final stopped = _cooling(pump: const DashboardReadingUiState(0));
       expect(stopped.pumpText(AppStrings.en), 'Stopped');
-      expect(stopped.pumpTone, DashboardTone.warning);
+      expect(stopped.pumpTone, StatusTone.warn);
 
       final absent = _cooling(pump: _none);
       expect(absent.pumpText(AppStrings.en), 'No reading');
-      expect(absent.pumpTone, DashboardTone.muted);
+      expect(absent.pumpTone, StatusTone.neutral);
 
       final invalid = _cooling(pump: _invalid);
       expect(invalid.pumpText(AppStrings.en), 'invalid');
-      expect(invalid.pumpTone, DashboardTone.warning);
+      expect(invalid.pumpTone, StatusTone.warn);
     });
 
     test('the GPU fan separates zero-fan, hot stop, and no reading', () {
       expect(_cooling().gpuFanText(AppStrings.en), '1,500 rpm');
-      expect(_cooling().gpuFanTone, DashboardTone.normal);
+      expect(_cooling().gpuFanTone, StatusTone.ok);
 
       final zero = _cooling(
         gpuFan: const DashboardReadingUiState(0),
         gpuFanState: GpuFanState.zeroFan,
       );
       expect(zero.gpuFanText(AppStrings.en), 'stopped (zero-fan)');
-      expect(zero.gpuFanTone, DashboardTone.normal);
+      expect(zero.gpuFanTone, StatusTone.ok);
 
       final hot = _cooling(
         gpuFan: const DashboardReadingUiState(0),
         gpuFanState: GpuFanState.stoppedHot,
       );
       expect(hot.gpuFanText(AppStrings.en), 'stopped (hot GPU!)');
-      expect(hot.gpuFanTone, DashboardTone.danger);
+      expect(hot.gpuFanTone, StatusTone.danger);
 
       final absent = _cooling(gpuFan: _none, gpuFanState: GpuFanState.unknown);
       expect(absent.gpuFanText(AppStrings.en), 'No reading');
-      expect(absent.gpuFanTone, DashboardTone.muted);
+      expect(absent.gpuFanTone, StatusTone.neutral);
 
       final invalid = _cooling(
         gpuFan: _invalid,
         gpuFanState: GpuFanState.unknown,
       );
       expect(invalid.gpuFanText(AppStrings.en), 'invalid');
-      expect(invalid.gpuFanTone, DashboardTone.warning);
+      expect(invalid.gpuFanTone, StatusTone.warn);
     });
 
     test('equality covers the groups', () {

@@ -78,4 +78,50 @@ void main() {
     expect(middle.bg, isNot(LumiventColors.dark.bg));
     expect(middle.canvasBg, LumiventColors.dark.canvasBg);
   });
+
+  test('the text theme is the Inter scale in both brightnesses', () {
+    const scale = {
+      'displaySmall': (40.0, FontWeight.w600),
+      'headlineSmall': (28.0, FontWeight.w600),
+      'titleLarge': (18.0, FontWeight.w600),
+      'titleMedium': (15.0, FontWeight.w600),
+      'titleSmall': (13.5, FontWeight.w600),
+      'bodyLarge': (14.0, FontWeight.w400),
+      'bodyMedium': (13.0, FontWeight.w400),
+      'bodySmall': (12.5, FontWeight.w400),
+      'labelMedium': (12.0, FontWeight.w500),
+      'labelSmall': (11.0, FontWeight.w400),
+    };
+    for (final brightness in Brightness.values) {
+      final theme = buildTheme(brightness);
+      final text = theme.textTheme;
+      final roles = {
+        'displaySmall': text.displaySmall,
+        'headlineSmall': text.headlineSmall,
+        'titleLarge': text.titleLarge,
+        'titleMedium': text.titleMedium,
+        'titleSmall': text.titleSmall,
+        'bodyLarge': text.bodyLarge,
+        'bodyMedium': text.bodyMedium,
+        'bodySmall': text.bodySmall,
+        'labelMedium': text.labelMedium,
+        'labelSmall': text.labelSmall,
+      };
+      final palette = LumiventColors.of(brightness);
+      for (final MapEntry(key: name, value: style) in roles.entries) {
+        final (size, weight) = scale[name]!;
+        expect(style?.fontFamily, 'Inter', reason: '$name family');
+        expect(style?.fontSize, size, reason: '$name size');
+        expect(style?.fontWeight, weight, reason: '$name weight');
+        expect(style?.color, palette.text, reason: '$name color');
+      }
+    }
+  });
+
+  test('transient surfaces use the scale, not their own sizes', () {
+    final theme = buildTheme(Brightness.dark);
+    expect(theme.snackBarTheme.contentTextStyle?.fontSize, 13);
+    expect(theme.popupMenuTheme.textStyle?.fontSize, 13);
+    expect(theme.tooltipTheme.textStyle?.fontSize, 12.5);
+  });
 }

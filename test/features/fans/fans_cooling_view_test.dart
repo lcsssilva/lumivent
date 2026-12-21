@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lumivent/core/engine/engine_event.dart';
 import 'package:lumivent/core/i18n/app_strings.dart';
 import 'package:lumivent/core/i18n/app_strings_scope.dart';
+import 'package:lumivent/core/ui/status_tone.dart';
 import 'package:lumivent/core/ui/theme.dart';
 import 'package:lumivent/features/devices/devices.dart';
 import 'package:lumivent/features/fans/fans.dart';
@@ -423,6 +424,26 @@ void main() {
     expect(find.text('Other fans and pump (read-only)'), findsOneWidget);
     expect(find.textContaining('AL V2 hub: Not found'), findsOneWidget);
     expect(find.text('Pump (CPU_FAN)'), findsOneWidget);
+  });
+
+  testWidgets('a hub lost during the session reads as disconnected', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      strings: AppStrings.en,
+      events: [
+        scanOf([deviceOf(DeviceKind.fans)]),
+      ],
+    );
+    engine.emit(
+      scanOf([deviceOf(DeviceKind.fans, status: DeviceStatus.missing)]),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(find.textContaining('AL V2 hub: Disconnected'), findsOneWidget);
+    expect(find.textContaining('Not found'), findsNothing);
+    expect(find.byIcon(StatusTone.disconnected.icon), findsOneWidget);
   });
 
   testWidgets('everything at once fits 1040x680 without overflow', (

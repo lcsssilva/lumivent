@@ -32,7 +32,7 @@ class DevicesCard extends StatelessWidget {
     return WeCard(
       title: s.devices,
       trailing: OutlinedButton.icon(
-        icon: const Icon(Icons.refresh, size: 18),
+        icon: const Icon(Icons.refresh, size: WeSizes.iconMedium),
         label: Text(s.detectAgain),
         onPressed: onRescan,
       ),

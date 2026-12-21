@@ -49,16 +49,14 @@ class HardwareComponentRow extends StatelessWidget {
                     children: [
                       Text(
                         componentName(strings, c.id),
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                        ),
+                        style: Theme.of(context).textTheme.titleMedium,
                       ),
                       if (c.model != null) ...[
-                        const SizedBox(height: 2),
+                        const SizedBox(height: WeSizes.tight),
                         Text(
                           c.model!,
-                          style: TextStyle(color: colors.muted, fontSize: 12.5),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: colors.muted),
                         ),
                       ],
                       const SizedBox(height: WeSizes.unit * 1.5),
@@ -67,13 +65,11 @@ class HardwareComponentRow extends StatelessWidget {
                       HardwareCapabilitySummary(c.capabilities),
                       if (issue != null)
                         Padding(
-                          padding: const EdgeInsets.only(top: 4),
+                          padding: const EdgeInsets.only(top: WeSizes.unit / 2),
                           child: Text(
                             issue,
-                            style: TextStyle(
-                              color: colors.warn,
-                              fontSize: 12.5,
-                            ),
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(color: colors.warn),
                           ),
                         ),
                     ],

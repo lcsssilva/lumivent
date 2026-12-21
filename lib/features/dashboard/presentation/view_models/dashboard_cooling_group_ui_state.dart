@@ -2,7 +2,7 @@ import '../../../../core/i18n/app_strings.dart';
 import '../../../monitoring/monitoring.dart' show MetricUnit, formatMetric;
 import '../../../preferences/preferences.dart' show TemperatureUnit;
 import 'dashboard_reading_ui_state.dart';
-import 'dashboard_tone.dart';
+import '../../../../core/ui/status_tone.dart';
 
 /// One AL V2 hub group in the cooling card: its measured speed and what the
 /// fan loop last sent.
@@ -32,13 +32,13 @@ class DashboardCoolingGroupUiState {
   /// The fan reports 0 rpm (a reading, unlike [rpm] being missing).
   bool get stopped => rpm.value == 0;
 
-  DashboardTone get tone => failsafe
-      ? DashboardTone.warning
+  StatusTone get tone => failsafe
+      ? StatusTone.warn
       : rpm.invalid
-      ? DashboardTone.warning
+      ? StatusTone.warn
       : rpm.missing
-      ? DashboardTone.muted
-      : DashboardTone.normal;
+      ? StatusTone.neutral
+      : StatusTone.ok;
 
   String label(AppStrings strings) =>
       name.trim().isEmpty ? strings.common.groupName(group) : name.trim();

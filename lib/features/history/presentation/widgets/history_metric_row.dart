@@ -6,7 +6,7 @@ import '../history_labels.dart';
 import '../view_models/history_metric_ui_state.dart';
 import '../view_models/history_range.dart';
 import 'history_band_chart.dart';
-import 'history_stat.dart';
+import '../../../../core/ui/stat_value.dart';
 
 /// One metric: its name, the latest value with the minimum, average, and
 /// maximum of the [range], and the chart of the range.
@@ -39,13 +39,29 @@ class HistoryMetricRow extends StatelessWidget {
                   style: const TextStyle(fontWeight: FontWeight.w500),
                 ),
               ),
-              HistoryStat(label: s.current, value: metric.currentText(strings)),
+              StatValue(
+                label: s.current,
+                value: metric.currentText(strings),
+                alignment: CrossAxisAlignment.end,
+              ),
               const SizedBox(width: WeSizes.unit * 2.5),
-              HistoryStat(label: s.minimum, value: metric.minText(strings)),
+              StatValue(
+                label: s.minimum,
+                value: metric.minText(strings),
+                alignment: CrossAxisAlignment.end,
+              ),
               const SizedBox(width: WeSizes.unit * 2.5),
-              HistoryStat(label: s.average, value: metric.averageText(strings)),
+              StatValue(
+                label: s.average,
+                value: metric.averageText(strings),
+                alignment: CrossAxisAlignment.end,
+              ),
               const SizedBox(width: WeSizes.unit * 2.5),
-              HistoryStat(label: s.maximum, value: metric.maxText(strings)),
+              StatValue(
+                label: s.maximum,
+                value: metric.maxText(strings),
+                alignment: CrossAxisAlignment.end,
+              ),
             ],
           ),
           const SizedBox(height: WeSizes.unit),

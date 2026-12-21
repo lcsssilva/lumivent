@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/ui/sparkline.dart';
 import '../../../../core/ui/lumivent_colors.dart';
+import '../../../../core/ui/sparkline.dart';
+import '../../../../core/ui/stat_value.dart';
+import '../../../../core/ui/we_sizes.dart';
 
 /// A small value with a label and, optionally, its own history.
 class StatTile extends StatelessWidget {
@@ -22,31 +24,20 @@ class StatTile extends StatelessWidget {
   final Color? color;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      Text(
-        label,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: TextStyle(color: context.colors.muted, fontSize: 12),
-      ),
-      const SizedBox(height: 2),
-      Text(
-        value,
-        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-      ),
-      if (series != null) ...[
-        const SizedBox(height: 4),
-        Sparkline(
-          values: series!,
-          height: 22,
-          min: min,
-          max: max,
-          color: color ?? context.colors.accent,
-        ),
-      ],
-    ],
+  Widget build(BuildContext context) => StatValue(
+    label: label,
+    value: value,
+    footer: series == null
+        ? null
+        : Padding(
+            padding: const EdgeInsets.only(top: WeSizes.unit / 2),
+            child: Sparkline(
+              values: series!,
+              height: 22,
+              min: min,
+              max: max,
+              color: color ?? context.colors.accent,
+            ),
+          ),
   );
 }
