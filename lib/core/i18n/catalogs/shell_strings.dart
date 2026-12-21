@@ -15,6 +15,8 @@ abstract class ShellStrings {
   String get exploreSubtitle;
   String get profiles;
   String get profilesSubtitle;
+  String get history;
+  String get historySubtitle;
   String get alerts;
   String get alertsSubtitle;
   String get settings;

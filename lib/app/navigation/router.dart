@@ -7,6 +7,7 @@ import '../../features/dashboard/dashboard.dart';
 import '../../features/explore/explore.dart';
 import '../../features/fans/fans.dart';
 import '../../features/hardware/hardware.dart';
+import '../../features/history/history.dart';
 import '../../features/lighting/lighting.dart';
 import '../../features/profiles/profiles.dart';
 import '../shell/views/settings_view.dart';
@@ -71,6 +72,7 @@ Widget _viewOf(BuildContext context, AppRoute route) => switch (route) {
   AppRoute.hardware => HardwareView(
     onOpen: (id) => context.go('${AppRoute.hardware.path}/$id'),
   ),
+  AppRoute.history => const HistoryView(),
   AppRoute.lighting => const LightingView(),
   AppRoute.cooling => const FansView(),
   AppRoute.profiles => const ProfilesView(),

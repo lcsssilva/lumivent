@@ -45,3 +45,9 @@ Map<HardwareCapability, List<String>> hardwareSensorMetrics(
     ],
   },
 };
+
+/// Every metric a component reads, in display order, without the capability
+/// grouping (for screens that list readings per component).
+List<String> hardwareMetricIds(HardwareComponentId id) => [
+  for (final ids in hardwareSensorMetrics(id).values) ...ids,
+];

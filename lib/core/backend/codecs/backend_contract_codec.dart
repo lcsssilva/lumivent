@@ -9,6 +9,9 @@ import '../command_result.dart';
 import '../device_descriptor.dart';
 import '../sensor_reading.dart';
 import '../telemetry_snapshot.dart';
+import '../telemetry_trend.dart';
+import '../telemetry_trend_bucket.dart';
+import '../trend_metric_stats.dart';
 import 'json_fields.dart';
 
 Map<String, Object?> encodeSensorReading(SensorReading reading) => {
@@ -169,5 +172,73 @@ TelemetrySnapshot? decodeTelemetrySnapshot(Object? json) {
       if (rawReadings is List)
         for (final raw in rawReadings) ?decodeSensorReading(raw),
     ],
+  );
+}
+
+Map<String, Object?> encodeTrendMetricStats(TrendMetricStats stats) => {
+  'id': stats.id,
+  'min': stats.min,
+  'max': stats.max,
+  'sum': stats.sum,
+  'count': stats.count,
+};
+
+/// Statistics with a non-empty id, finite numbers, `min <= max`, at least one
+/// reading, and an average inside `[min, max]`; anything else is dropped.
+TrendMetricStats? decodeTrendMetricStats(Object? json) {
+  final map = jsonMap(json);
+  final id = map?['id'];
+  final min = jsonFinite(map?['min']);
+  final max = jsonFinite(map?['max']);
+  final sum = jsonFinite(map?['sum']);
+  final count = jsonInt(map?['count'], min: 1);
+  if (id is! String ||
+      id.isEmpty ||
+      min == null ||
+      max == null ||
+      sum == null ||
+      count == null ||
+      min > max) {
+    return null;
+  }
+  // Rounding in the sender may move the average a hair outside the range.
+  final slack = 1e-9 * (1 + max.abs() + min.abs());
+  final average = sum / count;
+  if (average < min - slack || average > max + slack) return null;
+  return TrendMetricStats(id: id, min: min, max: max, sum: sum, count: count);
+}
+
+Map<String, Object?> encodeTelemetryTrendBucket(TelemetryTrendBucket bucket) =>
+    {
+      'start': bucket.start.toUtc().toIso8601String(),
+      'metrics': [
+        for (final stats in bucket.metrics) encodeTrendMetricStats(stats),
+      ],
+    };
+
+/// A bucket with a start time and at least one valid metric; invalid metrics
+/// are dropped one by one.
+TelemetryTrendBucket? decodeTelemetryTrendBucket(Object? json) {
+  final map = jsonMap(json);
+  final start = jsonDate(map?['start']);
+  final raw = map?['metrics'];
+  if (start == null || raw is! List) return null;
+  final metrics = [for (final item in raw) ?decodeTrendMetricStats(item)];
+  if (metrics.isEmpty) return null;
+  return TelemetryTrendBucket(start: start, metrics: metrics);
+}
+
+Map<String, Object?> encodeTelemetryTrend(TelemetryTrend trend) => {
+  'buckets': [
+    for (final bucket in trend.buckets) encodeTelemetryTrendBucket(bucket),
+  ],
+};
+
+TelemetryTrend? decodeTelemetryTrend(Object? json) {
+  final map = jsonMap(json);
+  final raw = map?['buckets'];
+  if (raw is! List) return null;
+  return TelemetryTrend(
+    buckets: [for (final item in raw) ?decodeTelemetryTrendBucket(item)],
   );
 }

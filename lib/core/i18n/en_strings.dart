@@ -1,4 +1,6 @@
 import 'catalogs/alerts_strings.dart';
+import 'catalogs/history_strings.dart';
+import 'catalogs/history_strings_en.dart';
 import 'catalogs/profiles_strings.dart';
 import 'catalogs/profiles_strings_en.dart';
 import 'catalogs/alerts_strings_en.dart';
@@ -56,6 +58,8 @@ class EnStrings extends AppStrings {
   AlertsStrings get alerts => const AlertsStringsEn();
   @override
   ProfilesStrings get profiles => const ProfilesStringsEn();
+  @override
+  HistoryStrings get history => const HistoryStringsEn();
   @override
   SystemStrings get system => const SystemStringsEn();
   @override

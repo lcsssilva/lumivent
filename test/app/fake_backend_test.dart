@@ -76,6 +76,38 @@ void main() {
     expect(samples.last[Metrics.cpuTctl], isNotNull);
   });
 
+  test('the trend is about an hour of buckets with the live metrics', () async {
+    final backend = start(FakeScenario.allConnected);
+    final replay = backend.events
+        .where((e) => e is SensorTrendReplay)
+        .cast<SensorTrendReplay>()
+        .first;
+    backend.send(const RequestSensorTrend());
+    final trend = (await replay).trend;
+
+    expect(backend.results.last.command, 'requestSensorTrend');
+    expect(backend.results.last.isOk, isTrue);
+    expect(trend.closed, hasLength(SensorTrend.capacity));
+    final stats = trend.statsOf(Metrics.cpuTctl, const Duration(hours: 1))!;
+    expect(stats.min, lessThan(stats.max));
+    expect(stats.count, greaterThan(3000));
+    expect(
+      trend.end!.difference(DateTime.now()).abs(),
+      lessThan(const Duration(seconds: 12)),
+    );
+  });
+
+  test('a scenario without readable sensors has no trend values', () async {
+    final backend = start(FakeScenario.sensorWithoutReading);
+    final replay = backend.events
+        .where((e) => e is SensorTrendReplay)
+        .cast<SensorTrendReplay>()
+        .first;
+    backend.send(const RequestSensorTrend());
+    final trend = (await replay).trend;
+    expect(trend.statsOf(Metrics.cpuTctl, const Duration(hours: 1)), isNull);
+  });
+
   test('sensorWithoutReading has no values instead of zeros', () {
     final backend = start(FakeScenario.sensorWithoutReading);
     final sample = backend.lastEvent<SensorsUpdated>()!.sample;
@@ -239,16 +271,26 @@ void main() {
     expect(backend.results.last.command, 'requestSensorHistory');
     expect(backend.results.last.error, CommandError.timeout);
     expect(backend.lastEvent<SensorHistoryReplay>(), isNull);
+
+    backend.send(const RequestSensorTrend());
+    expect(backend.results.last.command, 'requestSensorTrend');
+    expect(backend.results.last.error, CommandError.timeout);
+    expect(backend.lastEvent<SensorTrendReplay>(), isNull);
   });
 
   test('each command is reported under its own name', () {
     final backend = start(FakeScenario.allConnected);
     backend
       ..send(const SetLightingFps(60))
-      ..send(const RescanDevices());
+      ..send(const RescanDevices())
+      ..send(const RequestSensorTrend());
     expect(
       backend.results.map((r) => r.command),
-      containsAll(<String>['setLightingFps', 'rescanDevices']),
+      containsAll(<String>[
+        'setLightingFps',
+        'rescanDevices',
+        'requestSensorTrend',
+      ]),
     );
     expect(backend.results.every((r) => r.isOk), isTrue);
   });

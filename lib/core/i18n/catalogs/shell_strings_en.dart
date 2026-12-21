@@ -30,6 +30,11 @@ class ShellStringsEn extends ShellStrings {
   String get profilesSubtitle =>
       'Saved fan and lighting settings, ready to apply';
   @override
+  String get history => 'History';
+  @override
+  String get historySubtitle =>
+      'Minimum, average, and maximum of each sensor over the last hour';
+  @override
   String get alerts => 'Alerts';
   @override
   String get alertsSubtitle => 'Active alerts, session history, and limits';

@@ -6,10 +6,16 @@
 /// lighting output status (`lighting`), and `lighting` already imports
 /// `monitoring`, so putting it inside either would create a dependency cycle
 /// between features. It imports the others only through their public APIs and
-/// owns no state of its own. The screens report ids (`cpu`, `fan-hub`…) and
+/// owns no state of its own. It also exposes which metrics each component
+/// reads and its name, so `history` groups readings the way this screen does.
+/// The screens report ids (`cpu`, `fan-hub`…) and
 /// the router maps them to addresses, because a feature cannot import
 /// `lib/app/`.
 library;
 
 export 'presentation/views/hardware_detail_view.dart' show HardwareDetailView;
 export 'presentation/views/hardware_view.dart' show HardwareView;
+export 'presentation/hardware_labels.dart' show componentIcon, componentName;
+export 'presentation/hardware_sensor_metrics.dart' show hardwareMetricIds;
+export 'presentation/view_models/hardware_component_id.dart'
+    show HardwareComponentId;

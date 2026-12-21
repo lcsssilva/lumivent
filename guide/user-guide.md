@@ -10,6 +10,7 @@ Portuguese labels where they differ.
 - [The window](#the-window)
 - [First run](#first-run)
 - [Hardware](#hardware)
+- [History](#history-histórico)
 - [Cooling](#cooling-refrigeração)
 - [Lighting](#lighting-iluminação)
 - [Profiles](#profiles-perfis)
@@ -160,6 +161,22 @@ written is shown in Lighting):
 - "Sem sensores da placa-mãe" (no motherboard sensors) means `it87` is not
   loaded. "SMART indisponível" (SMART unavailable) means the helper is missing
   or lacks its capabilities.
+
+
+## History (Histórico)
+
+The History page shows how each sensor behaved over the last 5 minutes,
+15 minutes, or hour (choose the **Período**, period, at the top). Sensors are
+grouped by component like in Hardware. For each one it shows the current
+value and the minimum, average, and maximum of the period, with a chart: the
+shaded band goes from the minimum to the maximum of each 10 seconds, and the
+line is the average. Time with no reading (for example while the app could not
+read the sensors) stays blank instead of being joined.
+
+The history is kept only in memory: it covers up to the last hour since the
+app started, starts again empty each time, and nothing is saved to disk.
+Sensors that have no reading in the chosen period are not listed. Temperatures
+follow the unit chosen in Settings.
 
 ## Cooling (Refrigeração)
 

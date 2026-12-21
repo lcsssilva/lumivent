@@ -1,4 +1,6 @@
 import 'catalogs/alerts_strings.dart';
+import 'catalogs/history_strings.dart';
+import 'catalogs/history_strings_pt.dart';
 import 'catalogs/profiles_strings.dart';
 import 'catalogs/profiles_strings_pt.dart';
 import 'catalogs/alerts_strings_pt.dart';
@@ -56,6 +58,8 @@ class PtStrings extends AppStrings {
   AlertsStrings get alerts => const AlertsStringsPt();
   @override
   ProfilesStrings get profiles => const ProfilesStringsPt();
+  @override
+  HistoryStrings get history => const HistoryStringsPt();
   @override
   SystemStrings get system => const SystemStringsPt();
   @override

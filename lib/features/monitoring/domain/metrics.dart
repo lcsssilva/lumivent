@@ -38,6 +38,9 @@ abstract final class Metrics {
   /// Composite temperature of an SSD (`nvme0`, `nvme1`…).
   static String ssdTemp(String controller) => 'ssd.$controller';
 
+  /// Whether [id] is the composite temperature of an SSD ([ssdTemp]).
+  static bool isSsdTemp(String id) => id.startsWith('ssd.');
+
   /// Unit of metric [id], `null` for an ID this module does not define.
   static MetricUnit? unitOf(String id) {
     switch (id) {
@@ -54,7 +57,7 @@ abstract final class Metrics {
       case gpuVramUsed || gpuVramTotal || memUsed || memTotal:
         return MetricUnit.bytes;
     }
-    if (id.startsWith('mem.dimm') || id.startsWith('ssd.')) {
+    if (id.startsWith('mem.dimm') || isSsdTemp(id)) {
       return MetricUnit.celsius;
     }
     if (id.startsWith('alv2.g') || id.startsWith('board.fan')) {

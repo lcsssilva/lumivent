@@ -17,6 +17,7 @@ import 'package:lumivent/features/explore/explore.dart';
 import 'package:lumivent/features/fans/fans.dart';
 import 'package:lumivent/features/lighting/lighting.dart';
 import 'package:lumivent/features/hardware/hardware.dart';
+import 'package:lumivent/features/history/history.dart';
 import 'package:lumivent/features/monitoring/monitoring.dart';
 import 'package:lumivent/features/profiles/profiles.dart';
 
@@ -83,6 +84,13 @@ void main() {
       expect(AppRoute.profiles.label(AppStrings.pt), 'Perfis');
     });
 
+    test('History sits right after Hardware', () {
+      expect(AppRoute.history.path, '/history');
+      expect(AppRoute.history.index, AppRoute.hardware.index + 1);
+      expect(AppRoute.history.label(AppStrings.en), 'History');
+      expect(AppRoute.history.label(AppStrings.pt), 'Histórico');
+    });
+
     test('the Dashboard is the first destination', () {
       expect(AppRoute.values.first, AppRoute.dashboard);
       expect(AppRoute.dashboard.path, '/dashboard');
@@ -145,6 +153,22 @@ void main() {
       ];
       expect(tops, orderedEquals([...tops]..sort()));
       expect(labels.first, AppRoute.dashboard);
+    });
+
+    testWidgets('the sidebar opens History', (tester) async {
+      await pumpApp(tester);
+      final router = container.read(routerProvider);
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(Sidebar),
+          matching: find.text('History'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(router.state.uri.path, '/history');
+      expect(find.byType(HistoryView), findsOneWidget);
     });
 
     testWidgets('the sidebar opens Profiles', (tester) async {

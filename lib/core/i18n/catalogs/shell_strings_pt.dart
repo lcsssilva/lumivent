@@ -31,6 +31,11 @@ class ShellStringsPt extends ShellStrings {
   String get profilesSubtitle =>
       'Configurações de ventiladores e iluminação salvas, prontas para aplicar';
   @override
+  String get history => 'Histórico';
+  @override
+  String get historySubtitle =>
+      'Mínimo, média e máximo de cada sensor na última hora';
+  @override
   String get alerts => 'Alertas';
   @override
   String get alertsSubtitle => 'Alertas ativos, histórico da sessão e limites';

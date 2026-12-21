@@ -10,6 +10,7 @@ import '../../core/i18n/app_strings.dart';
 enum AppRoute {
   dashboard(Icons.dashboard_outlined, '/dashboard'),
   hardware(Icons.developer_board_outlined, '/hardware'),
+  history(Icons.timeline_outlined, '/history'),
   lighting(Icons.auto_awesome_outlined, '/lighting'),
   cooling(Icons.toys_outlined, '/cooling'),
   profiles(Icons.bookmarks_outlined, '/profiles'),
@@ -62,6 +63,7 @@ extension AppRouteStrings on AppRoute {
   String label(AppStrings s) => switch (this) {
     AppRoute.dashboard => s.shell.dashboard,
     AppRoute.hardware => s.shell.hardware,
+    AppRoute.history => s.shell.history,
     AppRoute.lighting => s.shell.lighting,
     AppRoute.cooling => s.shell.cooling,
     AppRoute.profiles => s.shell.profiles,
@@ -73,6 +75,7 @@ extension AppRouteStrings on AppRoute {
   String subtitle(AppStrings s) => switch (this) {
     AppRoute.dashboard => s.shell.dashboardSubtitle,
     AppRoute.hardware => s.shell.hardwareSubtitle,
+    AppRoute.history => s.shell.historySubtitle,
     AppRoute.lighting => s.shell.lightingSubtitle,
     AppRoute.cooling => s.shell.coolingSubtitle,
     AppRoute.profiles => s.shell.profilesSubtitle,

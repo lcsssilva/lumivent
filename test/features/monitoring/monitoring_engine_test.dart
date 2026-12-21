@@ -64,6 +64,31 @@ void main() {
     expect(a.disposed && b.disposed, isTrue);
   });
 
+  test('engine: answers RequestSensorTrend with the folded trend', () async {
+    final a = FakeSource();
+    final events = <EngineEvent>[];
+    final m = MonitoringEngineModule(
+      () => [a],
+      () => FakeSsds(),
+      period: const Duration(milliseconds: 10),
+      ssdPeriod: const Duration(hours: 1),
+    )..start(events.add);
+    await Future<void>.delayed(const Duration(milliseconds: 45));
+    m.stop();
+
+    expect(m.handle(const RequestSensorTrend()), isTrue);
+    final trend = events.whereType<SensorTrendReplay>().single.trend;
+    final counted = trend.buckets
+        .map((b) => b.metrics['x']?.count ?? 0)
+        .reduce((a, b) => a + b);
+    expect(counted, events.whereType<SensorsUpdated>().length);
+    final folded = events.whereType<SensorsUpdated>().fold(
+      const SensorTrend(),
+      (t, e) => t.added(e.sample),
+    );
+    expect(trend, folded);
+  });
+
   test('engine: an implausible value is invalid, not a reading', () async {
     final source = ScriptedSource({
       Metrics.cpuTctl: 255,

@@ -7,6 +7,9 @@ import '../../core/backend/fans_telemetry.dart';
 import '../../core/backend/lighting_telemetry.dart';
 import '../../core/backend/rgb_device_status.dart';
 import '../../core/backend/telemetry_snapshot.dart';
+import '../../core/backend/telemetry_trend.dart';
+import '../../core/backend/telemetry_trend_bucket.dart';
+import '../../core/backend/trend_metric_stats.dart';
 import '../../core/engine/engine_api.dart';
 import '../../core/engine/engine_command.dart';
 import '../../core/engine/engine_event.dart';
@@ -24,6 +27,7 @@ import 'fans_mapping.dart';
 import 'lighting_mapping.dart';
 import 'reading_mapping.dart';
 import 'ssd_mapping.dart';
+import 'trend_mapping.dart';
 
 /// Simulated [EngineApi]: same commands and events as the isolate engine, with
 /// deterministic data and no hardware access.
@@ -213,6 +217,7 @@ class FakeBackend implements EngineApi {
 
   CommandResult _execute(EngineCommand command) => switch (command) {
     RequestSensorHistory() => _replayHistory(),
+    RequestSensorTrend() => _replayTrend(),
     RescanDevices() => _rescan(),
     SetArgbOff(:final off) => _setArgb(off, command: 'setArgbOff'),
     SetLightingConfig(:final config) => _setArgb(
@@ -248,6 +253,49 @@ class FakeBackend implements EngineApi {
     ];
     _emit(SensorHistoryReplay(samples));
     return const CommandResult.ok('requestSensorHistory');
+  }
+
+  /// One simulated hour reduced to 10 s buckets, built as a backend would send
+  /// it (transport buckets) and mapped like the real trend. Each bucket reduces
+  /// the simulated readings of its seconds; the telemetry source is the same
+  /// one the live samples come from.
+  CommandResult _replayTrend() {
+    final now = DateTime.now();
+    final width = SensorTrend.bucketWidth.inSeconds;
+    final newest = SensorTrend.bucketStart(now);
+    final buckets = <TelemetryTrendBucket>[];
+    for (var i = SensorTrend.capacity; i >= 0; i--) {
+      final start = newest.subtract(Duration(seconds: i * width));
+      final stats = <String, TrendMetricStats>{};
+      for (var s = 0; s < width; s++) {
+        final at = start.add(Duration(seconds: s));
+        // The newest bucket only holds the seconds that already happened.
+        if (at.isAfter(now)) break;
+        final tick = (SensorTrend.capacity - i) * width + s;
+        final values = TelemetrySnapshot(
+          sequence: tick,
+          capturedAt: at,
+          readings: _source.readings(tick, at),
+        ).availableValues;
+        for (final MapEntry(:key, :value) in values.entries) {
+          final old = stats[key];
+          stats[key] = TrendMetricStats(
+            id: key,
+            min: old == null || value < old.min ? value : old.min,
+            max: old == null || value > old.max ? value : old.max,
+            sum: (old?.sum ?? 0) + value,
+            count: (old?.count ?? 0) + 1,
+          );
+        }
+      }
+      if (stats.isNotEmpty) {
+        buckets.add(
+          TelemetryTrendBucket(start: start, metrics: stats.values.toList()),
+        );
+      }
+    }
+    _emit(SensorTrendReplay(sensorTrendFrom(TelemetryTrend(buckets: buckets))));
+    return const CommandResult.ok('requestSensorTrend');
   }
 
   /// Lighting commands need at least one controller; a refused write is
@@ -336,6 +384,7 @@ class FakeBackend implements EngineApi {
 
   String _commandName(EngineCommand command) => switch (command) {
     RequestSensorHistory() => 'requestSensorHistory',
+    RequestSensorTrend() => 'requestSensorTrend',
     RescanDevices() => 'rescanDevices',
     SetArgbOff() => 'setArgbOff',
     SetLightingConfig() => 'setLightingConfig',
