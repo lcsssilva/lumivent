@@ -47,6 +47,4 @@ class SettingsStringsPt extends SettingsStrings {
   String get staleUnit =>
       'A unidade instalada aponta para outro executável. Desative e ative de '
       'novo para usar este.';
-  @override
-  String get permissionsAndSystem => 'Permissões e sistema';
 }

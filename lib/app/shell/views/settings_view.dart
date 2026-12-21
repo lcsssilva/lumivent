@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/ui/we_sizes.dart';
-import '../../../features/devices/devices.dart';
 import '../../../features/preferences/preferences.dart';
 import '../../../features/system/system.dart';
 import '../view_models/settings_view_model.dart';
@@ -43,13 +42,6 @@ class SettingsView extends ConsumerWidget {
                   exportConfiguration: viewModel.exportConfiguration,
                   importConfiguration: viewModel.importConfiguration,
                 ),
-                gap,
-                DevicesCard(
-                  snapshot: ui.devices,
-                  onRescan: viewModel.rescanDevices,
-                ),
-                gap,
-                DiagnosticsCard(checks: ui.checks),
                 gap,
                 const AboutCard(),
               ],

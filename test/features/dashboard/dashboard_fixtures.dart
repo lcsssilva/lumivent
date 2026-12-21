@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:lumivent/core/engine/isolate_engine.dart';
 import 'package:lumivent/features/alerts/alerts.dart';
 import 'package:lumivent/features/devices/devices.dart';
@@ -20,6 +21,7 @@ ProviderContainer dashboardContainer(
   FakeEngine engine, {
   MemoryFansRepository? fans,
   MemoryLightingRepository? lighting,
+  List<Override> overrides = const [],
 }) => ProviderContainer(
   overrides: [
     engineProvider.overrideWithValue(engine),
@@ -32,6 +34,7 @@ ProviderContainer dashboardContainer(
     ),
     alertsRepositoryProvider.overrideWithValue(MemoryAlertsRepository()),
     desktopNotifierProvider.overrideWithValue(RecordingDesktopNotifier()),
+    ...overrides,
   ],
 );
 

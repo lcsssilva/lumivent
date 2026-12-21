@@ -46,6 +46,4 @@ class SettingsStringsEn extends SettingsStrings {
   String get staleUnit =>
       'The installed unit points to another executable. Disable and enable it '
       'again to use this one.';
-  @override
-  String get permissionsAndSystem => 'Permissions and system';
 }

@@ -34,6 +34,7 @@ class Sidebar extends StatelessWidget {
     AppRoute.cooling,
     AppRoute.profiles,
     AppRoute.alerts,
+    AppRoute.diagnostics,
     AppRoute.explore,
   ];
 
@@ -49,16 +50,23 @@ class Sidebar extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const SidebarBrand(),
-          for (final r in _main)
-            SidebarNavItem(
-              route: r,
-              selected: r == route,
-              badgeCount: r == AppRoute.alerts && activeAlerts > 0
-                  ? activeAlerts
-                  : null,
-              onTap: () => go(r),
+          // Scrolls instead of overflowing when the window is short.
+          Expanded(
+            child: ListView(
+              padding: EdgeInsets.zero,
+              children: [
+                for (final r in _main)
+                  SidebarNavItem(
+                    route: r,
+                    selected: r == route,
+                    badgeCount: r == AppRoute.alerts && activeAlerts > 0
+                        ? activeAlerts
+                        : null,
+                    onTap: () => go(r),
+                  ),
+              ],
             ),
-          const Spacer(),
+          ),
           DeviceSummary(snapshot: devices),
           const Divider(height: 24),
           SidebarNavItem(

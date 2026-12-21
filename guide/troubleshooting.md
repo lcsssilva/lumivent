@@ -1,7 +1,7 @@
 # Troubleshooting
 
-Start with **Configurações → Permissões e sistema** (Settings → Permissions and
-system); each device card also shows why something is missing. Run `lumivent`
+Start with **Diagnóstico → Permissões e drivers** (Diagnostics → Permissions and
+drivers); each device card also shows why something is missing. Run `lumivent`
 from a terminal to see engine errors on `stderr`.
 
 ## Common problems

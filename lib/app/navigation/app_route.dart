@@ -15,6 +15,7 @@ enum AppRoute {
   cooling(Icons.toys_outlined, '/cooling'),
   profiles(Icons.bookmarks_outlined, '/profiles'),
   alerts(Icons.notifications_outlined, '/alerts'),
+  diagnostics(Icons.troubleshoot_outlined, '/diagnostics'),
   explore(Icons.explore_outlined, '/explore'),
   settings(Icons.settings_outlined, '/settings');
 
@@ -68,6 +69,7 @@ extension AppRouteStrings on AppRoute {
     AppRoute.cooling => s.shell.cooling,
     AppRoute.profiles => s.shell.profiles,
     AppRoute.alerts => s.shell.alerts,
+    AppRoute.diagnostics => s.shell.diagnostics,
     AppRoute.explore => s.shell.explore,
     AppRoute.settings => s.shell.settings,
   };
@@ -80,6 +82,7 @@ extension AppRouteStrings on AppRoute {
     AppRoute.cooling => s.shell.coolingSubtitle,
     AppRoute.profiles => s.shell.profilesSubtitle,
     AppRoute.alerts => s.shell.alertsSubtitle,
+    AppRoute.diagnostics => s.shell.diagnosticsSubtitle,
     AppRoute.explore => s.shell.exploreSubtitle,
     AppRoute.settings => s.shell.settingsSubtitle,
   };

@@ -163,7 +163,7 @@ void main() {
     );
   });
 
-  testWidgets('engine devices appear in the sidebar and Settings', (
+  testWidgets('engine devices appear in the sidebar and Diagnostics', (
     tester,
   ) async {
     await pumpApp(tester);
@@ -178,7 +178,7 @@ void main() {
     expect(find.text('RAM'), findsOneWidget);
     expect(find.text('GPU'), findsOneWidget);
 
-    container.read(routerProvider).go(AppRoute.settings.path);
+    container.read(routerProvider).go(AppRoute.diagnostics.path);
     await tester.pumpAndSettle();
     expect(find.text('firmware v0.4 · /dev/hidraw8'), findsOneWidget);
     expect(find.text('Sem permissão'), findsOneWidget);

@@ -2,7 +2,18 @@
 abstract class SystemStrings {
   const SystemStrings();
 
-  String get permissionsAndSystem;
+  // Diagnostics page.
+  String get backendTitle;
+  String get dataSource;
+  String get realHardware;
+  String get telemetry;
+  String get telemetryLive;
+  String get telemetryStale;
+  String get permissionsAndDrivers;
+  String get engineChecks;
+  String get copyReport;
+  String get reportCopied;
+  String get reportTitle;
 
   // Diagnostic labels.
   String get udevRules;

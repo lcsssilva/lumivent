@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/i18n/app_strings.dart';
 import '../../../core/persistence/config_store.dart';
-import '../../../features/devices/devices.dart';
 import '../../../features/preferences/preferences.dart';
 import '../../../features/system/system.dart';
 import '../../config_transfer.dart';
@@ -10,7 +9,7 @@ import '../../desktop/desktop_actions.dart';
 import 'settings_ui_state.dart';
 
 /// Presentation state and actions of the settings view: preferences,
-/// autostart, device detection, diagnostics, and configuration transfer.
+/// autostart, and configuration transfer.
 class SettingsViewModel extends Notifier<SettingsUiState> {
   @override
   SettingsUiState build() => SettingsUiState(
@@ -18,11 +17,6 @@ class SettingsViewModel extends Notifier<SettingsUiState> {
     trayAvailable: ref.watch(desktopActionsProvider).trayAvailable,
     autostart: ref.watch(autostartProvider),
     autostartLocation: ref.watch(autostartServiceProvider).location,
-    checks: [
-      ...ref.watch(diagnosticsProvider),
-      ...ref.watch(runtimeChecksProvider),
-    ],
-    devices: ref.watch(devicesProvider),
   );
 
   void changePreferences(Preferences Function(Preferences) change) =>
@@ -31,8 +25,6 @@ class SettingsViewModel extends Notifier<SettingsUiState> {
   /// Turns autostart on or off; a failure is reported in the state.
   Future<void> setAutostart(bool enabled) =>
       ref.read(autostartProvider.notifier).setEnabled(enabled);
-
-  void rescanDevices() => ref.read(devicesProvider.notifier).rescan();
 
   /// The whole configuration as JSON, ready to save.
   String exportConfiguration() => exportConfig(ref.read(configStoreProvider));

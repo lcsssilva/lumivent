@@ -19,6 +19,8 @@ abstract class ShellStrings {
   String get historySubtitle;
   String get alerts;
   String get alertsSubtitle;
+  String get diagnostics;
+  String get diagnosticsSubtitle;
   String get settings;
   String get settingsSubtitle;
   String get settingsTooltip;

@@ -7,7 +7,6 @@ import 'package:lumivent/app/shell/view_models/settings_ui_state.dart';
 import 'package:lumivent/app/shell/view_models/settings_view_model.dart';
 import 'package:lumivent/core/i18n/app_strings.dart';
 import 'package:lumivent/core/persistence/config_store.dart';
-import 'package:lumivent/features/devices/devices.dart';
 
 import '../fake_engine.dart';
 import 'app_container.dart';
@@ -48,11 +47,6 @@ void main() {
     expect(autostart.enabled, isTrue);
     expect(ui().autostart.value?.enabled, isTrue);
     expect(ui().autostartLocation, autostart.location);
-  });
-
-  test('detecting again asks the engine for a scan', () {
-    viewModel().rescanDevices();
-    expect(engine.sent.whereType<RescanDevices>(), hasLength(1));
   });
 
   test('an exported configuration imports back and reloads', () async {

@@ -11,7 +11,6 @@ export 'application/alerts_notifier.dart'
         alertsClockProvider,
         alertsProvider,
         alertsRepositoryProvider,
-        alertsSimulatedProvider,
         desktopNotifierProvider;
 export 'application/alerts_state.dart' show AlertsState;
 export 'domain/alert.dart' show Alert;

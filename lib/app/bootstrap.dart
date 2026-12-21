@@ -20,6 +20,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:window_manager/legacy.dart';
 
 import '../core/engine/isolate_engine.dart';
+import '../core/engine/simulated_engine.dart';
 import '../core/engine/engine_api.dart';
 import '../core/persistence/config_store.dart';
 import 'backend/backend_mode.dart';
@@ -78,10 +79,10 @@ Future<void> bootstrap(List<String> args) async {
         ...LightingModule.overrides(store),
         ...FansModule.overrides(store),
         ...ProfilesModule.overrides(store),
-        ...AlertsModule.overrides(
-          store,
-          simulated: backendMode == BackendMode.fake,
+        simulatedEngineProvider.overrideWithValue(
+          backendMode == BackendMode.fake,
         ),
+        ...AlertsModule.overrides(store),
         // The lighting screen shows the group names set on the fans page.
         fanGroupNamesProvider.overrideWith(
           (ref) => [for (final g in ref.watch(fansProvider).groups) g.name],

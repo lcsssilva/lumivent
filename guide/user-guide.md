@@ -16,6 +16,7 @@ Portuguese labels where they differ.
 - [Profiles](#profiles-perfis)
 - [Alerts](#alerts-alertas)
 - [Explore](#explore)
+- [Diagnostics](#diagnostics-diagnóstico)
 - [Settings](#settings-configurações)
 - [Accessibility](#accessibility)
 
@@ -77,7 +78,7 @@ Portuguese labels where they differ.
 - Closing the window hides it to the tray (configurable).
 - Autostart through a `systemd --user` unit bound to `graphical-session.target`.
 - Export/import of preferences, lighting, fans, alerts and profiles as JSON.
-- Diagnostics for udev, `it87`, PIIX4, `spd5118`, the NVMe helper and conflicts
+- Diagnostics page (with a copyable report) for udev, `it87`, PIIX4, `spd5118`, the NVMe helper and conflicts
   with OpenRGB, liquidctl, CoolerControl and ckb-next.
 
 ## The window
@@ -108,10 +109,10 @@ Device states shown throughout the app:
 
 ## First run
 
-1. Open **Configurações → Permissões e sistema** (Settings → Permissions and
-   system) and check that every item is green. If a device shows "Sem
+1. Open **Diagnóstico → Permissões e drivers** (Diagnostics → Permissions and
+   drivers) and check that every item is green. If a device shows "Sem
    permissão", log out and back in (or replug the device).
-2. In **Configurações → Dispositivos** (Devices), check whether a competing
+2. In **Diagnóstico → Dispositivos** (Diagnostics → Devices), check whether a competing
    program (OpenRGB, liquidctl, CoolerControl, ckb-next) was detected. Close it
    before using lighting and fans: two programs on the same device fight over
    it. Lumivent only warns; it never kills processes.
@@ -469,6 +470,15 @@ was in use, it is replaced by the default effect.
 Only import effects from sources you trust: an effect runs JavaScript inside the
 app's QuickJS runtime.
 
+## Diagnostics (Diagnóstico)
+
+| Card | Contents |
+|---|---|
+| Backend | whether the data comes from the real hardware or is simulated, and whether the telemetry is live or stale. **Copiar relatório** (copy report) puts everything on this page in the clipboard as plain text, ready for a bug report |
+| Dispositivos (devices) | state of each device, **Detectar novamente** (detect again) and competing-program warnings |
+| Permissões e drivers (permissions and drivers) | checks for udev rules, `it87`, SMBus/PIIX4, `spd5118` and the NVMe helper |
+| Verificações do motor (engine checks) | hub RPM and ARGB synchronization and the frame rate of the lighting loops |
+
 ## Settings (Configurações)
 
 | Card | Contents |
@@ -476,8 +486,6 @@ app's QuickJS runtime.
 | Inicialização (startup) | **Iniciar com o sistema**: a `systemd --user` unit that starts minimized in the tray. If the unit points to another executable, turn it off and on again |
 | Preferências (preferences) | language (**English** / **Português**, applies immediately), keep in tray on close, temperature unit (°C/°F) and effect frame rate (15, 30 or 60 fps) |
 | Configuração (configuration) | **Exportar…** / **Importar…** (export/import) preferences, lighting, fans and alerts as JSON — see [Configuration and data](configuration.md) |
-| Dispositivos (devices) | state of each device, **Detectar novamente** (detect again) and competing-program warnings |
-| Permissões e sistema (permissions and system) | checks for udev rules, `it87`, SMBus/PIIX4, `spd5118`, the NVMe helper and the lighting loop |
 | Sobre (about) | version, license and **Licenças…** (licenses of every bundled dependency) |
 
 ## Accessibility

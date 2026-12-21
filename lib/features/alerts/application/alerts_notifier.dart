@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/engine/simulated_engine.dart';
 import '../../../core/i18n/strings_provider.dart';
 import '../../devices/devices.dart' show devicesProvider;
 import '../../fans/fans.dart' show fansStatusProvider;
@@ -26,10 +27,6 @@ final alertsRepositoryProvider = Provider<AlertsRepository>(
 final desktopNotifierProvider = Provider<DesktopNotifier>(
   (ref) => throw UnimplementedError('desktopNotifierProvider'),
 );
-
-/// Whether the data comes from the simulated backend (the composition root
-/// overrides it); notifications then say so.
-final alertsSimulatedProvider = Provider<bool>((ref) => false);
 
 /// Current time of the evaluation. Overridden in tests.
 final alertsClockProvider = Provider<DateTime Function()>(
@@ -148,7 +145,7 @@ class AlertsNotifier extends Notifier<AlertsState> {
       alert,
       ref.read(stringsProvider),
       ref.read(preferencesProvider).temperatureUnit,
-      simulated: ref.read(alertsSimulatedProvider),
+      simulated: ref.read(simulatedEngineProvider),
     );
     final existing = _notifier;
     final DesktopNotifier notifier;

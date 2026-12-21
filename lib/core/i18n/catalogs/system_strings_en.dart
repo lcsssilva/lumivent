@@ -4,7 +4,27 @@ class SystemStringsEn extends SystemStrings {
   const SystemStringsEn();
 
   @override
-  String get permissionsAndSystem => 'Permissions and system';
+  String get backendTitle => 'Backend';
+  @override
+  String get dataSource => 'Data source';
+  @override
+  String get realHardware => 'Real hardware';
+  @override
+  String get telemetry => 'Telemetry';
+  @override
+  String get telemetryLive => 'Live';
+  @override
+  String get telemetryStale => 'Stale: no recent readings';
+  @override
+  String get permissionsAndDrivers => 'Permissions and drivers';
+  @override
+  String get engineChecks => 'Engine checks';
+  @override
+  String get copyReport => 'Copy report';
+  @override
+  String get reportCopied => 'Report copied';
+  @override
+  String get reportTitle => 'Lumivent diagnostics report';
   @override
   String get udevRules => 'udev rules';
   @override

@@ -4,7 +4,27 @@ class SystemStringsPt extends SystemStrings {
   const SystemStringsPt();
 
   @override
-  String get permissionsAndSystem => 'Permissões e sistema';
+  String get backendTitle => 'Backend';
+  @override
+  String get dataSource => 'Fonte de dados';
+  @override
+  String get realHardware => 'Hardware real';
+  @override
+  String get telemetry => 'Telemetria';
+  @override
+  String get telemetryLive => 'Ao vivo';
+  @override
+  String get telemetryStale => 'Desatualizada: sem leituras recentes';
+  @override
+  String get permissionsAndDrivers => 'Permissões e drivers';
+  @override
+  String get engineChecks => 'Verificações do motor';
+  @override
+  String get copyReport => 'Copiar relatório';
+  @override
+  String get reportCopied => 'Relatório copiado';
+  @override
+  String get reportTitle => 'Relatório de diagnóstico do Lumivent';
   @override
   String get udevRules => 'Regras udev';
   @override

@@ -39,9 +39,14 @@ class ShellStringsEn extends ShellStrings {
   @override
   String get alertsSubtitle => 'Active alerts, session history, and limits';
   @override
+  String get diagnostics => 'Diagnostics';
+  @override
+  String get diagnosticsSubtitle =>
+      'Backend, devices, permissions, and engine checks';
+  @override
   String get settings => 'Settings';
   @override
-  String get settingsSubtitle => 'Startup, preferences, and diagnostics';
+  String get settingsSubtitle => 'Startup, preferences, and configuration';
   @override
   String get settingsTooltip => 'Settings';
   @override

@@ -1,4 +1,4 @@
-/// Settings page: preferences, startup, and the diagnostics card title.
+/// Settings page: preferences and startup.
 abstract class SettingsStrings {
   const SettingsStrings();
 
@@ -23,7 +23,4 @@ abstract class SettingsStrings {
   String get startAtLogin;
   String systemdUnit(String location);
   String get staleUnit;
-
-  // Diagnostics.
-  String get permissionsAndSystem;
 }

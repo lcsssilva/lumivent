@@ -16,14 +16,11 @@ abstract final class AlertsModule {
   static DesktopNotifier desktopNotifier() =>
       DBusDesktopNotifier(DBusNotificationBus());
 
-  /// [simulated] marks the notifications as coming from simulated data.
   static List<Override> overrides(
     ConfigStore store, {
     DesktopNotifier? notifier,
-    bool simulated = false,
   }) => [
     alertsRepositoryProvider.overrideWithValue(repository(store)),
     desktopNotifierProvider.overrideWithValue(notifier ?? desktopNotifier()),
-    alertsSimulatedProvider.overrideWithValue(simulated),
   ];
 }

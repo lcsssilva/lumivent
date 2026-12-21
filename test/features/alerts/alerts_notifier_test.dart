@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumivent/core/engine/isolate_engine.dart';
+import 'package:lumivent/core/engine/simulated_engine.dart';
 import 'package:lumivent/core/i18n/app_strings.dart';
 import 'package:lumivent/features/alerts/alerts.dart';
 import 'package:lumivent/features/fans/fans.dart';
@@ -48,7 +49,7 @@ void main() {
         alertsRepositoryProvider.overrideWithValue(repo),
         desktopNotifierProvider.overrideWithValue(desktop ?? notifier),
         alertsClockProvider.overrideWithValue(clock.now),
-        alertsSimulatedProvider.overrideWithValue(simulated),
+        simulatedEngineProvider.overrideWithValue(simulated),
         sensorClockProvider.overrideWithValue(clock.now),
         sensorStaleAfterProvider.overrideWithValue(const Duration(seconds: 3)),
         preferencesRepositoryProvider.overrideWithValue(prefs),

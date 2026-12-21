@@ -40,9 +40,14 @@ class ShellStringsPt extends ShellStrings {
   @override
   String get alertsSubtitle => 'Alertas ativos, histórico da sessão e limites';
   @override
+  String get diagnostics => 'Diagnóstico';
+  @override
+  String get diagnosticsSubtitle =>
+      'Backend, dispositivos, permissões e verificações do motor';
+  @override
   String get settings => 'Configurações';
   @override
-  String get settingsSubtitle => 'Inicialização, preferências e diagnóstico';
+  String get settingsSubtitle => 'Inicialização, preferências e configuração';
   @override
   String get settingsTooltip => 'Configurações';
   @override

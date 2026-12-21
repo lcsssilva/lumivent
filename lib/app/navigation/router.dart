@@ -10,6 +10,7 @@ import '../../features/hardware/hardware.dart';
 import '../../features/history/history.dart';
 import '../../features/lighting/lighting.dart';
 import '../../features/profiles/profiles.dart';
+import '../../features/system/system.dart';
 import '../shell/views/settings_view.dart';
 import '../shell/views/shell_view.dart';
 import 'app_route.dart';
@@ -79,6 +80,7 @@ Widget _viewOf(BuildContext context, AppRoute route) => switch (route) {
   AppRoute.alerts => AlertsView(
     onOpen: (area) => context.go(_locationOfAlertArea(area)),
   ),
+  AppRoute.diagnostics => const DiagnosticsView(),
   AppRoute.explore => const ExploreView(),
   AppRoute.settings => const SettingsView(),
 };
