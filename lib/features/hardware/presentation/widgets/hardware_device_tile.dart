@@ -10,9 +10,12 @@ import '../../../devices/devices.dart'
 /// One RGB or fan device of a component: name, model, status, and the issue
 /// text when it is not connected.
 class HardwareDeviceTile extends StatelessWidget {
-  const HardwareDeviceTile(this.device, {super.key});
+  const HardwareDeviceTile(this.device, {super.key, this.lost = false});
 
   final DeviceInfo device;
+
+  /// The device disappeared during this session.
+  final bool lost;
 
   @override
   Widget build(BuildContext context) {
@@ -53,7 +56,7 @@ class HardwareDeviceTile extends StatelessWidget {
                     child: Text(
                       issue,
                       style: TextStyle(
-                        color: d.status.color(colors),
+                        color: d.status.color(colors, lost: lost),
                         fontSize: 12.5,
                       ),
                     ),
@@ -63,8 +66,8 @@ class HardwareDeviceTile extends StatelessWidget {
           ),
           const SizedBox(width: WeSizes.unit * 2),
           StatusPill(
-            label: d.status.label(strings),
-            color: d.status.color(colors),
+            label: d.status.label(strings, lost: lost),
+            color: d.status.color(colors, lost: lost),
           ),
         ],
       ),

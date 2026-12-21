@@ -9,8 +9,11 @@ import '../../domain/device_info.dart';
 import '../device_status_ui.dart';
 
 class DeviceRow extends StatelessWidget {
-  const DeviceRow(this.device, {super.key});
+  const DeviceRow(this.device, {super.key, this.lost = false});
   final DeviceInfo device;
+
+  /// The device disappeared during this session.
+  final bool lost;
 
   @override
   Widget build(BuildContext context) {
@@ -52,7 +55,7 @@ class DeviceRow extends StatelessWidget {
                     child: Text(
                       issue,
                       style: TextStyle(
-                        color: d.status.color(context.colors),
+                        color: d.status.color(context.colors, lost: lost),
                         fontSize: 12.5,
                       ),
                     ),
@@ -62,8 +65,8 @@ class DeviceRow extends StatelessWidget {
           ),
           const SizedBox(width: WeSizes.unit * 2),
           StatusPill(
-            label: d.status.label(strings),
-            color: d.status.color(context.colors),
+            label: d.status.label(strings, lost: lost),
+            color: d.status.color(context.colors, lost: lost),
           ),
         ],
       ),

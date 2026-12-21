@@ -1,18 +1,18 @@
 import 'package:flutter/foundation.dart';
 
-import '../../../alerts/alerts.dart' show AlertKind;
+import '../../../alerts/alerts.dart' show Alert;
 import 'dashboard_tone.dart';
 
 /// Alerts summary of the dashboard: whether alerts are watched and the active
-/// kinds, most severe first.
+/// alerts, most severe first.
 class DashboardAlertsUiState {
   const DashboardAlertsUiState({required this.enabled, this.alerts = const []});
 
   /// The master switch is on; when off no alert is judged.
   final bool enabled;
 
-  /// Kinds of the active alerts, most severe first.
-  final List<AlertKind> alerts;
+  /// The active alerts, most severe first.
+  final List<Alert> alerts;
 
   int get count => alerts.length;
   bool get hasAlerts => alerts.isNotEmpty;
@@ -23,9 +23,9 @@ class DashboardAlertsUiState {
       ? DashboardTone.danger
       : DashboardTone.normal;
 
-  /// The kinds the card lists, capped at [maxListed].
+  /// The alerts the card lists, capped at [maxListed].
   static const maxListed = 3;
-  List<AlertKind> get listed =>
+  List<Alert> get listed =>
       alerts.length <= maxListed ? alerts : alerts.sublist(0, maxListed);
 
   /// How many active alerts do not fit in the card.

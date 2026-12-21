@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart' show listEquals, setEquals;
 
 import '../../../devices/devices.dart'
-    show DeviceCapability, DeviceInfo, DeviceStatus, worstStatus;
+    show DeviceCapability, DeviceInfo, DeviceStatus, worstDevice;
 import '../../../monitoring/monitoring.dart'
     show Metrics, SensorHistory, SsdInfo;
 import '../hardware_sensor_metrics.dart';
@@ -20,6 +20,7 @@ class HardwareComponentUiState {
     required this.devices,
     required this.devicesKnown,
     required this.read,
+    this.lostDevices = const {},
   });
 
   /// Builds the component [id] from what the app currently knows.
@@ -32,6 +33,7 @@ class HardwareComponentUiState {
     required bool stale,
     required List<DeviceInfo>? devices,
     required List<SsdInfo>? ssds,
+    Set<String> lostDevices = const {},
   }) {
     final read = <HardwareCapability>{};
     var anyRead = false;
@@ -76,6 +78,7 @@ class HardwareComponentUiState {
       devices: own,
       devicesKnown: devices != null,
       read: read,
+      lostDevices: lostDevices,
     );
   }
 
@@ -93,6 +96,9 @@ class HardwareComponentUiState {
   /// The first device scan has finished.
   final bool devicesKnown;
 
+  /// Ids of the devices that disappeared during this session.
+  final Set<String> lostDevices;
+
   /// What the sensors of the component have reported.
   final Set<HardwareCapability> read;
 
@@ -101,7 +107,11 @@ class HardwareComponentUiState {
 
   /// The worst status among the devices, `null` when there is none to report.
   DeviceStatus? get deviceStatus =>
-      devices.isEmpty ? null : worstStatus(devices.map((d) => d.status));
+      devices.isEmpty ? null : worstDevice(devices, lostDevices).status;
+
+  /// The worst device is missing after having been connected in this session.
+  bool get deviceLost =>
+      devices.isNotEmpty && worstDevice(devices, lostDevices).lost;
 
   /// The first device that is not connected, for its issue text.
   DeviceInfo? get problemDevice =>
@@ -141,6 +151,7 @@ class HardwareComponentUiState {
       other.id == id &&
       other.sensors == sensors &&
       other.devicesKnown == devicesKnown &&
+      setEquals(other.lostDevices, lostDevices) &&
       listEquals(other.models, models) &&
       listEquals(other.devices, devices) &&
       setEquals(other.read, read);
@@ -150,6 +161,7 @@ class HardwareComponentUiState {
     id,
     sensors,
     devicesKnown,
+    Object.hashAll(lostDevices.toList()..sort()),
     Object.hashAll(models),
     Object.hashAll(devices),
     Object.hashAll([for (final c in read) c.index]..sort()),

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../devices/devices.dart' show devicesProvider;
+import '../../../devices/devices.dart'
+    show devicesProvider, lostDevicesProvider;
 import '../../../monitoring/monitoring.dart'
     show monitoringProvider, sensorsStaleProvider;
 import 'hardware_component_id.dart';
@@ -14,6 +15,7 @@ final hardwareViewModelProvider = Provider.autoDispose<HardwareUiState>((ref) {
   final monitoring = ref.watch(monitoringProvider);
   final stale = ref.watch(sensorsStaleProvider);
   final snapshot = ref.watch(devicesProvider);
+  final lost = ref.watch(lostDevicesProvider);
   return HardwareUiState(
     stale: stale,
     conflicts: snapshot?.conflicts ?? const [],
@@ -25,6 +27,7 @@ final hardwareViewModelProvider = Provider.autoDispose<HardwareUiState>((ref) {
           stale: stale,
           devices: snapshot?.devices,
           ssds: monitoring.ssds,
+          lostDevices: lost,
         ),
     ],
   );

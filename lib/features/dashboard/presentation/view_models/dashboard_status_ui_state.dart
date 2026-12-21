@@ -20,9 +20,12 @@ class DashboardStatusUiState {
 
   /// The first device scan has finished.
   final bool devicesKnown;
+
+  /// Detected devices: every device except those never found (missing and
+  /// never connected in this session). A device that was lost counts.
   final int deviceCount;
 
-  /// Detected devices whose status is not "connected".
+  /// Detected devices whose status is not "connected", lost ones included.
   final int problemCount;
 
   /// No sample yet.

@@ -23,6 +23,7 @@ class ShellViewModel extends Notifier<ShellUiState> {
     latestSensors: ref.watch(monitoringProvider.select((m) => m.latest)),
     sensorsStale: ref.watch(sensorsStaleProvider),
     devices: ref.watch(devicesProvider),
+    lostDevices: ref.watch(lostDevicesProvider),
     activeAlerts: ref.watch(alertsProvider.select((s) => s.active.length)),
   );
 

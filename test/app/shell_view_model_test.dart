@@ -77,4 +77,30 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     expect(ui().activeAlerts, 1);
   });
+
+  test('a device that disappeared is reported as lost', () async {
+    DevicesChanged scan(DeviceStatus status) => DevicesChanged(
+      DeviceSnapshot(
+        devices: [
+          DeviceInfo(
+            id: 'gpu',
+            kind: DeviceKind.gpu,
+            label: DeviceLabel.graphicsCard,
+            model: 'GPU',
+            status: status,
+          ),
+        ],
+        conflicts: const [],
+        scannedAt: DateTime(2026),
+      ),
+    );
+    engine.emit(scan(DeviceStatus.missing));
+    await Future<void>.delayed(Duration.zero);
+    expect(ui().lostDevices, isEmpty);
+    engine.emit(scan(DeviceStatus.ok));
+    await Future<void>.delayed(Duration.zero);
+    engine.emit(scan(DeviceStatus.missing));
+    await Future<void>.delayed(Duration.zero);
+    expect(ui().lostDevices, {'gpu'});
+  });
 }

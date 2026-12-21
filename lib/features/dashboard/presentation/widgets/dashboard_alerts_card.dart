@@ -3,13 +3,14 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/i18n/app_strings_scope.dart';
 import '../../../../core/ui/lumivent_colors.dart';
 import '../../../../core/ui/we_sizes.dart';
-import '../../../alerts/alerts.dart' show AlertKind, AlertSeverity, alertTitle;
+import '../../../alerts/alerts.dart'
+    show Alert, AlertSeverity, alertSubject, alertTitle;
 import '../view_models/dashboard_alerts_ui_state.dart';
 import 'dashboard_card.dart';
 import 'dashboard_note.dart';
 
-/// Alerts summary: the active alert kinds, or that none is active, alerts are
-/// off, or the master switch is disabled.
+/// Alerts summary: the active alerts with their subject, or that none is
+/// active, alerts are off, or the master switch is disabled.
 class DashboardAlertsCard extends StatelessWidget {
   const DashboardAlertsCard({
     super.key,
@@ -24,7 +25,9 @@ class DashboardAlertsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = context.strings;
     final colors = context.colors;
-    Widget row(AlertKind kind) {
+    Widget row(Alert alert) {
+      final kind = alert.key.kind;
+      final subject = alertSubject(alert, strings);
       final critical = kind.severity == AlertSeverity.critical;
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: WeSizes.unit / 2),
@@ -37,8 +40,18 @@ class DashboardAlertsCard extends StatelessWidget {
             ),
             const SizedBox(width: WeSizes.unit),
             Expanded(
-              child: Text(
-                alertTitle(kind, strings),
+              child: Text.rich(
+                TextSpan(
+                  text: alertTitle(kind, strings),
+                  children: [
+                    if (subject != null && subject.isNotEmpty)
+                      TextSpan(
+                        text: ' · $subject',
+                        style: TextStyle(color: colors.muted),
+                      ),
+                  ],
+                ),
+                maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
             ),
@@ -62,7 +75,7 @@ class DashboardAlertsCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    for (final kind in alerts.listed) row(kind),
+                    for (final alert in alerts.listed) row(alert),
                     if (alerts.hidden > 0)
                       DashboardNote(
                         strings.alerts.dashboardMore(alerts.hidden),

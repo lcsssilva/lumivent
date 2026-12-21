@@ -39,6 +39,7 @@ class _ShellViewState extends ConsumerState<ShellView> {
           Sidebar(
             route: route,
             devices: ui.devices,
+            lostDevices: ui.lostDevices,
             activeAlerts: ui.activeAlerts,
             onRoute: viewModel.go,
           ),

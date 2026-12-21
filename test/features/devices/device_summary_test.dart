@@ -1,0 +1,73 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lumivent/core/i18n/app_strings.dart';
+import 'package:lumivent/core/i18n/app_strings_scope.dart';
+import 'package:lumivent/core/ui/lumivent_colors.dart';
+import 'package:lumivent/core/ui/status_dot.dart';
+import 'package:lumivent/core/ui/theme.dart';
+import 'package:lumivent/features/devices/devices.dart';
+import 'package:material_ui/material_ui.dart';
+
+DeviceSnapshot _snapshot(DeviceStatus status) => DeviceSnapshot(
+  devices: [
+    DeviceInfo(
+      id: 'gpu',
+      kind: DeviceKind.gpu,
+      label: DeviceLabel.graphicsCard,
+      model: 'GPU',
+      status: status,
+    ),
+  ],
+  conflicts: const [],
+  scannedAt: DateTime(2026),
+);
+
+void main() {
+  const colors = LumiventColors.dark;
+
+  Future<Color> dotColor(
+    WidgetTester tester,
+    DeviceStatus status, {
+    Set<String> lost = const {},
+  }) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildTheme(Brightness.dark),
+        home: Scaffold(
+          body: AppStringsScope(
+            strings: AppStrings.en,
+            child: DeviceSummary(
+              snapshot: _snapshot(status),
+              lostDevices: lost,
+            ),
+          ),
+        ),
+      ),
+    );
+    final dot = tester.widget<StatusDot>(find.byType(StatusDot));
+    return dot.color;
+  }
+
+  testWidgets('a device never found is muted, a lost one is a warning', (
+    tester,
+  ) async {
+    expect(await dotColor(tester, DeviceStatus.missing), colors.muted);
+    expect(
+      await dotColor(tester, DeviceStatus.missing, lost: {'gpu'}),
+      colors.warn,
+    );
+    expect(await dotColor(tester, DeviceStatus.ok), colors.ok);
+  });
+
+  test('status labels tell disconnected from not found', () {
+    final en = AppStrings.en;
+    expect(DeviceStatus.missing.label(en), 'Not found');
+    expect(DeviceStatus.missing.label(en, lost: true), 'Disconnected');
+    expect(DeviceStatus.ok.label(en, lost: true), 'Connected');
+    expect(
+      DeviceStatus.missing.label(AppStrings.pt, lost: true),
+      'Desconectado',
+    );
+    expect(DeviceStatus.missing.color(colors, lost: true), colors.warn);
+    expect(DeviceStatus.missing.color(colors), colors.muted);
+  });
+}

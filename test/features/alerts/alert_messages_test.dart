@@ -80,6 +80,43 @@ void main() {
     }
   });
 
+  test('the subject names the group, drive, or device; none for the rest', () {
+    final en = AppStrings.en;
+    expect(
+      alertSubject(
+        _alert(AlertKind.fanStopped, subject: '1', subjectName: 'Front'),
+        en,
+      ),
+      en.alerts.fanGroup(1, 'Front'),
+    );
+    expect(
+      alertSubject(_alert(AlertKind.fanFailsafe, subject: '2'), en),
+      en.alerts.fanGroup(2, null),
+    );
+    for (final kind in [
+      AlertKind.ssdTemperature,
+      AlertKind.ssdHealthCaution,
+      AlertKind.ssdHealthBad,
+      AlertKind.ssdCriticalWarning,
+      AlertKind.deviceLost,
+    ]) {
+      expect(
+        alertSubject(_alert(kind, subject: 'nvme0', subjectName: 'Drive'), en),
+        'Drive',
+      );
+      expect(alertSubject(_alert(kind, subject: 'nvme0'), en), 'nvme0');
+    }
+    for (final kind in [
+      AlertKind.cpuTemperature,
+      AlertKind.gpuTemperature,
+      AlertKind.pumpStopped,
+      AlertKind.gpuFanStopped,
+      AlertKind.telemetryStalled,
+    ]) {
+      expect(alertSubject(_alert(kind), en), isNull);
+    }
+  });
+
   test('details include the subject, values, limit, and unit', () {
     final en = AppStrings.en;
     expect(

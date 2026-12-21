@@ -12,6 +12,7 @@ class ShellUiState {
     this.latestSensors,
     this.sensorsStale = false,
     this.devices,
+    this.lostDevices = const {},
     this.activeAlerts = 0,
   });
 
@@ -31,6 +32,9 @@ class ShellUiState {
 
   /// Last device detection, `null` while the first scan runs.
   final DeviceSnapshot? devices;
+
+  /// Ids of the devices that disappeared during this session.
+  final Set<String> lostDevices;
 
   /// Active alerts shown as the badge next to the Alerts destination.
   final int activeAlerts;

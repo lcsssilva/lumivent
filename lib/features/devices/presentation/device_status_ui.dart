@@ -6,8 +6,11 @@ import '../domain/device.dart';
 import '../domain/device_info.dart';
 
 extension DeviceStatusUi on DeviceStatus {
-  String label(AppStrings strings) {
+  /// Label of the status. A [lost] device (missing after having been
+  /// connected in this session) reads as disconnected, not as never found.
+  String label(AppStrings strings, {bool lost = false}) {
     final s = strings.devices;
+    if (lost && this == DeviceStatus.missing) return s.disconnected;
     return switch (this) {
       DeviceStatus.ok => s.connected,
       DeviceStatus.missing => s.notFound,
@@ -19,7 +22,9 @@ extension DeviceStatusUi on DeviceStatus {
     };
   }
 
-  Color color(LumiventColors colors) => switch (this) {
+  /// Color of the status; a [lost] device is a problem, not muted.
+  Color color(LumiventColors colors, {bool lost = false}) => switch (this) {
+    DeviceStatus.missing when lost => colors.warn,
     DeviceStatus.ok => colors.ok,
     DeviceStatus.missing || DeviceStatus.unsupported => colors.muted,
     DeviceStatus.noPermission ||
@@ -68,4 +73,19 @@ DeviceStatus worstStatus(Iterable<DeviceStatus> all) {
     DeviceStatus.ok,
   ];
   return all.reduce((a, b) => rank.indexOf(a) <= rank.indexOf(b) ? a : b);
+}
+
+/// Worst device of a group and whether it is lost (see [lostDevicesProvider]):
+/// a lost device ranks as a problem above a device that was never found.
+({DeviceStatus status, bool lost}) worstDevice(
+  Iterable<DeviceInfo> devices,
+  Set<String> lostIds,
+) {
+  final status = worstStatus(devices.map((d) => d.status));
+  return (
+    status: status,
+    lost:
+        status == DeviceStatus.missing &&
+        devices.any((d) => d.status == status && lostIds.contains(d.id)),
+  );
 }

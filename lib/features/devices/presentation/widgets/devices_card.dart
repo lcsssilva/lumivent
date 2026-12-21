@@ -14,11 +14,15 @@ class DevicesCard extends StatelessWidget {
     super.key,
     required this.snapshot,
     required this.onRescan,
+    this.lostDevices = const {},
   });
 
   /// Last detection, `null` while the first scan runs.
   final DeviceSnapshot? snapshot;
   final VoidCallback onRescan;
+
+  /// Ids of the devices that disappeared during this session.
+  final Set<String> lostDevices;
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +51,7 @@ class DevicesCard extends StatelessWidget {
                   DeviceConflictBanner(snap.conflicts),
                 for (final (i, d) in snap.devices.indexed) ...[
                   if (i > 0) const Divider(height: 1),
-                  DeviceRow(d),
+                  DeviceRow(d, lost: lostDevices.contains(d.id)),
                 ],
               ],
             ),

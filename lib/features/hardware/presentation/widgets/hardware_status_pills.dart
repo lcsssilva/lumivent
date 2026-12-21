@@ -35,11 +35,11 @@ class HardwareStatusPills extends StatelessWidget {
             label:
                 '${s.device}: '
                 '${status != null
-                    ? status.label(strings)
+                    ? status.label(strings, lost: c.deviceLost)
                     : c.devicesKnown
                     ? s.deviceNotDetected
                     : s.deviceDetecting}',
-            color: status?.color(colors) ?? colors.muted,
+            color: status?.color(colors, lost: c.deviceLost) ?? colors.muted,
           ),
       ],
     );

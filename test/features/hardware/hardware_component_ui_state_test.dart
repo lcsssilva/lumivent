@@ -261,4 +261,27 @@ void main() {
       isNot(_of(HardwareComponentId.cpu, history: history, stale: true)),
     );
   });
+
+  test('a lost device is reported as lost and ranks as a missing one', () {
+    const gpu = DeviceInfo(
+      id: 'gpu',
+      kind: DeviceKind.gpu,
+      label: DeviceLabel.graphicsCard,
+      model: 'GPU',
+      status: DeviceStatus.missing,
+    );
+    final never = _of(HardwareComponentId.gpu, devices: [gpu]);
+    expect(never.deviceStatus, DeviceStatus.missing);
+    expect(never.deviceLost, isFalse);
+    final lost = HardwareComponentUiState.of(
+      HardwareComponentId.gpu,
+      history: const SensorHistory(),
+      stale: false,
+      devices: [gpu],
+      ssds: null,
+      lostDevices: {'gpu'},
+    );
+    expect(lost.deviceLost, isTrue);
+    expect(lost, isNot(never));
+  });
 }

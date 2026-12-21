@@ -1,7 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../alerts/alerts.dart' show alertsProvider;
-import '../../../devices/devices.dart' show DeviceStatus, devicesProvider;
+import '../../../devices/devices.dart'
+    show DeviceStatus, devicesProvider, lostDevicesProvider;
 import '../../../fans/fans.dart'
     show fanGroupCount, fansProvider, fansStatusProvider;
 import '../../../lighting/lighting.dart'
@@ -55,6 +56,12 @@ final dashboardViewModelProvider = Provider.autoDispose<DashboardUiState>((
       DashboardReadingUiState.of(sample, id);
 
   final devices = ref.watch(devicesProvider)?.devices;
+  final lost = ref.watch(lostDevicesProvider);
+  // A device that is missing and never was connected is not a detected one.
+  final detected = [
+    for (final d in devices ?? const [])
+      if (d.status != DeviceStatus.missing || lost.contains(d.id)) d,
+  ];
   final junction = reading(Metrics.gpuJunction);
 
   return DashboardUiState(
@@ -62,11 +69,8 @@ final dashboardViewModelProvider = Provider.autoDispose<DashboardUiState>((
       hasSample: !loading,
       stale: stale,
       devicesKnown: devices != null,
-      deviceCount: devices?.length ?? 0,
-      problemCount: [
-        for (final d in devices ?? const [])
-          if (d.status != DeviceStatus.ok) d,
-      ].length,
+      deviceCount: detected.length,
+      problemCount: detected.where((d) => d.status != DeviceStatus.ok).length,
     ),
     cpu: DashboardCpuUiState(
       loading: loading,
@@ -105,10 +109,7 @@ final dashboardViewModelProvider = Provider.autoDispose<DashboardUiState>((
     storage: _storage(monitoring.ssds, history, stale, unit),
     alerts: DashboardAlertsUiState(
       enabled: ref.watch(alertsProvider.select((s) => s.config.enabled)),
-      alerts: [
-        for (final alert in ref.watch(alertsProvider.select((s) => s.active)))
-          alert.key.kind,
-      ],
+      alerts: ref.watch(alertsProvider.select((s) => s.active)),
     ),
   );
 });

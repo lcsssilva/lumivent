@@ -46,6 +46,7 @@ class DiagnosticsView extends ConsumerWidget {
                 gap,
                 DevicesCard(
                   snapshot: ui.devices,
+                  lostDevices: ui.lostDevices,
                   onRescan: viewModel.rescanDevices,
                 ),
                 gap,

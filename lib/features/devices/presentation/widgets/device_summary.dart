@@ -9,27 +9,32 @@ import '../../domain/device_snapshot.dart';
 
 /// Compact device status (sidebar footer).
 class DeviceSummary extends StatelessWidget {
-  const DeviceSummary({super.key, required this.snapshot});
+  const DeviceSummary({
+    super.key,
+    required this.snapshot,
+    this.lostDevices = const {},
+  });
 
   /// Last detection, `null` while the first scan runs.
   final DeviceSnapshot? snapshot;
+
+  /// Ids of the devices that disappeared during this session.
+  final Set<String> lostDevices;
 
   @override
   Widget build(BuildContext context) {
     final snap = snapshot;
     final strings = context.strings;
     final s = strings.devices;
-    final rows = <(String, DeviceStatus?)>[];
+    final rows = <(String, DeviceStatus?, bool)>[];
     if (snap == null) {
-      rows.add((strings.shell.detecting, null));
+      rows.add((strings.shell.detecting, null, false));
     } else {
       for (final kind in DeviceKind.values) {
         final list = snap.ofKind(kind).toList();
         if (list.isEmpty) continue;
-        rows.add((
-          _kindLabel(kind, list.length),
-          worstStatus(list.map((d) => d.status)),
-        ));
+        final worst = worstDevice(list, lostDevices);
+        rows.add((_kindLabel(kind, list.length), worst.status, worst.lost));
       }
     }
     return Column(
@@ -47,16 +52,17 @@ class DeviceSummary extends StatelessWidget {
             ),
           ),
         ),
-        for (final (label, status) in rows)
+        for (final (label, status, lost) in rows)
           Tooltip(
-            message: status?.label(strings) ?? '',
+            message: status?.label(strings, lost: lost) ?? '',
             waitDuration: const Duration(milliseconds: 400),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
               child: Row(
                 children: [
                   StatusDot(
-                    status?.color(context.colors) ?? context.colors.muted,
+                    status?.color(context.colors, lost: lost) ??
+                        context.colors.muted,
                   ),
                   const SizedBox(width: 10),
                   Expanded(

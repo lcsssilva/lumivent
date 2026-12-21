@@ -29,6 +29,29 @@ String alertTitle(AlertKind kind, AppStrings strings) {
   };
 }
 
+/// What [alert] is about (the fan group, drive, or device), or `null` for
+/// kinds without a subject (CPU, GPU, pump, GPU fan, stalled telemetry).
+String? alertSubject(Alert alert, AppStrings strings) {
+  final subject = alert.key.subject;
+  final name = alert.subjectName ?? subject ?? '';
+  return switch (alert.key.kind) {
+    AlertKind.fanStopped || AlertKind.fanFailsafe => strings.alerts.fanGroup(
+      int.tryParse(subject ?? '') ?? 0,
+      alert.subjectName,
+    ),
+    AlertKind.ssdTemperature ||
+    AlertKind.ssdHealthCaution ||
+    AlertKind.ssdHealthBad ||
+    AlertKind.ssdCriticalWarning ||
+    AlertKind.deviceLost => name,
+    AlertKind.cpuTemperature ||
+    AlertKind.gpuTemperature ||
+    AlertKind.pumpStopped ||
+    AlertKind.gpuFanStopped ||
+    AlertKind.telemetryStalled => null,
+  };
+}
+
 /// One sentence about [alert]: the subject and, for a threshold, the value
 /// and the limit in [unit].
 String alertDetail(Alert alert, AppStrings strings, TemperatureUnit unit) {
@@ -37,8 +60,7 @@ String alertDetail(Alert alert, AppStrings strings, TemperatureUnit unit) {
   final name = alert.subjectName ?? subject ?? '';
   final value = formatTemp(alert.value, unit);
   final limit = formatTemp(alert.threshold, unit);
-  String group() =>
-      s.fanGroup(int.tryParse(subject ?? '') ?? 0, alert.subjectName);
+  String group() => alertSubject(alert, strings) ?? '';
   return switch (alert.key.kind) {
     AlertKind.cpuTemperature => s.cpuTemperatureDetail(value, limit),
     AlertKind.gpuTemperature => s.gpuTemperatureDetail(value, limit),

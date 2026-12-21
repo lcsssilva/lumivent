@@ -40,7 +40,7 @@ String diagnosticsReport(DiagnosticsUiState ui, AppStrings strings) {
       final issue = deviceIssue(device, strings);
       out.write(
         '- ${deviceName(device, strings)} (${device.model}): '
-        '${device.status.label(strings)}',
+        '${device.status.label(strings, lost: ui.lostDevices.contains(device.id))}',
       );
       if (issue != null) out.write(' - $issue');
       if (detail != null) out.write(' [$detail]');

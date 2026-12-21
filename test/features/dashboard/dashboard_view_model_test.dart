@@ -138,7 +138,10 @@ void main() {
         devicesUpdate([DeviceStatus.ok]),
       ]);
       expect(ui.alerts.enabled, isTrue);
-      expect(ui.alerts.alerts, contains(AlertKind.ssdHealthBad));
+      expect(
+        ui.alerts.alerts.map((a) => a.key.kind),
+        contains(AlertKind.ssdHealthBad),
+      );
       expect(ui.alerts.tone, DashboardTone.danger);
     });
   });
@@ -162,9 +165,29 @@ void main() {
       ]),
     ]);
     expect(ui.status.devicesKnown, isTrue);
-    expect(ui.status.deviceCount, 4);
-    expect(ui.status.problemCount, 2);
+    // The missing one was never connected: it is not a detected device.
+    expect(ui.status.deviceCount, 3);
+    expect(ui.status.problemCount, 1);
   });
+
+  test(
+    'devices: one that was connected and went missing is a problem',
+    () async {
+      start();
+      await emit([
+        devicesUpdate([DeviceStatus.ok, DeviceStatus.ok, DeviceStatus.missing]),
+      ]);
+      final ui = await emit([
+        devicesUpdate([
+          DeviceStatus.ok,
+          DeviceStatus.missing,
+          DeviceStatus.missing,
+        ]),
+      ]);
+      expect(ui.status.deviceCount, 2);
+      expect(ui.status.problemCount, 1);
+    },
+  );
 
   group('cooling', () {
     test(

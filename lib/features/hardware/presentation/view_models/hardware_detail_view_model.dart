@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../devices/devices.dart' show devicesProvider;
+import '../../../devices/devices.dart'
+    show devicesProvider, lostDevicesProvider;
 import '../../../lighting/lighting.dart'
     show
         LightDeviceId,
@@ -35,6 +36,7 @@ final hardwareDetailViewModelProvider = Provider.autoDispose
           stale: stale,
           devices: ref.watch(devicesProvider)?.devices,
           ssds: monitoring.ssds,
+          lostDevices: ref.watch(lostDevicesProvider),
         ),
         readings: HardwareReadingsUiState(
           history: monitoring.history,

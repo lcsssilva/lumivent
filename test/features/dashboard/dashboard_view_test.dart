@@ -309,7 +309,10 @@ void main() {
     );
     await tester.pump();
     await tester.pump();
-    expect(find.text(pt.alerts.ssdHealthBadTitle), findsOneWidget);
+    expect(
+      find.text('${pt.alerts.ssdHealthBadTitle} · Drive', findRichText: true),
+      findsOneWidget,
+    );
     expect(find.text(pt.alerts.dashboardMore(1)), findsNothing);
   });
 

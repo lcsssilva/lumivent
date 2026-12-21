@@ -12,6 +12,7 @@ class Sidebar extends StatelessWidget {
     super.key,
     required this.route,
     required this.devices,
+    this.lostDevices = const {},
     this.activeAlerts = 0,
     required this.onRoute,
   });
@@ -20,6 +21,9 @@ class Sidebar extends StatelessWidget {
 
   /// Last device detection, `null` while the first scan runs.
   final DeviceSnapshot? devices;
+
+  /// Ids of the devices that disappeared during this session.
+  final Set<String> lostDevices;
 
   /// Number of active alerts shown next to the Alerts destination.
   final int activeAlerts;
@@ -67,7 +71,7 @@ class Sidebar extends StatelessWidget {
               ],
             ),
           ),
-          DeviceSummary(snapshot: devices),
+          DeviceSummary(snapshot: devices, lostDevices: lostDevices),
           const Divider(height: 24),
           SidebarNavItem(
             route: AppRoute.settings,

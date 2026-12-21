@@ -9,6 +9,7 @@ class DiagnosticsUiState {
     required this.environmentChecks,
     required this.engineChecks,
     this.devices,
+    this.lostDevices = const {},
   });
 
   /// Whether the simulated backend answers instead of the hardware.
@@ -19,6 +20,9 @@ class DiagnosticsUiState {
 
   /// Last device detection, `null` while the first scan runs.
   final DeviceSnapshot? devices;
+
+  /// Ids of the devices that disappeared during this session.
+  final Set<String> lostDevices;
 
   /// Permissions, drivers, and helpers of the operating system.
   final List<DiagnosticCheck> environmentChecks;

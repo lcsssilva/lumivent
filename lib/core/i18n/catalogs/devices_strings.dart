@@ -22,6 +22,7 @@ abstract class DevicesStrings {
   // Status labels.
   String get connected;
   String get notFound;
+  String get disconnected;
   String get noPermission;
   String get unavailable;
   String get blocked;

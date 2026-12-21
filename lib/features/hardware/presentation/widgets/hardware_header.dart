@@ -42,7 +42,7 @@ class HardwareHeader extends StatelessWidget {
             HardwareSubtitle(s.devices),
             for (final (i, d) in c.devices.indexed) ...[
               if (i > 0) const Divider(height: 1),
-              HardwareDeviceTile(d),
+              HardwareDeviceTile(d, lost: c.lostDevices.contains(d.id)),
             ],
           ],
         ],

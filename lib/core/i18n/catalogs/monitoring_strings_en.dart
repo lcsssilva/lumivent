@@ -135,9 +135,9 @@ class MonitoringStringsEn extends MonitoringStrings {
   @override
   String get healthGood => 'Good';
   @override
-  String get healthWarning => 'Warning';
+  String get healthWarning => 'Caution';
   @override
-  String get healthBad => 'Bad';
+  String get healthBad => 'Poor';
   @override
   String get ssdHelperMissing =>
       'Install the lumivent package (helper in /usr/lib/lumivent).';

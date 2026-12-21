@@ -33,6 +33,8 @@ class DevicesStringsEn extends DevicesStrings {
   @override
   String get notFound => 'Not found';
   @override
+  String get disconnected => 'Disconnected';
+  @override
   String get noPermission => 'No permission';
   @override
   String get unavailable => 'Unavailable';

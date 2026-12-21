@@ -3,6 +3,8 @@ import 'package:lumivent/features/alerts/domain/alert_kind.dart';
 import 'package:lumivent/features/dashboard/presentation/view_models/dashboard_alerts_ui_state.dart';
 import 'package:lumivent/features/dashboard/presentation/view_models/dashboard_tone.dart';
 
+import '../../support/sample_alert.dart';
+
 void main() {
   test('tone follows off, no alerts, and active alerts', () {
     expect(
@@ -14,21 +16,21 @@ void main() {
       DashboardTone.normal,
     );
     expect(
-      const DashboardAlertsUiState(
+      DashboardAlertsUiState(
         enabled: true,
-        alerts: [AlertKind.telemetryStalled],
+        alerts: [sampleAlert(AlertKind.telemetryStalled)],
       ).tone,
       DashboardTone.danger,
     );
   });
 
   test('listed alerts are capped and the rest are counted as hidden', () {
-    const three = DashboardAlertsUiState(
+    final three = DashboardAlertsUiState(
       enabled: true,
       alerts: [
-        AlertKind.cpuTemperature,
-        AlertKind.ssdHealthCaution,
-        AlertKind.telemetryStalled,
+        sampleAlert(AlertKind.cpuTemperature),
+        sampleAlert(AlertKind.ssdHealthCaution),
+        sampleAlert(AlertKind.telemetryStalled),
       ],
     );
     expect(three.listed, hasLength(DashboardAlertsUiState.maxListed));
@@ -36,14 +38,14 @@ void main() {
     expect(three.count, 3);
     expect(three.hasAlerts, isTrue);
 
-    const five = DashboardAlertsUiState(
+    final five = DashboardAlertsUiState(
       enabled: true,
       alerts: [
-        AlertKind.cpuTemperature,
-        AlertKind.gpuTemperature,
-        AlertKind.pumpStopped,
-        AlertKind.ssdHealthCaution,
-        AlertKind.telemetryStalled,
+        sampleAlert(AlertKind.cpuTemperature),
+        sampleAlert(AlertKind.gpuTemperature),
+        sampleAlert(AlertKind.pumpStopped),
+        sampleAlert(AlertKind.ssdHealthCaution),
+        sampleAlert(AlertKind.telemetryStalled),
       ],
     );
     expect(five.listed, five.alerts.take(3));
@@ -56,20 +58,20 @@ void main() {
     expect(enabled, const DashboardAlertsUiState(enabled: true));
     expect(enabled, isNot(const DashboardAlertsUiState(enabled: false)));
     expect(
-      const DashboardAlertsUiState(
+      DashboardAlertsUiState(
         enabled: true,
-        alerts: [AlertKind.cpuTemperature],
+        alerts: [sampleAlert(AlertKind.cpuTemperature)],
       ),
       isNot(const DashboardAlertsUiState(enabled: true)),
     );
     expect(
-      const DashboardAlertsUiState(
+      DashboardAlertsUiState(
         enabled: true,
-        alerts: [AlertKind.cpuTemperature],
+        alerts: [sampleAlert(AlertKind.cpuTemperature)],
       ),
-      const DashboardAlertsUiState(
+      DashboardAlertsUiState(
         enabled: true,
-        alerts: [AlertKind.cpuTemperature],
+        alerts: [sampleAlert(AlertKind.cpuTemperature)],
       ),
     );
   });

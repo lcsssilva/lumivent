@@ -4,7 +4,8 @@
 /// this file.
 library;
 
-export 'application/alert_messages.dart' show alertDetail, alertTitle;
+export 'application/alert_messages.dart'
+    show alertDetail, alertSubject, alertTitle;
 export 'application/alerts_notifier.dart'
     show
         AlertsNotifier,
