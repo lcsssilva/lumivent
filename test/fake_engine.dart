@@ -9,6 +9,10 @@ class FakeEngine implements EngineApi {
   final _events = StreamController<EngineEvent>.broadcast();
   final _last = <Type, EngineEvent>{};
 
+  /// Whether a listener is still subscribed to the event stream (the providers
+  /// cancel their subscriptions when the container is disposed).
+  bool get hasListeners => _events.hasListener;
+
   @override
   Stream<EngineEvent> get events => _events.stream;
 
