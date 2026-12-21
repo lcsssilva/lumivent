@@ -444,7 +444,11 @@ notification service is ignored after one log line.
   alerts): group switches matching the table above.
 
 With `LUMIVENT_BACKEND=fake`, notifications are prefixed with "Simulated
-data"/"Dados simulados" and the `alertsFiring` scenario makes alerts fire.
+data"/"Dados simulados". The `alertsFiring` scenario makes the temperature
+and GPU fan alerts fire; `pumpStopped` (pump), `hubFanStopped` (hub fan),
+`fanFailsafe` (fan failsafe), `ssdWearing` (SSD health caution), `ssdFailing`
+(SSD health bad and critical warning), and `deviceLost` (GPU lost after 5
+seconds) make the others fire.
 
 ## Explore
 

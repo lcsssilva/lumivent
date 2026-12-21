@@ -13,6 +13,12 @@ class FakeScenarioProfile {
     this.fanStopped = false,
     this.invalidCpuReading = false,
     this.alertsFiring = false,
+    this.pumpStops = false,
+    this.hubFanStops = false,
+    this.fanFailsafe = false,
+    this.ssdWearing = false,
+    this.ssdFailing = false,
+    this.loseGpuAfter,
     this.rgbCommandsFail = false,
     this.fanCommandsFail = false,
     this.reconnectAfter,
@@ -41,6 +47,27 @@ class FakeScenarioProfile {
   /// Readings sit above the default alert limits and the GPU fan reads 0 rpm
   /// while hot.
   final bool alertsFiring;
+
+  /// The pump (board CPU_FAN) reads 0 rpm after the first samples.
+  final bool pumpStops;
+
+  /// Hub group 2 reads 0 rpm after the first samples while its duty stays
+  /// above zero.
+  final bool hubFanStops;
+
+  /// Hub group 1 reports the failsafe duty and no temperature.
+  final bool fanFailsafe;
+
+  /// The SSD has 7 % of its life left (caution).
+  final bool ssdWearing;
+
+  /// The SSD has no life left and a low available spare with its critical
+  /// warning bit set.
+  final bool ssdFailing;
+
+  /// The GPU goes missing after this delay and stays missing (`null` =
+  /// never).
+  final Duration? loseGpuAfter;
   final bool rgbCommandsFail;
   final bool fanCommandsFail;
 
@@ -74,6 +101,14 @@ class FakeScenarioProfile {
       telemetryRunning: false,
     ),
     FakeScenario.alertsFiring => const FakeScenarioProfile(alertsFiring: true),
+    FakeScenario.pumpStopped => const FakeScenarioProfile(pumpStops: true),
+    FakeScenario.hubFanStopped => const FakeScenarioProfile(hubFanStops: true),
+    FakeScenario.fanFailsafe => const FakeScenarioProfile(fanFailsafe: true),
+    FakeScenario.ssdWearing => const FakeScenarioProfile(ssdWearing: true),
+    FakeScenario.ssdFailing => const FakeScenarioProfile(ssdFailing: true),
+    FakeScenario.deviceLost => const FakeScenarioProfile(
+      loseGpuAfter: Duration(seconds: 5),
+    ),
     FakeScenario.backendUnavailable => const FakeScenarioProfile(
       devicesConnected: false,
       gpuConnected: false,
@@ -98,6 +133,10 @@ class FakeScenarioProfile {
       reconnectAfter: Duration(seconds: 10),
     ),
   };
+
+  /// The profile after [loseGpuAfter]: the GPU is gone for good.
+  FakeScenarioProfile get withoutGpu =>
+      const FakeScenarioProfile(gpuConnected: false);
 
   /// The full profile used once a disconnected device comes back.
   FakeScenarioProfile get recovered => const FakeScenarioProfile();

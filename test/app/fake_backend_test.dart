@@ -10,6 +10,7 @@ import 'package:lumivent/core/backend/codecs/fans_telemetry_codec.dart';
 import 'package:lumivent/core/backend/codecs/lighting_telemetry_codec.dart';
 import 'package:lumivent/core/backend/codecs/nvme_health_codec.dart';
 import 'package:lumivent/core/backend/command_result.dart';
+import 'package:lumivent/core/backend/sensor_reading.dart';
 import 'package:lumivent/core/engine/engine_event.dart';
 import 'package:lumivent/core/engine/engine_stopped.dart';
 import 'package:lumivent/features/devices/devices.dart';
@@ -334,6 +335,105 @@ void main() {
     expect(fakeScenarioByName('gpuUnavailable'), FakeScenario.gpuUnavailable);
     expect(fakeScenarioByName('made-up'), FakeScenario.allConnected);
     expect(fakeScenarioByName(null), FakeScenario.allConnected);
+  });
+
+  group('alert scenarios produce the raw data the alert rules read', () {
+    double? valueOf(List<SensorReading> readings, String id) =>
+        readings.singleWhere((r) => r.id == id).value;
+
+    FakeTelemetrySource sourceOf(FakeScenario scenario) =>
+        FakeTelemetrySource(FakeScenarioProfile.of(scenario));
+
+    final now = DateTime(2026, 1, 1);
+    final pump = Metrics.boardFans.first.id;
+    const stop = FakeTelemetrySource.samplesBeforeStop;
+
+    test('the pump turns for five samples, then reads 0 rpm', () {
+      final source = sourceOf(FakeScenario.pumpStopped);
+      expect(valueOf(source.readings(0, now), pump), 2200);
+      expect(valueOf(source.readings(stop - 1, now), pump), 2200);
+      expect(valueOf(source.readings(stop, now), pump), 0);
+      expect(
+        valueOf(sourceOf(FakeScenario.allConnected).readings(stop, now), pump),
+        2200,
+      );
+    });
+
+    test('hub group 2 stops while the hub still commands it', () {
+      final source = sourceOf(FakeScenario.hubFanStopped);
+      final rpm = Metrics.alv2Rpm(2);
+      expect(valueOf(source.readings(0, now), rpm), greaterThan(0));
+      expect(valueOf(source.readings(stop, now), rpm), 0);
+      expect(
+        valueOf(source.readings(stop, now), Metrics.alv2Rpm(1)),
+        greaterThan(0),
+      );
+
+      final fans = start(FakeScenario.hubFanStopped).lastEvent<FansStatus>()!;
+      expect(fans.hubOk, isTrue);
+      expect(fans.groups.singleWhere((g) => g.group == 2).duty, greaterThan(0));
+    });
+
+    test('hub group 1 reports the failsafe with the safe duty', () {
+      final fans = start(FakeScenario.fanFailsafe).lastEvent<FansStatus>()!;
+      final failsafe = fans.groups.singleWhere((g) => g.group == 1);
+      expect(failsafe.failsafe, isTrue);
+      expect(failsafe.duty, FansConfig.defaults()[1].exitDuty(null));
+      expect(failsafe.temp, isNull);
+      expect(failsafe.rawTemp, isNull);
+      expect(
+        fans.groups.where((g) => g.group != 1).any((g) => g.failsafe),
+        isFalse,
+      );
+    });
+
+    test('a wearing SSD is in caution without a critical warning', () {
+      final backend = start(FakeScenario.ssdWearing);
+      final smart = backend.lastEvent<SsdsUpdated>()!.ssds.single.smart!;
+      expect(smart.health, SsdHealth.caution);
+      expect(smart.criticalWarning, 0);
+    });
+
+    test('a failing SSD is bad with the available-spare warning', () {
+      final backend = start(FakeScenario.ssdFailing);
+      final smart = backend.lastEvent<SsdsUpdated>()!.ssds.single.smart!;
+      expect(smart.health, SsdHealth.bad);
+      expect(smart.availableSpare, lessThan(smart.availableSpareThreshold));
+      expect(smart.criticalWarning & 0x01, 1);
+    });
+
+    test('the GPU goes missing after the delay and stays missing', () async {
+      final backend = FakeBackend(
+        FakeScenario.deviceLost,
+        period: const Duration(hours: 1),
+        gpuLossDelay: const Duration(milliseconds: 20),
+      );
+      addTearDown(backend.shutdown);
+      DeviceInfo gpu() => backend
+          .lastEvent<DevicesChanged>()!
+          .snapshot
+          .devices
+          .singleWhere((d) => d.kind == DeviceKind.gpu);
+      expect(gpu().status, DeviceStatus.ok);
+
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      final snapshot = backend.lastEvent<DevicesChanged>()!.snapshot;
+      expect(gpu().status, DeviceStatus.missing);
+      expect(
+        snapshot.devices
+            .where((d) => d.kind != DeviceKind.gpu)
+            .every((d) => d.status == DeviceStatus.ok),
+        isTrue,
+      );
+      expect(
+        backend.lastEvent<LightingStatus>()!.devices[LightDeviceId.gpu]!.state,
+        LightOutputState.unavailable,
+      );
+      expect(
+        backend.lastEvent<SensorsUpdated>()!.sample[Metrics.gpuJunction],
+        isNull,
+      );
+    });
   });
 
   group('statuses go through the transport models', () {

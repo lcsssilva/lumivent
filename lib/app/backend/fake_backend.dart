@@ -41,6 +41,7 @@ class FakeBackend implements EngineApi {
     this.scenario, {
     this.period = const Duration(seconds: 1),
     this.deliveryDelay = const Duration(milliseconds: 300),
+    this.gpuLossDelay,
   }) {
     _profile = FakeScenarioProfile.of(scenario);
     _source = FakeTelemetrySource(_profile);
@@ -59,6 +60,10 @@ class FakeBackend implements EngineApi {
   /// How long a configuration command stays pending before the simulated
   /// devices report it as sent.
   final Duration deliveryDelay;
+
+  /// Overrides the profile's delay before the GPU goes missing (tests use
+  /// milliseconds).
+  final Duration? gpuLossDelay;
   final _events = StreamController<EngineEvent>.broadcast();
   final _last = <Type, EngineEvent>{};
   final commands = <EngineCommand>[];
@@ -68,6 +73,7 @@ class FakeBackend implements EngineApi {
   late FakeTelemetrySource _source;
   Timer? _timer;
   Timer? _reconnect;
+  Timer? _gpuLoss;
   Timer? _deliveryTimer;
 
   /// Whether the last configuration reached the devices; false between a
@@ -87,6 +93,7 @@ class FakeBackend implements EngineApi {
 
   void _configure(FakeScenarioProfile profile) {
     _timer?.cancel();
+    _gpuLoss?.cancel();
     _profile = profile;
     _source = FakeTelemetrySource(profile);
     final now = DateTime.now();
@@ -99,6 +106,12 @@ class FakeBackend implements EngineApi {
         period,
         (_) => _emitSample(++_tick, DateTime.now()),
       );
+    }
+    final gpuLoss = profile.loseGpuAfter == null
+        ? null
+        : gpuLossDelay ?? profile.loseGpuAfter;
+    if (gpuLoss != null) {
+      _gpuLoss = Timer(gpuLoss, () => _configure(_profile.withoutGpu));
     }
     final reconnect = profile.reconnectAfter;
     if (reconnect != null) {
@@ -167,6 +180,10 @@ class FakeBackend implements EngineApi {
     );
   }
 
+  /// The duty the fan loop sends when a group's temperature source is lost:
+  /// the default group's own curve with no temperature.
+  static final _failsafeDuty = FansConfig.defaults()[1].exitDuty(null);
+
   FansStatus _fansStatus() {
     if (!_profile.hubConnected) {
       return fansStatusFrom(const FansTelemetry(groups: [], hubOk: false));
@@ -179,15 +196,23 @@ class FakeBackend implements EngineApi {
       FansTelemetry(
         groups: [
           for (var group = 1; group < 4; group++)
-            FanGroupTelemetry(
-              group: group,
-              temperature: readable ? (52 + group).toDouble() : null,
-              rawTemperature: readable ? (52 + group).toDouble() : null,
-              targetRpm: readable
-                  ? (_profile.fanStopped ? 0 : 1000 + group * 100)
-                  : null,
-              duty: readable && !_profile.fanStopped ? 70 + group * 5 : null,
-            ),
+            if (_profile.fanFailsafe && group == 1)
+              // Source lost: the loop runs the safe duty with no temperature.
+              FanGroupTelemetry(
+                group: group,
+                duty: _failsafeDuty,
+                failsafe: true,
+              )
+            else
+              FanGroupTelemetry(
+                group: group,
+                temperature: readable ? (52 + group).toDouble() : null,
+                rawTemperature: readable ? (52 + group).toDouble() : null,
+                targetRpm: readable
+                    ? (_profile.fanStopped ? 0 : 1000 + group * 100)
+                    : null,
+                duty: readable && !_profile.fanStopped ? 70 + group * 5 : null,
+              ),
         ],
         hubOk: !_fanCommandFailed,
         syncOff: true,
@@ -414,6 +439,7 @@ class FakeBackend implements EngineApi {
   Future<void> _shutdown() async {
     _timer?.cancel();
     _reconnect?.cancel();
+    _gpuLoss?.cancel();
     _deliveryTimer?.cancel();
     // Let events already scheduled reach their listeners before the stream
     // closes; the stop event goes out after them.

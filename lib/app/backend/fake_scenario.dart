@@ -32,6 +32,30 @@ enum FakeScenario {
   /// after their hold times.
   alertsFiring,
 
+  /// The pump (board CPU_FAN) turns for its first five samples, then reads
+  /// 0 rpm, so the pump alert fires after its hold time.
+  pumpStopped,
+
+  /// Hub fans turn for five samples, then group 2 reads 0 rpm while the hub
+  /// is still commanded to run it, so the stopped-fan alert fires. Unlike
+  /// [fanStopped], the fan status keeps a duty above zero.
+  hubFanStopped,
+
+  /// Hub group 1 lost its temperature source and runs the safe duty, so the
+  /// failsafe alert fires.
+  fanFailsafe,
+
+  /// The SSD has little life left (caution), without a critical warning.
+  ssdWearing,
+
+  /// The SSD has no life left, its spare is below the threshold, and it
+  /// reports the available-spare critical warning.
+  ssdFailing,
+
+  /// Everything starts connected; the GPU goes missing a few seconds later
+  /// and does not come back.
+  deviceLost,
+
   /// The backend does not answer.
   backendUnavailable,
 

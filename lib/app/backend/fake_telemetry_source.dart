@@ -24,6 +24,9 @@ class FakeTelemetrySource {
 
   static const nvme = 'nvme0';
 
+  /// Samples (ticks 0 to 4) a fan keeps turning before a scenario stops it.
+  static const samplesBeforeStop = 5;
+
   List<SensorReading> readings(int tick, DateTime at) {
     final wave = math.sin(tick / 8);
     if (!profile.sensorsReadable) {
@@ -107,7 +110,7 @@ class FakeTelemetrySource {
           value: 34 + i + 2 * wave,
           source: 'simulated/it8689e',
         ),
-      ..._boardFans(at),
+      ..._boardFans(tick, at),
       ..._hubFans(tick, at),
       SensorReading(
         id: Metrics.ssdTemp(nvme),
@@ -210,7 +213,7 @@ class FakeTelemetrySource {
     ];
   }
 
-  List<SensorReading> _boardFans(DateTime at) => [
+  List<SensorReading> _boardFans(int tick, DateTime at) => [
     for (final (i, def) in Metrics.boardFans.indexed)
       if (i == 0 && !profile.coolerConnected)
         SensorReading.unavailable(
@@ -224,7 +227,9 @@ class FakeTelemetrySource {
           id: def.id,
           unit: ReadingUnit.rpm,
           readAt: at,
-          value: (i == 0 ? 2200 : 780 + i * 20).toDouble(),
+          value: i == 0 && profile.pumpStops && tick >= samplesBeforeStop
+              ? 0.0
+              : (i == 0 ? 2200 : 780 + i * 20).toDouble(),
           source: 'simulated/it8689e',
         ),
   ];
@@ -248,7 +253,11 @@ class FakeTelemetrySource {
           id: Metrics.alv2Rpm(group),
           unit: ReadingUnit.rpm,
           readAt: at,
-          value: profile.fanStopped
+          value:
+              profile.fanStopped ||
+                  (profile.hubFanStops &&
+                      group == 2 &&
+                      tick >= samplesBeforeStop)
               ? 0.0
               : (1000 + group * 100 + tick % 10).toDouble(),
           source: 'simulated/alv2',
@@ -337,12 +346,18 @@ class FakeTelemetrySource {
         firmware: '1.0',
         capacityBytes: 1000204886016,
         smart: profile.sensorsReadable
-            ? const NvmeSmartData(
-                criticalWarning: 0,
+            ? NvmeSmartData(
+                // Bit 0: available spare below the threshold.
+                criticalWarning: profile.ssdFailing ? 1 : 0,
                 compositeKelvin: 311,
-                availableSpare: 100,
+                availableSpare: profile.ssdFailing ? 5 : 100,
                 availableSpareThreshold: 10,
-                percentageUsed: 4,
+                // Remaining life 7 % (caution) or 0 % (bad); 96 % otherwise.
+                percentageUsed: profile.ssdFailing
+                    ? 100
+                    : profile.ssdWearing
+                    ? 93
+                    : 4,
                 dataUnitsRead: 123456,
                 dataUnitsWritten: 98765,
                 hostReadCommands: 1000000,
@@ -355,7 +370,7 @@ class FakeTelemetrySource {
                 errorLogEntries: 0,
                 warningTempMinutes: 0,
                 criticalTempMinutes: 0,
-                sensorsKelvin: [311, 0, 0, 0, 0, 0, 0, 0],
+                sensorsKelvin: const [311, 0, 0, 0, 0, 0, 0, 0],
               )
             : null,
         fault: profile.sensorsReadable
