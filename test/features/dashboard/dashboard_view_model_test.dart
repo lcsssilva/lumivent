@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumivent/core/engine/engine_event.dart';
+import 'package:lumivent/features/alerts/alerts.dart';
 import 'package:lumivent/features/dashboard/presentation/view_models/dashboard_tone.dart';
 import 'package:lumivent/features/dashboard/presentation/view_models/dashboard_ui_state.dart';
 import 'package:lumivent/features/dashboard/presentation/view_models/dashboard_view_model.dart';
@@ -101,6 +102,45 @@ void main() {
     expect(ui.gpu.unit, TemperatureUnit.fahrenheit);
     expect(ui.cooling.unit, TemperatureUnit.fahrenheit);
     expect(ui.storage.unit, TemperatureUnit.fahrenheit);
+  });
+
+  group('alerts', () {
+    test('defaults to enabled with no active alerts', () {
+      start();
+      final ui = container.read(dashboardViewModelProvider);
+      expect(ui.alerts.enabled, isTrue);
+      expect(ui.alerts.hasAlerts, isFalse);
+      expect(ui.alerts.tone, DashboardTone.normal);
+    });
+
+    test('off shows the disabled tone and no active alerts', () {
+      start();
+      container
+          .read(alertsProvider.notifier)
+          .change((c) => c.copyWith(enabled: false));
+      final ui = container.read(dashboardViewModelProvider);
+      expect(ui.alerts.enabled, isFalse);
+      expect(ui.alerts.tone, DashboardTone.muted);
+    });
+
+    test('active alerts expose their kinds in provider order', () async {
+      start();
+      final ui = await emit([
+        SsdsUpdated([
+          SsdInfo(
+            controller: 'nvme0',
+            model: 'A',
+            serial: '1',
+            firmware: 'f',
+            smart: smartLog(percentageUsed: 100),
+          ),
+        ], DateTime.now()),
+        devicesUpdate([DeviceStatus.ok]),
+      ]);
+      expect(ui.alerts.enabled, isTrue);
+      expect(ui.alerts.alerts, contains(AlertKind.ssdHealthBad));
+      expect(ui.alerts.tone, DashboardTone.danger);
+    });
   });
 
   test('a module temperature appears only after it has been read', () async {

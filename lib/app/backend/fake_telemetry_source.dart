@@ -41,7 +41,7 @@ class FakeTelemetrySource {
           ),
       ];
     }
-    final cpu = 52 + 6 * wave;
+    final cpu = profile.alertsFiring ? 99.0 : 52 + 6 * wave;
     return [
       SensorReading(
         id: Metrics.cpuTctl,
@@ -113,7 +113,7 @@ class FakeTelemetrySource {
         id: Metrics.ssdTemp(nvme),
         unit: ReadingUnit.celsius,
         readAt: at,
-        value: 38 + wave,
+        value: profile.alertsFiring ? 80.0 : 38 + wave,
         source: 'simulated/hwmon',
       ),
     ];
@@ -153,7 +153,7 @@ class FakeTelemetrySource {
         id: Metrics.gpuJunction,
         unit: ReadingUnit.celsius,
         readAt: at,
-        value: 58 + 5 * wave,
+        value: profile.alertsFiring ? 108.0 : 58 + 5 * wave,
         source: 'simulated/amdgpu',
       ),
       SensorReading(
@@ -181,7 +181,9 @@ class FakeTelemetrySource {
         id: Metrics.gpuFan,
         unit: ReadingUnit.rpm,
         readAt: at,
-        value: profile.fanStopped ? 0.0 : 900 + 40 * wave,
+        value: profile.fanStopped || profile.alertsFiring
+            ? 0.0
+            : 900 + 40 * wave,
         source: 'simulated/amdgpu',
       ),
       SensorReading(

@@ -4,6 +4,7 @@
 // The window calls use window_manager's bridge to nativeapi (`legacy.dart`);
 // see `desktop_integration.dart`.
 // ignore_for_file: deprecated_member_use
+import '../features/alerts/alerts_infrastructure.dart' show AlertsModule;
 import '../features/system/system_infrastructure.dart' show SystemModule;
 import '../features/preferences/preferences_infrastructure.dart'
     show PreferencesModule;
@@ -23,6 +24,7 @@ import '../core/persistence/config_store.dart';
 import 'backend/backend_mode.dart';
 import 'backend/fake_backend.dart';
 import 'backend/fake_scenario.dart';
+import '../features/alerts/alerts.dart';
 import '../features/fans/fans.dart';
 import '../features/lighting/lighting.dart';
 import '../features/preferences/preferences.dart';
@@ -74,6 +76,10 @@ Future<void> bootstrap(List<String> args) async {
         ...PreferencesModule.overrides(store),
         ...LightingModule.overrides(store),
         ...FansModule.overrides(store),
+        ...AlertsModule.overrides(
+          store,
+          simulated: backendMode == BackendMode.fake,
+        ),
         // The lighting screen shows the group names set on the fans page.
         fanGroupNamesProvider.overrideWith(
           (ref) => [for (final g in ref.watch(fansProvider).groups) g.name],
@@ -96,6 +102,8 @@ Future<void> bootstrap(List<String> args) async {
     // The lighting and fan settings follow the fans to another hub port
     // whether or not the window is open.
     container.listen(fanPortsProvider, (_, _) {});
+    // Alerts are evaluated and notified while the window is hidden.
+    container.listen(alertsProvider, (_, _) {});
     desktop = DesktopIntegration(container);
     await desktop.init(startMinimized: args.contains('--minimized'));
   } on Object {

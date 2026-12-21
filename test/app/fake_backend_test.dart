@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lumivent/app/backend/fake_backend.dart';
 import 'package:lumivent/app/backend/fake_scenario.dart';
 import 'package:lumivent/app/backend/fake_scenario_profile.dart';
+import 'package:lumivent/app/backend/fake_telemetry_source.dart';
 import 'package:lumivent/app/backend/fans_mapping.dart';
 import 'package:lumivent/app/backend/lighting_mapping.dart';
 import 'package:lumivent/app/backend/ssd_mapping.dart';
@@ -123,6 +124,15 @@ void main() {
     final fans = backend.lastEvent<FansStatus>()!;
     expect(fans.groups.every((g) => g.targetRpm == 0), isTrue);
     final sample = backend.lastEvent<SensorsUpdated>()!.sample;
+    expect(sample[Metrics.gpuFan], 0);
+  });
+
+  test('alertsFiring reports hot readings and a stopped hot GPU fan', () {
+    final backend = start(FakeScenario.alertsFiring);
+    final sample = backend.lastEvent<SensorsUpdated>()!.sample;
+    expect(sample[Metrics.cpuTctl], 99);
+    expect(sample[Metrics.gpuJunction], 108);
+    expect(sample[Metrics.ssdTemp(FakeTelemetrySource.nvme)], 80);
     expect(sample[Metrics.gpuFan], 0);
   });
 

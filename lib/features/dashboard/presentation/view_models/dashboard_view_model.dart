@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../alerts/alerts.dart' show alertsProvider;
 import '../../../devices/devices.dart' show DeviceStatus, devicesProvider;
 import '../../../fans/fans.dart'
     show fanGroupCount, fansProvider, fansStatusProvider;
@@ -23,6 +24,7 @@ import '../../../monitoring/monitoring.dart'
         sensorsStaleProvider;
 import '../../../preferences/preferences.dart'
     show TemperatureUnit, preferencesProvider;
+import 'dashboard_alerts_ui_state.dart';
 import 'dashboard_cooling_group_ui_state.dart';
 import 'dashboard_cooling_ui_state.dart';
 import 'dashboard_cpu_ui_state.dart';
@@ -101,6 +103,13 @@ final dashboardViewModelProvider = Provider.autoDispose<DashboardUiState>((
     cooling: _cooling(ref, history, stale, unit, reading, junction),
     lighting: _lighting(ref),
     storage: _storage(monitoring.ssds, history, stale, unit),
+    alerts: DashboardAlertsUiState(
+      enabled: ref.watch(alertsProvider.select((s) => s.config.enabled)),
+      alerts: [
+        for (final alert in ref.watch(alertsProvider.select((s) => s.active)))
+          alert.key.kind,
+      ],
+    ),
   );
 });
 

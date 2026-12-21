@@ -28,6 +28,10 @@ enum FakeScenario {
   /// Telemetry stops after the first sample, so the values go stale.
   telemetryStalled,
 
+  /// Hot CPU, GPU, and SSD readings plus a stopped GPU fan, so alerts fire
+  /// after their hold times.
+  alertsFiring,
+
   /// The backend does not answer.
   backendUnavailable,
 

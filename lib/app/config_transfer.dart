@@ -11,12 +11,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/i18n/app_strings.dart';
 import '../core/persistence/config_store.dart';
+import '../features/alerts/alerts.dart';
 import '../features/fans/fans.dart';
 import '../features/lighting/lighting.dart';
 import '../features/preferences/preferences.dart';
 
 /// Module sections an import may replace.
-const transferableSections = ['preferences', 'lighting', 'fans'];
+const transferableSections = ['preferences', 'lighting', 'fans', 'alerts'];
 
 /// Suffix of the copy of `config.json` taken before an import.
 const importBackupSuffix = 'before-import';
@@ -128,6 +129,9 @@ class ConfigTransfer {
     }
     if (sections.contains('fans')) {
       _ref.read(fansProvider.notifier).reload();
+    }
+    if (sections.contains('alerts')) {
+      _ref.read(alertsProvider.notifier).reload();
     }
     return sections;
   }

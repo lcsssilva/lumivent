@@ -12,6 +12,7 @@ class Sidebar extends StatelessWidget {
     super.key,
     required this.route,
     required this.devices,
+    this.activeAlerts = 0,
     required this.onRoute,
   });
 
@@ -19,6 +20,10 @@ class Sidebar extends StatelessWidget {
 
   /// Last device detection, `null` while the first scan runs.
   final DeviceSnapshot? devices;
+
+  /// Number of active alerts shown next to the Alerts destination.
+  final int activeAlerts;
+
   final ValueChanged<AppRoute> onRoute;
 
   static const _main = [
@@ -26,6 +31,7 @@ class Sidebar extends StatelessWidget {
     AppRoute.hardware,
     AppRoute.lighting,
     AppRoute.cooling,
+    AppRoute.alerts,
     AppRoute.explore,
   ];
 
@@ -42,7 +48,14 @@ class Sidebar extends StatelessWidget {
         children: [
           const SidebarBrand(),
           for (final r in _main)
-            SidebarNavItem(route: r, selected: r == route, onTap: () => go(r)),
+            SidebarNavItem(
+              route: r,
+              selected: r == route,
+              badgeCount: r == AppRoute.alerts && activeAlerts > 0
+                  ? activeAlerts
+                  : null,
+              onTap: () => go(r),
+            ),
           const Spacer(),
           DeviceSummary(snapshot: devices),
           const Divider(height: 24),

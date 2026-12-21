@@ -1,3 +1,5 @@
+import 'package:lumivent/features/alerts/alerts_infrastructure.dart'
+    show AlertsModule;
 import 'package:lumivent/features/preferences/preferences_infrastructure.dart'
     show PreferencesModule;
 import 'package:lumivent/features/lighting/lighting_infrastructure.dart'
@@ -13,6 +15,7 @@ import 'package:lumivent/core/engine/isolate_engine.dart';
 import 'package:lumivent/core/persistence/config_store.dart';
 import 'package:lumivent/features/system/system.dart';
 
+import '../support/recording_desktop_notifier.dart';
 import 'fake_autostart.dart';
 import 'fake_desktop.dart';
 import 'no_diagnostics.dart';
@@ -30,6 +33,7 @@ ProviderContainer appContainer(
     ...PreferencesModule.overrides(store),
     ...LightingModule.overrides(store),
     ...FansModule.overrides(store),
+    ...AlertsModule.overrides(store, notifier: RecordingDesktopNotifier()),
     uiLanguageFromPreferences(),
     autostartServiceProvider.overrideWithValue(autostart),
     environmentDiagnosticsProvider.overrideWithValue(NoDiagnostics()),

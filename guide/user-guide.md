@@ -12,6 +12,7 @@ Portuguese labels where they differ.
 - [Hardware](#hardware)
 - [Cooling](#cooling-refrigeração)
 - [Lighting](#lighting-iluminação)
+- [Alerts](#alerts-alertas)
 - [Explore](#explore)
 - [Settings](#settings-configurações)
 - [Accessibility](#accessibility)
@@ -51,19 +52,30 @@ Portuguese labels where they differ.
 - Global brightness, per-device fixed color and "turn off all ARGB".
 - Lights off on suspend/shutdown through logind (`delay` inhibitor).
 
+**Alerts (Alertas)**
+
+- Monitors CPU, GPU and SSD temperatures, the AIO pump, hub fan groups, the
+  GPU fan, SSD health, devices and telemetry, with per-kind switches.
+- Shows active alerts, the session history and the settings on the Alerts
+  page; the sidebar shows the active count and the Dashboard has an alerts
+  card.
+- Sends one desktop notification when an alert fires (marked as simulated with
+  the simulated backend).
+
 **System**
 
 - Closing the window hides it to the tray (configurable).
 - Autostart through a `systemd --user` unit bound to `graphical-session.target`.
-- Export/import of preferences, lighting and fans as JSON.
+- Export/import of preferences, lighting, fans and alerts as JSON.
 - Diagnostics for udev, `it87`, PIIX4, `spd5118`, the NVMe helper and conflicts
   with OpenRGB, liquidctl, CoolerControl and ckb-next.
 
 ## The window
 
-- **Sidebar**: the five pages and, at the bottom, a summary of the detected
-  devices (AL V2 hub, ITE 5702, memory, GPU). The dot color shows the state;
-  hover it for the reason.
+- **Sidebar**: the pages and, at the bottom, a summary of the detected
+  devices (AL V2 hub, ITE 5702, memory, GPU). The Alerts entry shows the
+  number of active alerts; the dot color shows the device state, and hovering
+  it shows the reason.
 - **Top bar**: CPU (`Tctl`) and GPU (edge) temperatures, the **ARGB** button
   (turns every LED on or off at once) and a shortcut to **Configurações**
   (Settings).
@@ -319,6 +331,58 @@ read fails.
 
 When the app exits, the LEDs stay as they were.
 
+## Alerts (Alertas)
+
+The Alerts page shows **Alertas ativos** (active alerts), **Esta sessão**
+(this session) and **Configurações de alertas** (alert settings). The sidebar
+entry shows how many alerts are active, and the Dashboard alerts card lists up
+to three kinds with a count of the rest.
+
+**What is watched**
+
+| Alert | Severity | Fires after | Notes |
+|---|---|---|---|
+| CPU temperature high | critical | 30 s | CPU `Tctl` at or above the CPU limit |
+| GPU hotspot temperature high | critical | 30 s | GPU junction at or above the GPU limit |
+| SSD temperature high | warning | 30 s | NVMe temperature at or above the SSD limit |
+| Pump stopped | critical | 10 s | AIO pump reads 0 rpm after it was turning |
+| Fan group stopped | warning | 10 s | hub group reads 0 rpm while the fan loop drives it |
+| GPU fan stopped while hot | critical | 10 s | GPU fan reads 0 rpm with a hot junction |
+| Fan group on safe speed | warning | 5 s | the fan loop is on its safe speed because its temperature source was lost |
+| SSD health: caution / poor | warning / critical | immediate | SMART remaining life 10 % or less / none |
+| SSD critical warning | critical | immediate | NVMe SMART critical-warning bits |
+| Device lost | warning | 5 s | a device connected in this session stops responding |
+| Sensor readings stalled | warning | immediate | telemetry stops updating; other alerts pause until it resumes |
+
+A temperature alert clears only after the reading stays 3 °C below its limit
+for 5 seconds, so a value hovering around the limit does not flap. A cleared
+alert moves to **Esta sessão** with when it started and cleared; that history
+keeps the last 100 alerts for the current run and is not saved.
+
+Each active alert shows its severity, detail, start time and **Abrir** (Open)
+to go to the component or the cooling/hardware page that explains it. When a
+new alert starts, the app shows one desktop notification (through the
+freedesktop notification service) even while the window is hidden; a missing
+notification service is ignored after one log line.
+
+**Alert settings**
+
+- **Alertas** (master switch): off stops watching, clears active alerts to the
+  session history and sends nothing.
+- **Notificações da área de trabalho** (desktop notifications): sends one
+  notification when an alert starts; alerts still appear on the page if this
+  is off.
+- **Limite de temperatura da CPU**, **Limite do hotspot da GPU** and
+  **Limite de temperatura do SSD**: each limit steps in whole degrees of your
+  temperature unit. Defaults: 95 °C CPU (60–110 °C), 105 °C GPU (70–125 °C),
+  75 °C SSD (50–90 °C). Each limit has its own on/off switch.
+- **Alertas de ventoinhas e bomba** (fan and pump alerts), **Alertas de
+  dispositivos** (device alerts) and **Alertas de saúde do SSD** (SSD health
+  alerts): group switches matching the table above.
+
+With `LUMIVENT_BACKEND=fake`, notifications are prefixed with "Simulated
+data"/"Dados simulados" and the `alertsFiring` scenario makes alerts fire.
+
 ## Explore
 
 The local library of imported HTML/Canvas effects.
@@ -349,7 +413,7 @@ app's QuickJS runtime.
 |---|---|
 | Inicialização (startup) | **Iniciar com o sistema**: a `systemd --user` unit that starts minimized in the tray. If the unit points to another executable, turn it off and on again |
 | Preferências (preferences) | language (**English** / **Português**, applies immediately), keep in tray on close, temperature unit (°C/°F) and effect frame rate (15, 30 or 60 fps) |
-| Configuração (configuration) | **Exportar…** / **Importar…** (export/import) preferences, lighting and fans as JSON — see [Configuration and data](configuration.md) |
+| Configuração (configuration) | **Exportar…** / **Importar…** (export/import) preferences, lighting, fans and alerts as JSON — see [Configuration and data](configuration.md) |
 | Dispositivos (devices) | state of each device, **Detectar novamente** (detect again) and competing-program warnings |
 | Permissões e sistema (permissions and system) | checks for udev rules, `it87`, SMBus/PIIX4, `spd5118`, the NVMe helper and the lighting loop |
 | Sobre (about) | version, license and **Licenças…** (licenses of every bundled dependency) |

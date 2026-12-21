@@ -1,3 +1,6 @@
+import 'package:lumivent/features/alerts/alerts.dart';
+import 'package:lumivent/features/alerts/alerts_infrastructure.dart'
+    show AlertsModule;
 import 'package:lumivent/features/preferences/preferences_infrastructure.dart'
     show PreferencesModule;
 import 'package:lumivent/features/lighting/lighting_infrastructure.dart'
@@ -35,14 +38,16 @@ void main() {
     await a.saveSection('preferences', {'effectsFps': 15});
     await a.saveSection('lighting', {'argbOff': true});
     await a.saveSection('fans', {'groups': []});
+    await a.saveSection('alerts', {'enabled': false});
 
     final b = await store('b');
     await b.saveSection('lighting', {'argbOff': false});
     final imported = await importConfig(b, exportConfig(a));
 
-    expect(imported, ['preferences', 'lighting', 'fans']);
+    expect(imported, ['preferences', 'lighting', 'fans', 'alerts']);
     expect(b.section('lighting'), {'argbOff': true});
     expect(b.section('preferences'), {'effectsFps': 15});
+    expect(b.section('alerts'), {'enabled': false});
     final onDisk = jsonDecode(b.file.readAsStringSync());
     expect(onDisk['lighting'], {'argbOff': true});
     // The previous file is kept next to it.
@@ -64,6 +69,7 @@ void main() {
           ...PreferencesModule.overrides(s),
           ...LightingModule.overrides(s),
           ...FansModule.overrides(s),
+          ...AlertsModule.overrides(s),
         ],
       );
       addTearDown(container.dispose);
@@ -77,13 +83,19 @@ void main() {
         'lighting',
         encodeLightingConfig(LightingConfig(argbOff: true)),
       );
+      await exported.saveSection('alerts', {
+        'enabled': false,
+        'cpu': {'enabled': true, 'celsius': 80},
+      });
 
       final transfer = container.read(configTransferProvider);
       final sections = await transfer.importText(exportConfig(exported));
 
-      expect(sections, ['preferences', 'lighting']);
+      expect(sections, ['preferences', 'lighting', 'alerts']);
       expect(container.read(preferencesProvider).effectsFps, 15);
       expect(container.read(lightingProvider).argbOff, isTrue);
+      expect(container.read(alertsProvider).config.enabled, isFalse);
+      expect(container.read(alertsProvider).config.cpu.celsius, 80);
       expect(
         engine.sent.whereType<SetLightingConfig>().last.config.argbOff,
         isTrue,
@@ -122,7 +134,7 @@ void main() {
     );
     rejects(
       jsonEncode({'version': 1, 'lighting': 'x'}),
-      'O arquivo não tem preferências, iluminação nem fans.',
+      'O arquivo não tem preferências, iluminação, fans nem alertas.',
     );
   });
 

@@ -65,4 +65,16 @@ void main() {
     expect(ui().devices, same(snapshot));
     expect(ui().temperatureUnit, TemperatureUnit.fahrenheit);
   });
+
+  test('active alerts count follows the alerts state', () async {
+    expect(ui().activeAlerts, 0);
+    engine.emit(
+      SensorsUpdated(
+        SensorSample.checked(DateTime(2026), {Metrics.cpuTctl: 55}),
+      ),
+    );
+    await Future<void>.delayed(Duration.zero);
+    await Future<void>.delayed(Duration.zero);
+    expect(ui().activeAlerts, 1);
+  });
 }

@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lumivent/app/backend/fake_backend.dart';
 import 'package:lumivent/app/backend/fake_scenario.dart';
 import 'package:lumivent/app/we_app.dart';
+import 'package:lumivent/features/alerts/alerts.dart';
 import 'package:lumivent/core/engine/engine_api.dart';
 import 'package:lumivent/core/engine/engine_command.dart';
 import 'package:lumivent/core/engine/engine_event.dart';
@@ -33,8 +34,10 @@ import 'package:lumivent/features/preferences/preferences.dart';
 
 import '../fake_engine.dart';
 import '../features/fans/memory_fans_repository.dart';
+import '../support/memory_alerts_repository.dart';
 import '../support/memory_lighting_repository.dart';
 import '../support/memory_preferences_repository.dart';
+import '../support/recording_desktop_notifier.dart';
 import '../support/scripted_engine.dart';
 import 'app_container.dart';
 import 'fake_autostart.dart';
@@ -83,6 +86,8 @@ List<Override> _overrides() => [
   preferencesRepositoryProvider.overrideWithValue(
     MemoryPreferencesRepository(),
   ),
+  alertsRepositoryProvider.overrideWithValue(MemoryAlertsRepository()),
+  desktopNotifierProvider.overrideWithValue(RecordingDesktopNotifier()),
 ];
 
 /// Counts the events of type [T] the source delivers.

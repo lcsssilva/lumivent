@@ -1,3 +1,5 @@
+import 'catalogs/alerts_strings.dart';
+import 'catalogs/alerts_strings_pt.dart';
 import 'catalogs/common_strings.dart';
 import 'catalogs/common_strings_pt.dart';
 import 'catalogs/dashboard_strings.dart';
@@ -48,6 +50,8 @@ class PtStrings extends AppStrings {
   ExploreStrings get explore => const ExploreStringsPt();
   @override
   HardwareStrings get hardware => const HardwareStringsPt();
+  @override
+  AlertsStrings get alerts => const AlertsStringsPt();
   @override
   SystemStrings get system => const SystemStringsPt();
   @override

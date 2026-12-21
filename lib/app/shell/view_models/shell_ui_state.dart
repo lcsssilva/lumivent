@@ -12,6 +12,7 @@ class ShellUiState {
     this.latestSensors,
     this.sensorsStale = false,
     this.devices,
+    this.activeAlerts = 0,
   });
 
   final TemperatureUnit temperatureUnit;
@@ -30,4 +31,7 @@ class ShellUiState {
 
   /// Last device detection, `null` while the first scan runs.
   final DeviceSnapshot? devices;
+
+  /// Active alerts shown as the badge next to the Alerts destination.
+  final int activeAlerts;
 }

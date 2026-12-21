@@ -9,10 +9,14 @@ class SidebarNavItem extends StatelessWidget {
     super.key,
     required this.route,
     required this.selected,
+    this.badgeCount,
     required this.onTap,
   });
   final AppRoute route;
   final bool selected;
+
+  /// Count shown as a badge at the end of the item; `null` hides it.
+  final int? badgeCount;
   final VoidCallback onTap;
 
   @override
@@ -55,6 +59,32 @@ class SidebarNavItem extends StatelessWidget {
                     ),
                   ),
                 ),
+                if (badgeCount != null) ...[
+                  const SizedBox(width: 8),
+                  Semantics(
+                    label: context.strings.alerts.activeCount(badgeCount!),
+                    child: ExcludeSemantics(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: context.colors.danger.withValues(alpha: .15),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          '$badgeCount',
+                          style: TextStyle(
+                            color: context.colors.danger,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ],
             ),
           ),

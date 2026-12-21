@@ -1,5 +1,6 @@
 import 'dart:ui' show Locale;
 
+import 'catalogs/alerts_strings.dart';
 import 'catalogs/common_strings.dart';
 import 'catalogs/dashboard_strings.dart';
 import 'catalogs/devices_strings.dart';
@@ -35,6 +36,7 @@ abstract class AppStrings {
   FansStrings get fans;
   ExploreStrings get explore;
   HardwareStrings get hardware;
+  AlertsStrings get alerts;
   SystemStrings get system;
 
   Locale get locale => language.locale;

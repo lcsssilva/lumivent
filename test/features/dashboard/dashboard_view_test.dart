@@ -4,6 +4,7 @@ import 'package:lumivent/core/engine/engine_event.dart';
 import 'package:lumivent/core/i18n/app_strings.dart';
 import 'package:lumivent/core/i18n/app_strings_scope.dart';
 import 'package:lumivent/core/ui/theme.dart';
+import 'package:lumivent/features/alerts/alerts.dart';
 import 'package:lumivent/features/dashboard/dashboard.dart';
 import 'package:lumivent/features/devices/devices.dart';
 import 'package:lumivent/features/fans/fans.dart';
@@ -275,6 +276,41 @@ void main() {
       find.text('${pt.dashboard.sensors}: ${pt.dashboard.waitingFirstReading}'),
     );
     expect(opened, isEmpty);
+  });
+
+  testWidgets('alerts card reflects off, none, active, and opening', (
+    tester,
+  ) async {
+    await pump(tester);
+
+    expect(find.text(pt.alerts.dashboardNone), findsOneWidget);
+    await tester.tap(find.text(pt.alerts.dashboardTitle));
+    expect(opened.last, DashboardSection.alerts);
+
+    container
+        .read(alertsProvider.notifier)
+        .change((c) => c.copyWith(enabled: false));
+    await tester.pump();
+    expect(find.text(pt.alerts.dashboardOff), findsOneWidget);
+
+    container
+        .read(alertsProvider.notifier)
+        .change((c) => c.copyWith(enabled: true));
+    engine.emit(
+      SsdsUpdated([
+        SsdInfo(
+          controller: 'nvme0',
+          model: 'Drive',
+          serial: '1',
+          firmware: 'f',
+          smart: smartLog(percentageUsed: 100),
+        ),
+      ], DateTime.now()),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(find.text(pt.alerts.ssdHealthBadTitle), findsOneWidget);
+    expect(find.text(pt.alerts.dashboardMore(1)), findsNothing);
   });
 
   testWidgets('English smoke test', (tester) async {

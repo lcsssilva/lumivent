@@ -25,6 +25,10 @@ class ShellStringsEn extends ShellStrings {
   @override
   String get exploreSubtitle => 'Effect library';
   @override
+  String get alerts => 'Alerts';
+  @override
+  String get alertsSubtitle => 'Active alerts, session history, and limits';
+  @override
   String get settings => 'Settings';
   @override
   String get settingsSubtitle => 'Startup, preferences, and diagnostics';
@@ -62,8 +66,8 @@ class ShellStringsEn extends ShellStrings {
   String get exportOrImport => 'Export or import';
   @override
   String get exportOrImportDescription =>
-      'Preferences, lighting, and fans in one JSON file. Importing applies '
-      'immediately and keeps a copy of the current configuration.';
+      'Preferences, lighting, fans, and alerts in one JSON file. Importing '
+      'applies immediately and keeps a copy of the current configuration.';
   @override
   String get export => 'Export…';
   @override
@@ -87,7 +91,7 @@ class ShellStringsEn extends ShellStrings {
   String get newerVersion => 'The file came from a newer version of the app.';
   @override
   String get noKnownSections =>
-      'The file has no preferences, lighting, or fans.';
+      'The file has no preferences, lighting, fans, or alerts.';
   @override
   String fileTooLarge(int megabytes) =>
       'The file is larger than $megabytes MB and is not a configuration.';

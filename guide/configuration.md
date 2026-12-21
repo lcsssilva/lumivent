@@ -7,7 +7,7 @@ can edit by hand.
 
 | Path | Contents |
 |---|---|
-| `~/.config/lumivent/config.json` | preferences, lighting and fans |
+| `~/.config/lumivent/config.json` | preferences, lighting, fans and alerts |
 | `~/.config/lumivent/config.json.before-import` | backup taken before an import |
 | `~/.config/lumivent/config.json.bad` | a corrupted file, preserved |
 | `~/.local/share/lumivent/effects/<id>/` | imported effects |
@@ -23,10 +23,10 @@ does not delete them.
   to the default, so older or hand-edited files still open.
 - **Corruption**: invalid JSON is renamed to `config.json.bad` (never silently
   overwritten) and the app starts with defaults.
-- **Import**: replaces the preferences, lighting and fans sections in a single
-  write, after copying the current file to `config.json.before-import`. Files
-  from a newer schema version are refused. The import applies immediately, with
-  no restart.
+- **Import**: replaces the preferences, lighting, fans and alerts sections in a
+  single write, after copying the current file to
+  `config.json.before-import`. Files from a newer schema version are refused.
+  The import applies immediately, with no restart.
 
 Close the app before editing `config.json` by hand; otherwise the next save
 overwrites your changes. For backups, prefer **Configurações → Configuração →
@@ -43,6 +43,22 @@ The `preferences` section:
 | `effectsFps` | `15` \| `30` \| `60` | `30` | frame rate of the lighting loop |
 | `language` | `"en"` \| `"pt"` | `"en"` | interface language; missing or invalid values fall back to English |
 
+## Alerts
+
+The `alerts` section (missing or wrongly typed keys fall back to defaults;
+limits outside their range are clamped):
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `enabled` | bool | `true` | master switch; off stops evaluation and clears active alerts |
+| `notifications` | bool | `true` | desktop notification once when an alert fires |
+| `cpu` | object | `{"enabled": true, "celsius": 95}` | CPU temperature limit, 60–110 °C |
+| `gpu` | object | `{"enabled": true, "celsius": 105}` | GPU hotspot (junction) limit, 70–125 °C |
+| `ssd` | object | `{"enabled": true, "celsius": 75}` | NVMe temperature limit, 50–90 °C |
+| `fanAlerts` | bool | `true` | pump, hub fan, GPU fan and safe-speed alerts |
+| `deviceAlerts` | bool | `true` | lost-device and stalled-telemetry alerts |
+| `ssdHealthAlerts` | bool | `true` | SSD health and NVMe critical-warning alerts |
+
 ## Environment variables
 
 | Variable | Effect |
@@ -53,4 +69,4 @@ The `preferences` section:
 | `LUMIVENT_NVME_SMART` | alternative path to the SMART helper |
 | `LUMIVENT_HTML_EFFECT_WORKER=isolate` | runs HTML effects in an isolate instead of a separate worker process (debugging) |
 | `LUMIVENT_BACKEND=fake` | replaces the hardware backend with deterministic simulated data; the top bar shows a "Simulated data" badge and no device is opened |
-| `LUMIVENT_SCENARIO` | with `LUMIVENT_BACKEND=fake`, selects the scenario: `allConnected`, `noDevices`, `gpuUnavailable`, `coolerDisconnected`, `fanStopped`, `sensorWithoutReading`, `backendUnavailable`, `rgbCommandFailure`, `fanCommandFailure`, `recoveryAfterReconnect` |
+| `LUMIVENT_SCENARIO` | with `LUMIVENT_BACKEND=fake`, selects the scenario: `allConnected`, `noDevices`, `gpuUnavailable`, `coolerDisconnected`, `fanStopped`, `sensorWithoutReading`, `invalidReading`, `telemetryStalled`, `alertsFiring`, `backendUnavailable`, `rgbCommandFailure`, `fanCommandFailure`, `recoveryAfterReconnect` |

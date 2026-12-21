@@ -1,3 +1,5 @@
+import 'catalogs/alerts_strings.dart';
+import 'catalogs/alerts_strings_en.dart';
 import 'catalogs/common_strings.dart';
 import 'catalogs/common_strings_en.dart';
 import 'catalogs/dashboard_strings.dart';
@@ -48,6 +50,8 @@ class EnStrings extends AppStrings {
   ExploreStrings get explore => const ExploreStringsEn();
   @override
   HardwareStrings get hardware => const HardwareStringsEn();
+  @override
+  AlertsStrings get alerts => const AlertsStringsEn();
   @override
   SystemStrings get system => const SystemStringsEn();
   @override

@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/alerts/alerts.dart';
 import '../../features/dashboard/dashboard.dart';
 import '../../features/explore/explore.dart';
 import '../../features/fans/fans.dart';
@@ -71,6 +72,9 @@ Widget _viewOf(BuildContext context, AppRoute route) => switch (route) {
   ),
   AppRoute.lighting => const LightingView(),
   AppRoute.cooling => const FansView(),
+  AppRoute.alerts => AlertsView(
+    onOpen: (area) => context.go(_locationOfAlertArea(area)),
+  ),
   AppRoute.explore => const ExploreView(),
   AppRoute.settings => const SettingsView(),
 };
@@ -84,4 +88,18 @@ String _locationOf(DashboardSection section) => switch (section) {
   DashboardSection.storage => '${AppRoute.hardware.path}/storage',
   DashboardSection.cooling => AppRoute.cooling.path,
   DashboardSection.lighting => AppRoute.lighting.path,
+  DashboardSection.alerts => AppRoute.alerts.path,
+};
+
+/// The address an active alert opens: its component or the screen that
+/// explains the condition.
+String _locationOfAlertArea(AlertArea area) => switch (area) {
+  AlertArea.cpu => '${AppRoute.hardware.path}/cpu',
+  AlertArea.gpu => '${AppRoute.hardware.path}/gpu',
+  AlertArea.memory => '${AppRoute.hardware.path}/memory',
+  AlertArea.storage => '${AppRoute.hardware.path}/storage',
+  AlertArea.motherboard => '${AppRoute.hardware.path}/motherboard',
+  AlertArea.fanHub => '${AppRoute.hardware.path}/fan-hub',
+  AlertArea.cooling => AppRoute.cooling.path,
+  AlertArea.hardware => AppRoute.hardware.path,
 };

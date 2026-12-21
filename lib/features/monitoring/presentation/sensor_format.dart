@@ -9,6 +9,10 @@ const dash = '—';
 double toUnit(double celsius, TemperatureUnit unit) =>
     unit == TemperatureUnit.fahrenheit ? celsius * 9 / 5 + 32 : celsius;
 
+/// The inverse of [toUnit]: a value shown in [unit] as °C.
+double fromUnit(double value, TemperatureUnit unit) =>
+    unit == TemperatureUnit.fahrenheit ? (value - 32) * 5 / 9 : value;
+
 String formatTemp(double? celsius, TemperatureUnit unit) => celsius == null
     ? dash
     : '${toUnit(celsius, unit).round()} ${unit == TemperatureUnit.fahrenheit ? '°F' : '°C'}';

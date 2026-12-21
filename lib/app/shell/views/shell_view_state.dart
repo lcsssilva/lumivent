@@ -36,7 +36,12 @@ class _ShellViewState extends ConsumerState<ShellView> {
       body: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Sidebar(route: route, devices: ui.devices, onRoute: viewModel.go),
+          Sidebar(
+            route: route,
+            devices: ui.devices,
+            activeAlerts: ui.activeAlerts,
+            onRoute: viewModel.go,
+          ),
           const VerticalDivider(width: 1),
           Expanded(
             child: Column(

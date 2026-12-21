@@ -1,3 +1,4 @@
+import 'dashboard_alerts_ui_state.dart';
 import 'dashboard_cooling_ui_state.dart';
 import 'dashboard_cpu_ui_state.dart';
 import 'dashboard_gpu_ui_state.dart';
@@ -17,6 +18,7 @@ class DashboardUiState {
     required this.cooling,
     required this.lighting,
     required this.storage,
+    required this.alerts,
   });
 
   final DashboardStatusUiState status;
@@ -26,6 +28,7 @@ class DashboardUiState {
   final DashboardCoolingUiState cooling;
   final DashboardLightingUiState lighting;
   final DashboardStorageUiState storage;
+  final DashboardAlertsUiState alerts;
 
   @override
   bool operator ==(Object other) =>
@@ -36,9 +39,10 @@ class DashboardUiState {
       other.memory == memory &&
       other.cooling == cooling &&
       other.lighting == lighting &&
-      other.storage == storage;
+      other.storage == storage &&
+      other.alerts == alerts;
 
   @override
   int get hashCode =>
-      Object.hash(status, cpu, gpu, memory, cooling, lighting, storage);
+      Object.hash(status, cpu, gpu, memory, cooling, lighting, storage, alerts);
 }

@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lumivent/core/engine/isolate_engine.dart';
+import 'package:lumivent/features/alerts/alerts.dart';
 import 'package:lumivent/features/devices/devices.dart';
 import 'package:lumivent/features/fans/fans.dart';
 import 'package:lumivent/features/lighting/lighting.dart';
@@ -7,8 +8,10 @@ import 'package:lumivent/features/monitoring/monitoring.dart';
 import 'package:lumivent/features/preferences/application/preferences_notifier.dart';
 
 import '../../fake_engine.dart';
+import '../../support/memory_alerts_repository.dart';
 import '../../support/memory_lighting_repository.dart';
 import '../../support/memory_preferences_repository.dart';
+import '../../support/recording_desktop_notifier.dart';
 import '../fans/memory_fans_repository.dart';
 
 /// A container with the dashboard's sources backed by fakes and memory
@@ -27,6 +30,8 @@ ProviderContainer dashboardContainer(
     preferencesRepositoryProvider.overrideWithValue(
       MemoryPreferencesRepository(),
     ),
+    alertsRepositoryProvider.overrideWithValue(MemoryAlertsRepository()),
+    desktopNotifierProvider.overrideWithValue(RecordingDesktopNotifier()),
   ],
 );
 

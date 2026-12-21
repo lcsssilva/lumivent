@@ -12,6 +12,7 @@ class FakeScenarioProfile {
     this.telemetryRunning = true,
     this.fanStopped = false,
     this.invalidCpuReading = false,
+    this.alertsFiring = false,
     this.rgbCommandsFail = false,
     this.fanCommandsFail = false,
     this.reconnectAfter,
@@ -36,6 +37,10 @@ class FakeScenarioProfile {
 
   /// The CPU temperature sensor reports an implausible value.
   final bool invalidCpuReading;
+
+  /// Readings sit above the default alert limits and the GPU fan reads 0 rpm
+  /// while hot.
+  final bool alertsFiring;
   final bool rgbCommandsFail;
   final bool fanCommandsFail;
 
@@ -68,6 +73,7 @@ class FakeScenarioProfile {
     FakeScenario.telemetryStalled => const FakeScenarioProfile(
       telemetryRunning: false,
     ),
+    FakeScenario.alertsFiring => const FakeScenarioProfile(alertsFiring: true),
     FakeScenario.backendUnavailable => const FakeScenarioProfile(
       devicesConnected: false,
       gpuConnected: false,

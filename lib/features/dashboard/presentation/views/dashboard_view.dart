@@ -5,6 +5,7 @@ import '../../../../core/i18n/app_strings_scope.dart';
 import '../../../../core/ui/we_sizes.dart';
 import '../view_models/dashboard_section.dart';
 import '../view_models/dashboard_view_model.dart';
+import '../widgets/dashboard_alerts_card.dart';
 import '../widgets/dashboard_cooling_card.dart';
 import '../widgets/dashboard_cpu_card.dart';
 import '../widgets/dashboard_gpu_card.dart';
@@ -131,6 +132,16 @@ class DashboardView extends StatelessWidget {
                             dashboardViewModelProvider.select((s) => s.storage),
                           ),
                           onOpen: () => onOpen(DashboardSection.storage),
+                        ),
+                      ),
+                    ),
+                    cell(
+                      Consumer(
+                        builder: (context, ref, _) => DashboardAlertsCard(
+                          alerts: ref.watch(
+                            dashboardViewModelProvider.select((s) => s.alerts),
+                          ),
+                          onOpen: () => onOpen(DashboardSection.alerts),
                         ),
                       ),
                     ),

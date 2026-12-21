@@ -20,6 +20,8 @@ Lumivent is a Linux desktop app (Flutter/GTK 3) that brings together, in a
 single user process:
 
 - **monitoring** of CPU, GPU, memory, fans, temperatures and NVMe SSD SMART data;
+- **alerts** for temperatures, fans, devices and SSD health, with a session
+  history and desktop notifications;
 - **fan curves** for the Lian Li UNI FAN AL V2 hub;
 - **ARGB lighting** for the fans, the Gigabyte motherboard/case strip, Kingston
   Fury memory and the Gigabyte GPU;

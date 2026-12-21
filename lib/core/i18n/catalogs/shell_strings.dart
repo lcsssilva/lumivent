@@ -13,6 +13,8 @@ abstract class ShellStrings {
   String get coolingSubtitle;
   String get explore;
   String get exploreSubtitle;
+  String get alerts;
+  String get alertsSubtitle;
   String get settings;
   String get settingsSubtitle;
   String get settingsTooltip;

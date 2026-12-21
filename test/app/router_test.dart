@@ -11,13 +11,16 @@ import 'package:lumivent/app/shell/widgets/sidebar_nav_item.dart';
 import 'package:lumivent/app/we_app.dart';
 import 'package:lumivent/core/i18n/app_strings.dart';
 import 'package:lumivent/core/persistence/config_store.dart';
+import 'package:lumivent/features/alerts/alerts.dart';
 import 'package:lumivent/features/dashboard/dashboard.dart';
 import 'package:lumivent/features/explore/explore.dart';
 import 'package:lumivent/features/fans/fans.dart';
 import 'package:lumivent/features/lighting/lighting.dart';
 import 'package:lumivent/features/hardware/hardware.dart';
+import 'package:lumivent/features/monitoring/monitoring.dart';
 
 import '../fake_engine.dart';
+import '../features/monitoring/smart_fixture.dart';
 import 'app_container.dart';
 import 'fake_autostart.dart';
 
@@ -321,6 +324,86 @@ void main() {
 
       expect(router.state.uri.path, AppRoute.cooling.path);
       expect(find.byType(FansView), findsOneWidget);
+    });
+
+    testWidgets('the dashboard Alerts card opens the Alerts page', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      final router = container.read(routerProvider);
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(DashboardView),
+          matching: find.text(AppStrings.en.alerts.dashboardTitle),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(router.state.uri.path, AppRoute.alerts.path);
+      expect(find.byType(AlertsView), findsOneWidget);
+    });
+
+    testWidgets('an active alert shows a badge and opens its component', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      final router = container.read(routerProvider);
+      final s = AppStrings.en;
+
+      expect(find.bySemanticsLabel(s.alerts.activeCount(1)), findsNothing);
+
+      engine.emit(
+        SsdsUpdated([
+          SsdInfo(
+            controller: 'nvme0',
+            model: 'Drive',
+            serial: '1',
+            firmware: '1',
+            smart: smartLog(percentageUsed: 100),
+          ),
+        ], DateTime.now()),
+      );
+      await tester.pump();
+      await tester.pump();
+      expect(find.bySemanticsLabel(s.alerts.activeCount(1)), findsOneWidget);
+
+      await tester.tap(find.text(AppRoute.alerts.label(s)).first);
+      await tester.pumpAndSettle();
+      expect(router.state.uri.path, AppRoute.alerts.path);
+      expect(find.byType(AlertsView), findsOneWidget);
+      expect(find.text(s.alerts.ssdHealthBadTitle), findsOneWidget);
+
+      await tester.tap(find.text(s.alerts.open).first);
+      await tester.pumpAndSettle();
+      expect(router.state.uri.path, '${AppRoute.hardware.path}/storage');
+      expect(find.byType(HardwareDetailView), findsOneWidget);
+    });
+
+    testWidgets('alerts in the cooling and hardware areas open their pages', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      final router = container.read(routerProvider);
+      final s = AppStrings.en;
+
+      engine.emit(
+        SensorsUpdated(
+          SensorSample.checked(DateTime(2026), {Metrics.cpuTctl: 55}),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      expect(find.bySemanticsLabel(s.alerts.activeCount(1)), findsOneWidget);
+
+      await tester.tap(find.text(AppRoute.alerts.label(s)).first);
+      await tester.pumpAndSettle();
+      expect(find.text(s.alerts.telemetryStalledTitle), findsOneWidget);
+
+      await tester.tap(find.text(s.alerts.open).first);
+      await tester.pumpAndSettle();
+      expect(router.state.uri.path, AppRoute.hardware.path);
+      expect(find.byType(HardwareView), findsOneWidget);
     });
   });
 }
