@@ -51,6 +51,7 @@ class ExploreFilters extends StatelessWidget {
               suffixIcon: controller.text.isEmpty
                   ? null
                   : IconButton(
+                      tooltip: explore.clearSearch,
                       icon: const Icon(Icons.close, size: WeSizes.iconSmall),
                       onPressed: () {
                         controller.clear();

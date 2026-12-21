@@ -51,6 +51,8 @@ class ShellStringsPt extends ShellStrings {
   @override
   String get settingsTooltip => 'Configurações';
   @override
+  String routeShortcutTooltip(String label, String keys) => '$label ($keys)';
+  @override
   String get devicesHeader => 'DISPOSITIVOS';
   @override
   String get detecting => 'Detectando…';

@@ -50,6 +50,8 @@ class ShellStringsEn extends ShellStrings {
   @override
   String get settingsTooltip => 'Settings';
   @override
+  String routeShortcutTooltip(String label, String keys) => '$label ($keys)';
+  @override
   String get devicesHeader => 'DEVICES';
   @override
   String get detecting => 'Detecting…';

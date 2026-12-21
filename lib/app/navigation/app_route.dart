@@ -54,6 +54,16 @@ enum AppRoute {
       location.startsWith('$path/') &&
       !location.substring(path.length + 1).contains('/');
 
+  /// The list a detail page returns to, or `null` when [location] is not a
+  /// detail page.
+  static AppRoute? listOf(String location) {
+    final path = _canonical(location);
+    for (final route in values) {
+      if (route.isDetailPath(path)) return route;
+    }
+    return null;
+  }
+
   static String _canonical(String location) =>
       location.endsWith('/') && location.length > 1
       ? location.substring(0, location.length - 1)

@@ -147,6 +147,7 @@ class FanHardwarePanel extends StatelessWidget {
               children: [
                 IconButton(
                   key: const ValueKey('fan-qty-minus'),
+                  tooltip: strings.lighting.fewerFans,
                   visualDensity: VisualDensity.compact,
                   icon: const Icon(Icons.remove),
                   onPressed: qty > 0
@@ -156,6 +157,7 @@ class FanHardwarePanel extends StatelessWidget {
                 Text('$qty', key: const ValueKey('fan-qty')),
                 IconButton(
                   key: const ValueKey('fan-qty-plus'),
+                  tooltip: strings.lighting.moreFans,
                   visualDensity: VisualDensity.compact,
                   icon: const Icon(Icons.add),
                   onPressed: qty < maxFansPerGroup

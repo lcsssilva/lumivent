@@ -6,6 +6,8 @@ import '../../../core/i18n/app_strings_scope.dart';
 import '../../../core/persistence/config_store.dart';
 import '../../fan_ports/fan_ports_notifier.dart';
 import '../../navigation/app_route.dart';
+import '../../navigation/route_shortcuts.dart';
+import '../view_models/shell_ui_state.dart';
 import '../view_models/shell_view_model.dart';
 import '../widgets/sidebar.dart';
 import '../widgets/top_bar.dart';

@@ -32,24 +32,38 @@ class EmptyState extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final muted = context.colors.muted;
     if (centered) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 42, color: muted),
-            const SizedBox(height: WeSizes.unit * 1.5),
-            Text(title, style: text.titleMedium),
-            const SizedBox(height: WeSizes.unit / 2),
-            SizedBox(
-              width: _centeredBodyWidth,
-              child: Text(
-                body,
-                textAlign: TextAlign.center,
-                style: text.bodySmall?.copyWith(color: muted),
-              ),
+      final column = Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 42, color: muted),
+          const SizedBox(height: WeSizes.unit * 1.5),
+          Text(title, style: text.titleMedium),
+          const SizedBox(height: WeSizes.unit / 2),
+          SizedBox(
+            width: _centeredBodyWidth,
+            child: Text(
+              body,
+              textAlign: TextAlign.center,
+              style: text.bodySmall?.copyWith(color: muted),
             ),
-          ],
-        ),
+          ),
+        ],
+      );
+      // Centered when it fits; scrolls instead of overflowing when the page
+      // leaves less height than the content (small window, large text).
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          if (!constraints.hasBoundedHeight) return Center(child: column);
+          return SingleChildScrollView(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minWidth: constraints.maxWidth,
+                minHeight: constraints.maxHeight,
+              ),
+              child: Center(child: column),
+            ),
+          );
+        },
       );
     }
     return Padding(

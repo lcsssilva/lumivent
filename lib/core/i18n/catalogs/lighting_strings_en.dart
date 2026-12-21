@@ -157,6 +157,10 @@ class LightingStringsEn extends LightingStrings {
   @override
   String get turnOnAllArgb => 'Turn on all ARGB';
   @override
+  String get fewerFans => 'Fewer fans';
+  @override
+  String get moreFans => 'More fans';
+  @override
   String get turnOffAllArgb => 'Turn off all ARGB';
   @override
   String hardwareTitle(String device) => 'Hardware · $device';

@@ -50,4 +50,28 @@ void main() {
     expect(icon.dx, title.dx);
     expect(title.dx, body.dx);
   });
+
+  testWidgets('the centered layout scrolls instead of overflowing when short', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _host(
+        const Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox(
+            width: 600,
+            height: 40,
+            child: EmptyState(
+              centered: true,
+              icon: Icons.auto_awesome_outlined,
+              title: 'No effects',
+              body: 'Import an effect to see it here.',
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.byType(SingleChildScrollView), findsOneWidget);
+  });
 }

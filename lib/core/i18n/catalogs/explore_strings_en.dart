@@ -22,6 +22,8 @@ class ExploreStringsEn extends ExploreStrings {
   @override
   String get searchHint => 'Search by name, author, or tag';
   @override
+  String get clearSearch => 'Clear search';
+  @override
   String get filterAll => 'All';
   @override
   String get filterCompatible => 'Compatible';

@@ -158,6 +158,10 @@ class LightingStringsPt extends LightingStrings {
   @override
   String get turnOnAllArgb => 'Religar todos os ARGB';
   @override
+  String get fewerFans => 'Menos fans';
+  @override
+  String get moreFans => 'Mais fans';
+  @override
   String get turnOffAllArgb => 'Desligar todos os ARGB';
   @override
   String hardwareTitle(String device) => 'Hardware · $device';

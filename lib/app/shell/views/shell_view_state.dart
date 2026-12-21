@@ -1,6 +1,27 @@
 part of 'shell_view.dart';
 
 class _ShellViewState extends ConsumerState<ShellView> {
+  // Holds focus when nothing else has it, so the shortcuts are live from the
+  // first frame. Tab skips it.
+  final _shellFocus = FocusNode(debugLabel: 'shell', skipTraversal: true);
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final primary = FocusManager.instance.primaryFocus;
+      if (mounted && (primary == null || primary is FocusScopeNode)) {
+        _shellFocus.requestFocus();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _shellFocus.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     // One notification per failed write: the provider emits a new event for
@@ -32,38 +53,76 @@ class _ShellViewState extends ConsumerState<ShellView> {
     final ui = ref.watch(shellViewModelProvider);
     final viewModel = ref.read(shellViewModelProvider.notifier);
     final route = AppRoute.fromLocation(GoRouterState.of(context).uri.path);
-    return Scaffold(
-      body: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Sidebar(
-            route: route,
-            devices: ui.devices,
-            lostDevices: ui.lostDevices,
-            activeAlerts: ui.activeAlerts,
-            onRoute: viewModel.go,
-          ),
-          const VerticalDivider(width: 1),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                TopBar(
-                  route: route,
-                  latestSensors: ui.latestSensors,
-                  sensorsStale: ui.sensorsStale,
-                  temperatureUnit: ui.temperatureUnit,
-                  argbOff: ui.argbOff,
-                  simulated: ui.simulated,
-                  onRoute: viewModel.go,
-                  onArgbOff: viewModel.setArgbOff,
-                ),
-                Expanded(child: widget.child),
-              ],
+    final parent = AppRoute.listOf(GoRouterState.of(context).uri.path);
+    return CallbackShortcuts(
+      // Bound above the page, so a shortcut works wherever focus is in the
+      // window. Dialogs are routes above the shell: their focus is outside
+      // this subtree, so the shortcuts do not navigate behind a dialog.
+      bindings: {
+        for (final entry in routeShortcuts.entries)
+          entry.key: () => viewModel.go(entry.value),
+        if (parent != null) backActivator: () => viewModel.go(parent),
+      },
+      child: FocusTraversalGroup(
+        policy: OrderedTraversalPolicy(),
+        child: Focus(
+          focusNode: _shellFocus,
+          child: Scaffold(body: _body(ui, viewModel, route)),
+        ),
+      ),
+    );
+  }
+
+  /// Tab order is explicit, in reading order: the sidebar, the top bar, then
+  /// the page content. Reading-order geometry alone would enter the page first
+  /// (its focusable cards sit higher than the sidebar's first item), so each
+  /// region is a [FocusTraversalGroup] with a numeric order.
+  Widget _body(ShellUiState ui, ShellViewModel viewModel, AppRoute route) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        FocusTraversalOrder(
+          order: const NumericFocusOrder(0),
+          child: FocusTraversalGroup(
+            child: Sidebar(
+              route: route,
+              devices: ui.devices,
+              lostDevices: ui.lostDevices,
+              activeAlerts: ui.activeAlerts,
+              onRoute: viewModel.go,
             ),
           ),
-        ],
-      ),
+        ),
+        const VerticalDivider(width: 1),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              FocusTraversalOrder(
+                order: const NumericFocusOrder(1),
+                child: FocusTraversalGroup(
+                  child: TopBar(
+                    route: route,
+                    latestSensors: ui.latestSensors,
+                    sensorsStale: ui.sensorsStale,
+                    temperatureUnit: ui.temperatureUnit,
+                    argbOff: ui.argbOff,
+                    simulated: ui.simulated,
+                    onRoute: viewModel.go,
+                    onArgbOff: viewModel.setArgbOff,
+                  ),
+                ),
+              ),
+              Expanded(
+                child: FocusTraversalOrder(
+                  order: const NumericFocusOrder(2),
+                  child: FocusTraversalGroup(child: widget.child),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

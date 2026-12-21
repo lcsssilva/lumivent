@@ -25,6 +25,9 @@ abstract class ShellStrings {
   String get settingsSubtitle;
   String get settingsTooltip;
 
+  /// Tooltip of a destination: its [label] and the keys that open it.
+  String routeShortcutTooltip(String label, String keys);
+
   /// Sidebar header above the compact device summary.
   String get devicesHeader;
   String get detecting;

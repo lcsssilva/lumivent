@@ -79,6 +79,8 @@ abstract class LightingStrings {
   String get argb;
   String get argbOff;
   String get turnOnAllArgb;
+  String get fewerFans;
+  String get moreFans;
   String get turnOffAllArgb;
 
   // Hardware panels.

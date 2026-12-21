@@ -14,6 +14,7 @@ abstract class ExploreStrings {
 
   // Search and filters.
   String get searchHint;
+  String get clearSearch;
   String get filterAll;
   String get filterCompatible;
   String get filterPartial;

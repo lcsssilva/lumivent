@@ -79,6 +79,34 @@ ThemeData buildTheme(Brightness brightness) {
       EdgeInsets.symmetric(vertical: WeSizes.unit / 2),
     ),
   );
+  // Material 3 buttons tint keyboard focus at 10%, which is easy to miss on
+  // the dark surfaces. Focus uses the accent at the same strength as the
+  // `focusColor` of InkWell surfaces; hover and press keep a neutral tint.
+  final buttonOverlay = WidgetStateProperty.resolveWith<Color?>((states) {
+    if (states.contains(WidgetState.focused)) {
+      return c.accent.withValues(alpha: .28);
+    }
+    if (states.contains(WidgetState.pressed)) {
+      return c.text.withValues(alpha: .10);
+    }
+    if (states.contains(WidgetState.hovered)) {
+      return c.text.withValues(alpha: .06);
+    }
+    return null;
+  });
+  // A filled button already is the accent, so its focus is a light overlay.
+  final filledOverlay = WidgetStateProperty.resolveWith<Color?>((states) {
+    if (states.contains(WidgetState.focused)) {
+      return Colors.white.withValues(alpha: .28);
+    }
+    if (states.contains(WidgetState.pressed)) {
+      return Colors.white.withValues(alpha: .16);
+    }
+    if (states.contains(WidgetState.hovered)) {
+      return Colors.white.withValues(alpha: .10);
+    }
+    return null;
+  });
   return base.copyWith(
     textTheme: text,
     dividerTheme: DividerThemeData(color: c.border, thickness: 1, space: 1),
@@ -183,6 +211,7 @@ ThemeData buildTheme(Brightness brightness) {
     ),
     iconButtonTheme: IconButtonThemeData(
       style: ButtonStyle(
+        overlayColor: buttonOverlay,
         foregroundColor: WidgetStateProperty.resolveWith(
           (s) => s.contains(WidgetState.disabled)
               ? c.muted.withValues(alpha: .5)
@@ -200,6 +229,7 @@ ThemeData buildTheme(Brightness brightness) {
     ),
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: ButtonStyle(
+        overlayColor: buttonOverlay,
         side: WidgetStatePropertyAll(BorderSide(color: c.border)),
         backgroundColor: WidgetStateProperty.resolveWith(
           (s) => s.contains(WidgetState.selected)
@@ -212,20 +242,21 @@ ThemeData buildTheme(Brightness brightness) {
       ),
     ),
     filledButtonTheme: FilledButtonThemeData(
-      style: FilledButton.styleFrom(shape: popupShape),
+      style: FilledButton.styleFrom(shape: popupShape)
+          .copyWith(overlayColor: filledOverlay),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         foregroundColor: c.text,
         side: BorderSide(color: c.border),
         shape: popupShape,
-      ),
+      ).copyWith(overlayColor: buttonOverlay),
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
         foregroundColor: c.accentHover,
         shape: popupShape,
-      ),
+      ).copyWith(overlayColor: buttonOverlay),
     ),
   );
 }
