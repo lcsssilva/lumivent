@@ -34,9 +34,14 @@ class AlertThresholdRow extends StatelessWidget {
       control: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Switch(value: enabled, onChanged: onEnabled),
+          MergeSemantics(
+            child: Semantics(
+              label: title,
+              child: Switch(value: enabled, onChanged: onEnabled),
+            ),
+          ),
           IconButton(
-            tooltip: s.lowerLimit,
+            tooltip: s.lowerLimit(title),
             icon: const Icon(Icons.remove),
             onPressed: enabled ? () => onStep(-1) : null,
           ),
@@ -49,7 +54,7 @@ class AlertThresholdRow extends StatelessWidget {
             ),
           ),
           IconButton(
-            tooltip: s.raiseLimit,
+            tooltip: s.raiseLimit(title),
             icon: const Icon(Icons.add),
             onPressed: enabled ? () => onStep(1) : null,
           ),

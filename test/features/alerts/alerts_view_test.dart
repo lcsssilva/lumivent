@@ -185,7 +185,10 @@ void main() {
     await tester.pump();
     expect(find.text('95 °C'), findsOneWidget);
     await tester.tap(
-      find.descendant(of: cpuRow, matching: find.byTooltip(s.raiseLimit)),
+      find.descendant(
+        of: cpuRow,
+        matching: find.byTooltip(s.raiseLimit(s.cpuLimit)),
+      ),
     );
     await tester.pump();
     expect(repo.config.cpu.celsius, 96);

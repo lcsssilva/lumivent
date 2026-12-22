@@ -125,22 +125,12 @@ class _ExploreViewState extends ConsumerState<ExploreView>
     final strings = context.strings;
     final ui = ref.watch(exploreViewModelProvider);
 
+    // The top bar already shows the title and subtitle of the page.
     return Padding(
       padding: const EdgeInsets.all(WeSizes.unit * 2),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            strings.shell.explore,
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
-          const SizedBox(height: WeSizes.tight),
-          Text(
-            strings.explore.subtitle,
-            style: Theme.of(context).textTheme.bodySmall
-                ?.copyWith(color: context.colors.muted),
-          ),
-          const SizedBox(height: WeSizes.unit * 2),
           _buildToolbar(strings.explore),
           const SizedBox(height: WeSizes.unit * 2),
           _buildFilters(ui),

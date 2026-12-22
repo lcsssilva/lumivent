@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/i18n/app_strings.dart';
 import '../../../../core/i18n/app_strings_scope.dart';
-import '../../../../core/ui/no_reading.dart';
+import '../../../../core/ui/stale_mark.dart';
 import '../../../../core/ui/status_tone.dart';
 import '../../../../core/ui/we_card.dart';
 import '../../../../core/ui/lumivent_colors.dart';
@@ -57,7 +57,7 @@ class FansView extends ConsumerWidget {
             const SizedBox(height: WeSizes.unit * 2),
           ],
           if (ui.stale) ...[
-            NoReading(strings.monitoring.staleReadings),
+            StaleMark(strings.monitoring.staleReadings, showLabel: true),
             const SizedBox(height: WeSizes.unit),
           ],
           _groupsHeaderRow(
@@ -114,11 +114,7 @@ class FansView extends ConsumerWidget {
             onResponse: viewModel.setResponse,
           ),
           const SizedBox(height: WeSizes.unit * 2),
-          FanReadOnlySection(
-            fans: ui.readOnlyFans,
-            unit: ui.temperatureUnit,
-            stale: ui.stale,
-          ),
+          FanReadOnlySection(fans: ui.readOnlyFans, unit: ui.temperatureUnit),
         ],
       ),
     );

@@ -50,24 +50,21 @@ class _FanGroupHeaderState extends State<FanGroupHeader> {
       if (widget.hubOk == false)
         StatusPill(label: f.hubUnavailable, color: context.colors.danger),
     ];
-    Widget stat(String label, String value, {bool warn = false}) => Opacity(
-      opacity: widget.stale ? .5 : 1,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: Theme.of(context).textTheme.bodySmall
-                ?.copyWith(color: context.colors.muted),
-          ),
-          const SizedBox(height: WeSizes.tight),
-          Text(
-            value,
-            style: Theme.of(context).textTheme.titleLarge
-                ?.copyWith(color: warn ? context.colors.warn : null),
-          ),
-        ],
-      ),
+    Widget stat(String label, String value, {bool warn = false}) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: Theme.of(context).textTheme.bodySmall
+              ?.copyWith(color: context.colors.muted),
+        ),
+        const SizedBox(height: WeSizes.tight),
+        Text(
+          value,
+          style: Theme.of(context).textTheme.titleLarge
+              ?.copyWith(color: warn ? context.colors.warn : null),
+        ),
+      ],
     );
     return Wrap(
       spacing: WeSizes.unit * 3,

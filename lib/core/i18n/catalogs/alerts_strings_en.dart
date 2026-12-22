@@ -38,13 +38,13 @@ class AlertsStringsEn extends AlertsStrings {
       '$name is at $value (limit $limit).';
   @override
   String get pumpStoppedDetail =>
-      'The AIO pump reads 0 rpm after it was turning.';
+      'The AIO pump reads 0 RPM after it was turning.';
   @override
   String fanStoppedDetail(String group) =>
-      '$group reads 0 rpm while the fan loop is driving it.';
+      '$group reads 0 RPM while the fan loop is driving it.';
   @override
   String get gpuFanStoppedDetail =>
-      'The GPU fan reads 0 rpm while the hotspot is hot.';
+      'The GPU fan reads 0 RPM while the hotspot is hot.';
   @override
   String fanFailsafeDetail(String group) =>
       '$group runs on the safe speed because its temperature source was lost.';
@@ -117,9 +117,9 @@ class AlertsStringsEn extends AlertsStrings {
   String get limitHint =>
       'Alert when the reading stays at or above the limit for 30 seconds.';
   @override
-  String get raiseLimit => 'Raise limit';
+  String raiseLimit(String limit) => 'Raise: $limit';
   @override
-  String get lowerLimit => 'Lower limit';
+  String lowerLimit(String limit) => 'Lower: $limit';
   @override
   String get fanAlerts => 'Fan and pump alerts';
   @override

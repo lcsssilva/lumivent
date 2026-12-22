@@ -38,7 +38,11 @@ class HardwareBoardCard extends StatelessWidget {
         children: [
           HardwareSubtitle(s.temperatures),
           if (temps.isEmpty)
-            NoReading(s.noBoardSensors)
+            NoReading(
+              v.waiting
+                  ? strings.dashboard.waitingFirstReading
+                  : s.noBoardSensors,
+            )
           else
             StatGrid(
               columns: columns,
@@ -55,7 +59,11 @@ class HardwareBoardCard extends StatelessWidget {
           const SizedBox(height: WeSizes.unit * 2),
           HardwareSubtitle(s.fansAndPump),
           if (fans.isEmpty)
-            NoReading(s.noFanConnectors)
+            NoReading(
+              v.waiting
+                  ? strings.dashboard.waitingFirstReading
+                  : s.noFanConnectors,
+            )
           else
             StatGrid(
               columns: columns,

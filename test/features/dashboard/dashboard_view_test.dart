@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lumivent/core/engine/engine_event.dart';
 import 'package:lumivent/core/i18n/app_strings.dart';
 import 'package:lumivent/core/i18n/app_strings_scope.dart';
+import 'package:lumivent/core/ui/stale_mark.dart';
 import 'package:lumivent/core/ui/theme.dart';
 import 'package:lumivent/features/alerts/alerts.dart';
 import 'package:lumivent/features/dashboard/dashboard.dart';
@@ -126,11 +127,11 @@ void main() {
     expect(find.text('de 32,0 GiB · 25 %'), findsOneWidget);
     // Cooling: groups, safe speed fallback, pump, and GPU fan
     expect(find.text('Grupo 1'), findsOneWidget);
-    expect(find.text('1.100 rpm'), findsOneWidget);
-    expect(find.text('64 % de duty'), findsOneWidget);
+    expect(find.text('1.100 RPM'), findsOneWidget);
+    expect(find.text('64 % de potência'), findsOneWidget);
     expect(find.text(pt.dashboard.safeSpeed), findsOneWidget);
-    expect(find.text('2.700 rpm'), findsOneWidget);
-    expect(find.text('1.400 rpm'), findsOneWidget);
+    expect(find.text('2.700 RPM'), findsOneWidget);
+    expect(find.text('1.400 RPM'), findsOneWidget);
     // Lighting
     expect(find.text(pt.dashboard.outputsAvailable(1, 2)), findsOneWidget);
     expect(find.text(pt.dashboard.brightnessValue(100)), findsOneWidget);
@@ -141,7 +142,9 @@ void main() {
     expect(find.text(pt.monitoring.staleReadings), findsNothing);
   });
 
-  testWidgets('stale: a banner and dimmed values', (tester) async {
+  testWidgets('stale: a banner and a mark, with readable values', (
+    tester,
+  ) async {
     await pump(
       tester,
       events: [sensorsUpdate(healthyReading, at: DateTime(2026))],
@@ -153,21 +156,18 @@ void main() {
       find.text('${pt.dashboard.sensors}: ${pt.dashboard.sensorsStale}'),
       findsOneWidget,
     );
-    final dimmed = tester
-        .widgetList<Opacity>(find.byType(Opacity))
-        .where((o) => o.opacity == .5);
-    expect(dimmed, isNotEmpty);
+    // The banner and the cards with old readings.
+    expect(find.byIcon(Icons.history), findsAtLeastNWidgets(2));
+    expect(
+      tester.widgetList<Opacity>(find.byType(Opacity)).map((o) => o.opacity),
+      everyElement(1),
+    );
   });
 
-  testWidgets('fresh values are not dimmed', (tester) async {
+  testWidgets('fresh values have no stale mark', (tester) async {
     await pump(tester, events: [sensorsUpdate(healthyReading)]);
     await tester.pump();
-    expect(
-      tester
-          .widgetList<Opacity>(find.byType(Opacity))
-          .where((o) => o.opacity == .5),
-      isEmpty,
-    );
+    expect(find.byType(StaleMark), findsNothing);
   });
 
   testWidgets('an invalid reading is named, never shown as a number', (
@@ -332,7 +332,7 @@ void main() {
     expect(find.text('Lighting'), findsOneWidget);
     expect(find.text('Storage'), findsOneWidget);
     expect(find.text('52 °C'), findsOneWidget);
-    expect(find.text('1,100 rpm'), findsOneWidget);
+    expect(find.text('1,100 RPM'), findsOneWidget);
     expect(find.text('Sensors: Live'), findsOneWidget);
     expect(find.text('Devices: 1 connected'), findsOneWidget);
   });

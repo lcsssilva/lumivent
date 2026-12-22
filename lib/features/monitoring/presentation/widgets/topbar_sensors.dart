@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/ui/stale_mark.dart';
 import '../../../../core/i18n/app_strings_scope.dart';
 import '../../../../core/ui/lumivent_colors.dart';
 import '../../../../core/ui/we_sizes.dart';
@@ -21,7 +22,7 @@ class TopbarSensors extends StatelessWidget {
   final SensorSample? latest;
   final TemperatureUnit unit;
 
-  /// Sampling stopped: the values are old, so they are dimmed.
+  /// Sampling stopped: the values are old, so they are marked.
   final bool stale;
 
   @override
@@ -34,37 +35,48 @@ class TopbarSensors extends StatelessWidget {
       return (latest?.isInvalid(id) ?? false) ? strings.invalidReading : null;
     }
 
+    // The same sensors as the headlines of the dashboard cards.
     final items = [
-      ('CPU', text(Metrics.cpuTctl)),
-      ('GPU', text(Metrics.gpuEdge)),
-    ].where((e) => e.$2 != null);
+      ('CPU', strings.cpuSource, text(Metrics.cpuTctl)),
+      ('GPU', strings.gpuSource, text(Metrics.gpuJunction)),
+    ].where((e) => e.$3 != null);
     if (items.isEmpty) return const SizedBox.shrink();
-    final row = Row(
+    return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        for (final (i, (label, shown)) in items.indexed) ...[
+        if (stale) ...[
+          StaleMark(strings.staleReadings),
+          const SizedBox(width: WeSizes.unit),
+        ],
+        for (final (i, (label, source, shown)) in items.indexed) ...[
           if (i > 0) const SizedBox(width: WeSizes.unit * 2),
-          Text(
-            label,
-            style: Theme.of(context).textTheme.bodySmall
-                ?.copyWith(color: context.colors.muted),
-          ),
-          const SizedBox(width: WeSizes.unit / 2),
-          Text(
-            shown!,
-            style: const TextStyle(
-              fontWeight: FontWeight.w600,
-              fontFeatures: [FontFeature.tabularFigures()],
+          Tooltip(
+            message: source,
+            child: Semantics(
+              label: '$source: $shown',
+              excludeSemantics: true,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    label,
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(color: context.colors.muted),
+                  ),
+                  const SizedBox(width: WeSizes.unit / 2),
+                  Text(
+                    shown!,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontFeatures: [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ],
       ],
-    );
-
-    if (!stale) return row;
-    return Tooltip(
-      message: strings.staleReadings,
-      child: Opacity(opacity: .5, child: row),
     );
   }
 }

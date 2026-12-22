@@ -46,7 +46,12 @@ class _ConfigTransferCardState extends State<ConfigTransferCard>
       type: FileType.custom,
       allowedExtensions: const ['json'],
     );
-    if (file == null) return;
+    if (file == null || !mounted) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (_) => const ImportConfirmDialog(),
+    );
+    if (confirmed != true) return;
     final backup = await widget.importConfiguration(
       file.readAsByteStream(),
       strings: strings,

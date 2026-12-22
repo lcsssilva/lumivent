@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/ui/stale_mark.dart';
 import '../../../../core/ui/focus_ring.dart';
 import '../../../../core/i18n/app_strings_scope.dart';
 import '../../../../core/ui/lumivent_colors.dart';
@@ -7,8 +8,8 @@ import '../../../../core/ui/we_card.dart';
 import '../../../../core/ui/we_sizes.dart';
 
 /// Frame of a dashboard section: a title, an icon, and the section's content.
-/// With [onOpen] the whole card opens the section's screen; [dimmed] fades the
-/// values of a card whose readings are old.
+/// With [onOpen] the whole card opens the section's screen; [stale] marks a
+/// card whose readings are old.
 class DashboardCard extends StatelessWidget {
   const DashboardCard({
     super.key,
@@ -16,14 +17,14 @@ class DashboardCard extends StatelessWidget {
     required this.icon,
     required this.child,
     this.onOpen,
-    this.dimmed = false,
+    this.stale = false,
   });
 
   final String title;
   final IconData icon;
   final Widget child;
   final VoidCallback? onOpen;
-  final bool dimmed;
+  final bool stale;
 
   @override
   Widget build(BuildContext context) {
@@ -31,12 +32,17 @@ class DashboardCard extends StatelessWidget {
       flat: true,
       padding: const EdgeInsets.all(WeSizes.unit * 2.5),
       title: title,
-      trailing: Icon(
-        icon,
-        size: WeSizes.iconLarge,
-        color: context.colors.muted,
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (stale) ...[
+            StaleMark(context.strings.monitoring.staleReadings),
+            const SizedBox(width: WeSizes.unit),
+          ],
+          Icon(icon, size: WeSizes.iconLarge, color: context.colors.muted),
+        ],
       ),
-      child: Opacity(opacity: dimmed ? .5 : 1, child: child),
+      child: child,
     );
     if (onOpen == null) {
       return Card(clipBehavior: Clip.antiAlias, child: content);

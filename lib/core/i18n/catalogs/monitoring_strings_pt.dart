@@ -14,6 +14,10 @@ class MonitoringStringsPt extends MonitoringStrings {
   @override
   String get junction => 'junction';
   @override
+  String get cpuSource => 'Temperatura da CPU (Tctl)';
+  @override
+  String get gpuSource => 'Temperatura junction da GPU (ponto mais quente)';
+  @override
   String get fanStoppedZeroFan => 'parado (zero-fan)';
   @override
   String get fanStoppedHot => 'parado (GPU quente!)';
@@ -42,12 +46,12 @@ class MonitoringStringsPt extends MonitoringStrings {
   @override
   String get noBoardSensors =>
       'Sem sensores da placa-mãe: o módulo it87 não está carregado (veja '
-      'Configurações).';
+      'Diagnóstico).';
   @override
   String get noFanConnectors => 'Nenhum conector com RPM.';
   @override
   String get noAlv2Reading =>
-      'Sem leitura do hub AL V2 (veja Dispositivos em Configurações).';
+      'Sem leitura do hub AL V2 (veja Dispositivos em Diagnóstico).';
   @override
   String memoryOf(String total, int percent) => 'de $total · $percent %';
   @override

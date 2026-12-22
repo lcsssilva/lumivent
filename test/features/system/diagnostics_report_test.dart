@@ -9,10 +9,12 @@ void main() {
   DiagnosticsUiState state({
     bool simulated = false,
     bool stale = false,
+    bool waiting = false,
     bool scanned = true,
   }) => DiagnosticsUiState(
     simulated: simulated,
     stale: stale,
+    waiting: waiting,
     devices: scanned ? diagnosticsSnapshot : null,
     environmentChecks: environmentChecks,
     engineChecks: const [],
@@ -50,5 +52,11 @@ void main() {
     final text = diagnosticsReport(state(), AppStrings.pt);
     expect(text, contains(AppStrings.pt.system.reportTitle));
     expect(text, contains('Fonte de dados: Hardware real'));
+  });
+
+  test('does not call the telemetry live before the first reading', () {
+    final text = diagnosticsReport(state(waiting: true), AppStrings.en);
+    expect(text, contains('Telemetry: Waiting for the first reading'));
+    expect(text, isNot(contains('Telemetry: Live')));
   });
 }

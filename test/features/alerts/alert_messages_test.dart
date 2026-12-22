@@ -8,7 +8,7 @@ import 'package:lumivent/features/alerts/domain/alert_key.dart';
 import 'package:lumivent/features/alerts/domain/alert_kind.dart';
 import 'package:lumivent/features/alerts/domain/alert_severity.dart';
 import 'package:lumivent/features/alerts/domain/notification_urgency.dart';
-import 'package:lumivent/features/alerts/presentation/alerts_format.dart';
+import 'package:lumivent/core/ui/clock_format.dart';
 import 'package:lumivent/features/alerts/presentation/alerts_labels.dart';
 import 'package:lumivent/features/preferences/preferences.dart';
 

@@ -32,7 +32,7 @@ class DiagnosticsView extends ConsumerWidget {
               children: [
                 BackendCard(
                   simulated: ui.simulated,
-                  stale: ui.stale,
+                  telemetry: ui.telemetry,
                   onCopyReport: () async {
                     final messenger = ScaffoldMessenger.maybeOf(context);
                     await Clipboard.setData(

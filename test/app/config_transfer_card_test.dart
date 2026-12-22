@@ -55,6 +55,28 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// Picks a file and answers the confirmation.
+  Future<void> importAndConfirm(WidgetTester tester) async {
+    await tapAndSettle(tester, pt.shell.import);
+    await tapAndSettle(tester, pt.shell.importConfirmAction);
+  }
+
+  testWidgets('import asks first and does nothing when canceled', (
+    tester,
+  ) async {
+    picker.file = MemoryPlatformFile(utf8.encode('{"fans":{}}'));
+    await pump(tester);
+    await tapAndSettle(tester, pt.shell.import);
+
+    expect(find.text(pt.shell.importConfirmTitle), findsOneWidget);
+    expect(find.text(pt.shell.importConfirmBody), findsOneWidget);
+    expect(imported, isEmpty);
+
+    await tapAndSettle(tester, pt.common.cancel);
+    expect(imported, isEmpty);
+    expect(find.byType(SnackBar), findsNothing);
+  });
+
   testWidgets('export saves the configuration and says where', (tester) async {
     picker.saveTarget = Uri.file('/home/u/lumivent-config.json');
     await pump(tester);
@@ -81,7 +103,7 @@ void main() {
   ) async {
     picker.file = MemoryPlatformFile(utf8.encode('{"fans":{}}'));
     await pump(tester);
-    await tapAndSettle(tester, pt.shell.import);
+    await importAndConfirm(tester);
 
     expect(imported, ['{"fans":{}}']);
     expect(
@@ -96,7 +118,7 @@ void main() {
       tester,
       onImport: (_) => throw FormatException(pt.shell.notAppConfig),
     );
-    await tapAndSettle(tester, pt.shell.import);
+    await importAndConfirm(tester);
 
     expect(find.text(pt.shell.notAppConfig), findsOneWidget);
   });
@@ -104,7 +126,7 @@ void main() {
   testWidgets('another failure is reported with its detail', (tester) async {
     picker.file = MemoryPlatformFile(const [1]);
     await pump(tester, onImport: (_) => throw StateError('disk'));
-    await tapAndSettle(tester, pt.shell.import);
+    await importAndConfirm(tester);
 
     expect(find.text(pt.shell.failed('Bad state: disk')), findsOneWidget);
   });
@@ -121,7 +143,7 @@ void main() {
         stackTrace: StackTrace.current,
       ),
     );
-    await tapAndSettle(tester, pt.shell.import);
+    await importAndConfirm(tester);
 
     expect(imported, hasLength(1));
     expect(find.byType(SnackBar), findsNothing);
@@ -131,8 +153,10 @@ void main() {
     final done = Completer<String>();
     picker.file = MemoryPlatformFile(const [1]);
     await pump(tester, onImport: (_) => done.future);
-    await tester.tap(find.text(pt.shell.import));
+    await tapAndSettle(tester, pt.shell.import);
+    await tester.tap(find.text(pt.shell.importConfirmAction));
     await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
 
     for (final button in tester.widgetList<OutlinedButton>(
       find.byType(OutlinedButton),

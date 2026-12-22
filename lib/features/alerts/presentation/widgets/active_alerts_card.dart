@@ -8,7 +8,7 @@ import '../../../preferences/preferences.dart' show TemperatureUnit;
 import '../../application/alert_messages.dart';
 import '../../domain/alert.dart';
 import '../../domain/alert_area.dart';
-import '../alerts_format.dart';
+import '../../../../core/ui/clock_format.dart';
 import 'alert_tile.dart';
 import '../../../../core/ui/we_sizes.dart';
 

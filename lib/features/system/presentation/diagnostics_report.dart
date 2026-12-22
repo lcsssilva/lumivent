@@ -19,7 +19,11 @@ String diagnosticsReport(DiagnosticsUiState ui, AppStrings strings) {
     )
     ..writeln(
       '${system.telemetry}: '
-      '${ui.stale ? system.telemetryStale : system.telemetryLive}',
+      '${switch (ui.telemetry) {
+        TelemetryState.waiting => system.telemetryWaiting,
+        TelemetryState.live => system.telemetryLive,
+        TelemetryState.stale => system.telemetryStale,
+      }}',
     )
     ..writeln()
     ..writeln(devices.devices);

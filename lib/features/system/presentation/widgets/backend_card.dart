@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../view_models/diagnostics_ui_state.dart';
 import '../../../../core/i18n/app_strings_scope.dart';
 import '../../../../core/ui/lumivent_colors.dart';
 import '../../../../core/ui/status_pill.dart';
@@ -12,12 +13,12 @@ class BackendCard extends StatelessWidget {
   const BackendCard({
     super.key,
     required this.simulated,
-    required this.stale,
+    required this.telemetry,
     required this.onCopyReport,
   });
 
   final bool simulated;
-  final bool stale;
+  final TelemetryState telemetry;
   final VoidCallback onCopyReport;
 
   @override
@@ -25,6 +26,11 @@ class BackendCard extends StatelessWidget {
     final strings = context.strings;
     final s = strings.system;
     final colors = context.colors;
+    final (telemetryLabel, telemetryColor) = switch (telemetry) {
+      TelemetryState.waiting => (s.telemetryWaiting, colors.muted),
+      TelemetryState.live => (s.telemetryLive, colors.ok),
+      TelemetryState.stale => (s.telemetryStale, colors.warn),
+    };
     return WeCard(
       title: s.backendTitle,
       trailing: OutlinedButton.icon(
@@ -43,10 +49,7 @@ class BackendCard extends StatelessWidget {
           ),
           _row(
             s.telemetry,
-            StatusPill(
-              label: stale ? s.telemetryStale : s.telemetryLive,
-              color: stale ? colors.warn : colors.ok,
-            ),
+            StatusPill(label: telemetryLabel, color: telemetryColor),
           ),
         ],
       ),

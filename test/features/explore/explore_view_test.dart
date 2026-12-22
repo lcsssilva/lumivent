@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumivent/core/engine/engine_provider.dart';
+import 'package:lumivent/core/i18n/app_strings.dart';
 import 'package:lumivent/core/ui/theme.dart';
 import 'package:lumivent/features/explore/presentation/views/explore_view.dart';
 import 'package:lumivent/features/lighting/application/effects/installed_effects_notifier.dart';
@@ -138,5 +139,11 @@ void main() {
     expect(library.removed, ['neon']);
     expect(find.byKey(const ValueKey('effect-card-neon')), findsNothing);
     expect(find.text('“Neon Shift” removido.'), findsOneWidget);
+  });
+
+  testWidgets('does not repeat the title of the top bar', (tester) async {
+    await pump(tester);
+    expect(find.text(AppStrings.pt.shell.explore), findsNothing);
+    expect(find.text(AppStrings.pt.explore.subtitle), findsNothing);
   });
 }

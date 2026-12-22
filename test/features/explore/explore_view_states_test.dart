@@ -208,8 +208,6 @@ void main() {
   testWidgets('English smoke test', (tester) async {
     final en = AppStrings.en;
     await pump(tester, oneEffect(), strings: en);
-    expect(find.text(en.shell.explore), findsOneWidget);
-    expect(find.text(en.explore.subtitle), findsOneWidget);
     expect(find.text(en.explore.importEffect), findsOneWidget);
     expect(find.byKey(const ValueKey('effect-card-rain')), findsOneWidget);
     expect(tester.takeException(), isNull);

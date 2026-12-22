@@ -29,7 +29,7 @@ class DashboardMemoryCard extends StatelessWidget {
     return DashboardCard(
       title: strings.monitoring.memory,
       icon: Icons.storage_outlined,
-      dimmed: memory.stale,
+      stale: memory.stale,
       onOpen: onOpen,
       child: memory.loading
           ? DashboardNote(strings.dashboard.waitingFirstReading)

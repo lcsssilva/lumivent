@@ -46,16 +46,13 @@ class FanSourcePicker extends StatelessWidget {
                 children: [
                   Text(o.label),
                   const SizedBox(width: WeSizes.unit * 1.5),
-                  Opacity(
-                    opacity: stale && !o.warn ? .5 : 1,
-                    child: Text(
-                      o.value,
-                      key: ValueKey('source-value-${o.source.name}'),
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: o.warn
-                            ? context.colors.warn
-                            : context.colors.muted,
-                      ),
+                  Text(
+                    o.value,
+                    key: ValueKey('source-value-${o.source.name}'),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: o.warn
+                          ? context.colors.warn
+                          : context.colors.muted,
                     ),
                   ),
                 ],

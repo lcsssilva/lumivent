@@ -24,6 +24,9 @@ class HardwareReadingsUiState {
   final List<SsdInfo>? ssds;
   final DateTime? ssdsReadAt;
 
+  /// No sample has arrived yet: nothing can be called missing.
+  bool get waiting => history.latest == null;
+
   /// Latest value of metric [id], `null` without a reading.
   double? now(String id) => history.latest?[id];
 

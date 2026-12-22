@@ -57,6 +57,9 @@ abstract class ShellStrings {
   String get importDialogTitle;
   String exportedTo(String path);
   String importedBackupAt(String path);
+  String get importConfirmTitle;
+  String get importConfirmBody;
+  String get importConfirmAction;
   String failed(String error);
   String get invalidJson;
   String get notAppConfig;

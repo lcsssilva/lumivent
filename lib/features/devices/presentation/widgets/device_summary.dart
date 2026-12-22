@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/ui/status_tone.dart';
 import '../../../../core/i18n/app_strings_scope.dart';
 import '../../../../core/ui/lumivent_colors.dart';
 import '../../../../core/ui/status_dot.dart';
@@ -58,34 +59,58 @@ class DeviceSummary extends StatelessWidget {
           ),
         ),
         for (final (label, status, lost) in rows)
-          Tooltip(
-            message: status?.label(strings, lost: lost) ?? '',
-            waitDuration: const Duration(milliseconds: 400),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: WeSizes.unit * 1.5,
-                vertical: WeSizes.unit / 2,
-              ),
-              child: Row(
-                children: [
-                  StatusDot(
-                    status?.color(context.colors, lost: lost) ??
-                        context.colors.muted,
-                  ),
-                  const SizedBox(width: WeSizes.unit),
-                  Expanded(
-                    child: Text(
-                      label,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodyMedium
-                          ?.copyWith(color: context.colors.text),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
+          _row(context, label, status, lost),
       ],
+    );
+  }
+
+  /// A device that is fine shows a dot; a problem adds the icon of its tone,
+  /// so color is never the only signal.
+  Widget _row(
+    BuildContext context,
+    String label,
+    DeviceStatus? status,
+    bool lost,
+  ) {
+    final strings = context.strings;
+    final colors = context.colors;
+    final tone = status?.tone(lost: lost);
+    final color = tone?.color(colors) ?? colors.muted;
+    final state = status?.label(strings, lost: lost);
+    return Semantics(
+      label: state == null ? label : '$label: $state',
+      excludeSemantics: true,
+      child: Tooltip(
+        message: state ?? '',
+        waitDuration: const Duration(milliseconds: 400),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: WeSizes.unit * 1.5,
+            vertical: WeSizes.unit / 2,
+          ),
+          child: Row(
+            children: [
+              SizedBox(
+                width: WeSizes.iconSmall,
+                child: Center(
+                  child: tone == null || tone == StatusTone.ok
+                      ? StatusDot(color)
+                      : Icon(tone.icon, size: WeSizes.iconSmall, color: color),
+                ),
+              ),
+              const SizedBox(width: WeSizes.unit / 2),
+              Expanded(
+                child: Text(
+                  label,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(color: colors.text),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 

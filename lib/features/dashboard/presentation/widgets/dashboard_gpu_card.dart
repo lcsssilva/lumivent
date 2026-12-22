@@ -26,7 +26,7 @@ class DashboardGpuCard extends StatelessWidget {
     return DashboardCard(
       title: s.gpu,
       icon: Icons.videogame_asset_outlined,
-      dimmed: gpu.stale,
+      stale: gpu.stale,
       onOpen: onOpen,
       child: gpu.loading
           ? DashboardNote(strings.dashboard.waitingFirstReading)

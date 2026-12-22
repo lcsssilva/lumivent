@@ -12,6 +12,8 @@ class SystemStringsEn extends SystemStrings {
   @override
   String get telemetry => 'Telemetry';
   @override
+  String get telemetryWaiting => 'Waiting for the first reading';
+  @override
   String get telemetryLive => 'Live';
   @override
   String get telemetryStale => 'Stale: no recent readings';

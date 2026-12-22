@@ -12,16 +12,10 @@ import 'fan_read_only_row.dart';
 /// The pump, motherboard fans, and GPU fan that were seen. Lumivent only
 /// reads them; there is no control here.
 class FanReadOnlySection extends StatelessWidget {
-  const FanReadOnlySection({
-    super.key,
-    required this.fans,
-    required this.unit,
-    this.stale = false,
-  });
+  const FanReadOnlySection({super.key, required this.fans, required this.unit});
 
   final List<ReadOnlyFanUiState> fans;
   final TemperatureUnit unit;
-  final bool stale;
 
   @override
   Widget build(BuildContext context) {
@@ -40,8 +34,7 @@ class FanReadOnlySection extends StatelessWidget {
           if (fans.isEmpty)
             NoReading(f.readOnlyEmpty)
           else
-            for (final fan in fans)
-              FanReadOnlyRow(fan: fan, unit: unit, stale: stale),
+            for (final fan in fans) FanReadOnlyRow(fan: fan, unit: unit),
         ],
       ),
     );

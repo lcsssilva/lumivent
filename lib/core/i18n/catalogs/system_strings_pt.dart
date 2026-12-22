@@ -12,6 +12,8 @@ class SystemStringsPt extends SystemStrings {
   @override
   String get telemetry => 'Telemetria';
   @override
+  String get telemetryWaiting => 'Aguardando a primeira leitura';
+  @override
   String get telemetryLive => 'Ao vivo';
   @override
   String get telemetryStale => 'Desatualizada: sem leituras recentes';

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/ui/clock_format.dart';
 import '../../../../core/i18n/app_strings_scope.dart';
 import '../../../../core/ui/lumivent_colors.dart';
 import '../../../../core/ui/we_card.dart';
@@ -41,7 +42,7 @@ class SsdSection extends StatelessWidget {
       trailing: readAt == null
           ? null
           : Text(
-              s.ssdRefreshedAt(_hms(readAt)),
+              s.ssdRefreshedAt(formatClock(readAt)),
               style: Theme.of(context).textTheme.bodySmall
                   ?.copyWith(color: context.colors.muted),
             ),
@@ -66,9 +67,3 @@ class SsdSection extends StatelessWidget {
     );
   }
 }
-
-String _hms(DateTime time) => [
-  time.hour,
-  time.minute,
-  time.second,
-].map((value) => '$value'.padLeft(2, '0')).join(':');

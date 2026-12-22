@@ -67,8 +67,8 @@ abstract class AlertsStrings {
   String get gpuLimit;
   String get ssdLimit;
   String get limitHint;
-  String get raiseLimit;
-  String get lowerLimit;
+  String raiseLimit(String limit);
+  String lowerLimit(String limit);
   String get fanAlerts;
   String get fanAlertsHint;
   String get deviceAlerts;

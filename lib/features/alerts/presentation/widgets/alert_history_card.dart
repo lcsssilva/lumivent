@@ -7,7 +7,7 @@ import '../../../../core/ui/we_sizes.dart';
 import '../../../preferences/preferences.dart' show TemperatureUnit;
 import '../../application/alert_messages.dart';
 import '../../domain/alert_record.dart';
-import '../alerts_format.dart';
+import '../../../../core/ui/clock_format.dart';
 import 'alert_tile.dart';
 
 /// Alerts that cleared since the app started. The history lives in memory

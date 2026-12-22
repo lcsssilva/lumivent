@@ -10,6 +10,10 @@ abstract class MonitoringStrings {
 
   // GPU caption and fan states.
   String get junction;
+
+  /// Sensor shown in the top bar, named in its tooltip.
+  String get cpuSource;
+  String get gpuSource;
   String get fanStoppedZeroFan;
   String get fanStoppedHot;
 

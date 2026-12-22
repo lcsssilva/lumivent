@@ -7,6 +7,7 @@ abstract class SystemStrings {
   String get dataSource;
   String get realHardware;
   String get telemetry;
+  String get telemetryWaiting;
   String get telemetryLive;
   String get telemetryStale;
   String get permissionsAndDrivers;

@@ -25,7 +25,7 @@ class DashboardCpuCard extends StatelessWidget {
     return DashboardCard(
       title: 'CPU',
       icon: Icons.memory_outlined,
-      dimmed: cpu.stale,
+      stale: cpu.stale,
       onOpen: onOpen,
       child: cpu.loading
           ? DashboardNote(strings.dashboard.waitingFirstReading)

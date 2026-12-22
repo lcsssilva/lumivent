@@ -59,7 +59,8 @@ void main() {
     await pump(tester, strings: en);
     expect(find.text(en.system.backendTitle), findsOneWidget);
     expect(find.text(en.system.realHardware), findsOneWidget);
-    expect(find.text(en.system.telemetryLive), findsOneWidget);
+    expect(find.text(en.system.telemetryWaiting), findsOneWidget);
+    expect(find.text(en.system.telemetryLive), findsNothing);
     expect(find.text(en.devices.devices), findsOneWidget);
     expect(find.text('Kingston Fury DDR5'), findsOneWidget);
     expect(find.text(en.system.permissionsAndDrivers), findsOneWidget);

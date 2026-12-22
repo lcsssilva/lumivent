@@ -29,7 +29,7 @@ class DashboardCoolingCard extends StatelessWidget {
     return DashboardCard(
       title: strings.dashboard.cooling,
       icon: Icons.air_outlined,
-      dimmed: cooling.stale,
+      stale: cooling.stale,
       onOpen: onOpen,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

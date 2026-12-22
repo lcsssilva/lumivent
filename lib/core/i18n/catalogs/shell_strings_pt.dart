@@ -22,14 +22,14 @@ class ShellStringsPt extends ShellStrings {
   String get coolingSubtitle =>
       'Curvas das fans, leitura da bomba e da fan da GPU, estado do hub';
   @override
-  String get explore => 'Explore';
+  String get explore => 'Explorar';
   @override
   String get exploreSubtitle => 'Biblioteca de efeitos';
   @override
   String get profiles => 'Perfis';
   @override
   String get profilesSubtitle =>
-      'Configurações de ventiladores e iluminação salvas, prontas para aplicar';
+      'Configurações de fans e iluminação salvas, prontas para aplicar';
   @override
   String get history => 'Histórico';
   @override
@@ -101,6 +101,15 @@ class ShellStringsPt extends ShellStrings {
   String importedBackupAt(String path) =>
       'Configuração importada e aplicada. A anterior ficou em $path.';
   @override
+  String get importConfirmTitle => 'Importar configuração?';
+  @override
+  String get importConfirmBody =>
+      'As preferências, a iluminação, as fans, os alertas e os perfis do '
+      'arquivo substituem os atuais e valem na hora. Antes, um backup da '
+      'configuração atual é salvo.';
+  @override
+  String get importConfirmAction => 'Substituir';
+  @override
   String failed(String error) => 'Falha. Detalhes técnicos: $error';
   @override
   String get invalidJson => 'O arquivo não é um JSON válido.';
@@ -142,5 +151,5 @@ class ShellStringsPt extends ShellStrings {
   @override
   String fanPortAmbiguous(int port) =>
       'Fans encontradas na porta $port do hub, mas mais de uma porta parou de '
-      'girar: confira as configurações dela em Iluminação e Fans.';
+      'girar: confira as configurações dela em Iluminação e Refrigeração.';
 }

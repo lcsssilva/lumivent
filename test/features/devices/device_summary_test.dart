@@ -44,8 +44,11 @@ void main() {
         ),
       ),
     );
-    final dot = tester.widget<StatusDot>(find.byType(StatusDot));
-    return dot.color;
+    // A device that is fine shows a dot; anything else shows the tone's icon.
+    if (find.byType(StatusDot).evaluate().isNotEmpty) {
+      return tester.widget<StatusDot>(find.byType(StatusDot)).color;
+    }
+    return tester.widget<Icon>(find.byType(Icon)).color!;
   }
 
   testWidgets('a device never found is muted, a lost one is a warning', (
@@ -75,5 +78,17 @@ void main() {
     expect(DeviceStatus.ok.tone(lost: true), StatusTone.ok);
     expect(DeviceStatus.error.tone(), StatusTone.danger);
     expect(DeviceStatus.blocked.tone(), StatusTone.warn);
+  });
+
+  testWidgets('a problem is not told by color alone', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await dotColor(tester, DeviceStatus.noPermission);
+    expect(find.byIcon(StatusTone.warn.icon), findsOneWidget);
+    expect(find.bySemanticsLabel('GPU: No permission'), findsOneWidget);
+
+    await dotColor(tester, DeviceStatus.ok);
+    expect(find.byType(Icon), findsNothing);
+    expect(find.bySemanticsLabel('GPU: Connected'), findsOneWidget);
+    semantics.dispose();
   });
 }

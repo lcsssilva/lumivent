@@ -13,7 +13,7 @@ import '../widgets/hardware_header.dart';
 import '../widgets/hardware_memory_card.dart';
 import '../widgets/hardware_not_found.dart';
 import '../widgets/hardware_outputs_card.dart';
-import '../../../../core/ui/no_reading.dart';
+import '../../../../core/ui/stale_mark.dart';
 import '../widgets/ssd_section.dart';
 
 /// One component: identity, status and capabilities, the sensor cards that
@@ -111,8 +111,7 @@ class HardwareDetailView extends StatelessWidget {
     );
   }
 
-  /// The sensor cards of the component, dimmed under a note when the values
-  /// are old.
+  /// The sensor cards of the component, under a note when the values are old.
   Widget _readings(BuildContext context, WidgetRef ref, int columns) {
     final detail = hardwareDetailViewModelProvider(slug);
     final id = ref.watch(detail.select((s) => s.component!.id));
@@ -121,28 +120,25 @@ class HardwareDetailView extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (readings.stale) ...[
-          NoReading(context.strings.monitoring.staleReadings),
+          StaleMark(context.strings.monitoring.staleReadings, showLabel: true),
           const SizedBox(height: WeSizes.unit),
         ],
-        Opacity(
-          opacity: readings.stale ? .5 : 1,
-          child: switch (id) {
-            HardwareComponentId.cpu => HardwareCpuCard(readings),
-            HardwareComponentId.gpu => HardwareGpuCard(readings),
-            HardwareComponentId.motherboard => HardwareBoardCard(
-              readings,
-              columns: columns,
-            ),
-            HardwareComponentId.memory => HardwareMemoryCard(readings),
-            HardwareComponentId.storage => SsdSection(
-              ssds: readings.ssds,
-              readAt: readings.ssdsReadAt,
-              latest: readings.history.latest,
-              unit: readings.temperatureUnit,
-            ),
-            HardwareComponentId.fanHub => HardwareFanHubCard(readings),
-          },
-        ),
+        switch (id) {
+          HardwareComponentId.cpu => HardwareCpuCard(readings),
+          HardwareComponentId.gpu => HardwareGpuCard(readings),
+          HardwareComponentId.motherboard => HardwareBoardCard(
+            readings,
+            columns: columns,
+          ),
+          HardwareComponentId.memory => HardwareMemoryCard(readings),
+          HardwareComponentId.storage => SsdSection(
+            ssds: readings.ssds,
+            readAt: readings.ssdsReadAt,
+            latest: readings.history.latest,
+            unit: readings.temperatureUnit,
+          ),
+          HardwareComponentId.fanHub => HardwareFanHubCard(readings),
+        },
       ],
     );
   }

@@ -100,6 +100,15 @@ class ShellStringsEn extends ShellStrings {
   String importedBackupAt(String path) =>
       'Configuration imported and applied. The previous one was saved as $path.';
   @override
+  String get importConfirmTitle => 'Import configuration?';
+  @override
+  String get importConfirmBody =>
+      'The preferences, lighting, fans, alerts, and profiles in the file '
+      'replace the current ones and apply at once. A backup of the current '
+      'configuration is saved first.';
+  @override
+  String get importConfirmAction => 'Replace';
+  @override
   String failed(String error) => 'Failed. Technical details: $error';
   @override
   String get invalidJson => 'The file is not valid JSON.';
@@ -141,5 +150,5 @@ class ShellStringsEn extends ShellStrings {
   @override
   String fanPortAmbiguous(int port) =>
       'Fans found on hub port $port, but more than one port went silent: '
-      'check its settings in Lighting and Fans.';
+      'check its settings in Lighting and Cooling.';
 }

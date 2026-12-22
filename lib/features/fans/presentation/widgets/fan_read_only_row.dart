@@ -8,16 +8,10 @@ import '../view_models/read_only_fan_ui_state.dart';
 
 /// One read-only fan: its name and its speed (or why there is none).
 class FanReadOnlyRow extends StatelessWidget {
-  const FanReadOnlyRow({
-    super.key,
-    required this.fan,
-    required this.unit,
-    this.stale = false,
-  });
+  const FanReadOnlyRow({super.key, required this.fan, required this.unit});
 
   final ReadOnlyFanUiState fan;
   final TemperatureUnit unit;
-  final bool stale;
 
   @override
   Widget build(BuildContext context) {
@@ -25,28 +19,25 @@ class FanReadOnlyRow extends StatelessWidget {
     final colors = context.colors;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: WeSizes.unit * .5),
-      child: Opacity(
-        opacity: stale ? .5 : 1,
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                fan.label(strings),
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.bodyMedium
-                    ?.copyWith(color: colors.muted),
-              ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              fan.label(strings),
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: colors.muted),
             ),
-            Text(
-              fan.text(strings, unit),
-              key: ValueKey('read-only-${fan.metricId}'),
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                fontWeight: FontWeight.w600,
-                color: fan.isFault ? colors.warn : colors.text,
-              ),
+          ),
+          Text(
+            fan.text(strings, unit),
+            key: ValueKey('read-only-${fan.metricId}'),
+            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+              fontWeight: FontWeight.w600,
+              color: fan.isFault ? colors.warn : colors.text,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

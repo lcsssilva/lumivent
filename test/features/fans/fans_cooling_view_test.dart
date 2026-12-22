@@ -312,7 +312,7 @@ void main() {
     expect(find.byKey(const ValueKey('group-failsafe-1')), findsNothing);
   });
 
-  testWidgets('stale readings show the note and dim only live values', (
+  testWidgets('stale readings show the note and mark them without dimming', (
     tester,
   ) async {
     await pump(
@@ -326,21 +326,18 @@ void main() {
       ],
     );
     expect(find.text(pt.monitoring.staleReadings), findsOneWidget);
-    double opacityOf(Finder of) => tester
-        .widget<Opacity>(
-          find.ancestor(of: of, matching: find.byType(Opacity)).first,
-        )
-        .opacity;
-    expect(opacityOf(find.byKey(const ValueKey('read-only-$_pump'))), .5);
-    expect(opacityOf(find.text('1.005 RPM').first), .5);
-    // Saved configuration is not dimmed.
-    final presets = find.byKey(const ValueKey('preset-standard'));
+    // The note and the tiles of the groups with a fan.
+    expect(find.byIcon(Icons.history), findsAtLeastNWidgets(2));
     expect(
-      find.ancestor(
-        of: presets,
-        matching: find.byWidgetPredicate((w) => w is Opacity && w.opacity < 1),
-      ),
-      findsNothing,
+      tester
+          .widgetList<Opacity>(
+            find.ancestor(
+              of: find.text('1.005 RPM').first,
+              matching: find.byType(Opacity),
+            ),
+          )
+          .map((o) => o.opacity),
+      everyElement(1),
     );
   });
 
@@ -389,7 +386,7 @@ void main() {
     );
     expect(find.text(pt.fans.readOnlyEmpty), findsNothing);
     expect(find.text('Bomba (CPU_FAN)'), findsOneWidget);
-    expect(find.text('2.400 rpm'), findsOneWidget);
+    expect(find.text('2.400 RPM'), findsOneWidget);
     expect(find.text(pt.fans.gpuFanLabel), findsOneWidget);
     expect(
       find.byKey(const ValueKey('read-only-${Metrics.gpuFan}')),

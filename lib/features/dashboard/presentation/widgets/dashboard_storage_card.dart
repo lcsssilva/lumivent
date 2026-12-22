@@ -28,7 +28,7 @@ class DashboardStorageCard extends StatelessWidget {
     return DashboardCard(
       title: strings.monitoring.storage,
       icon: Icons.save_outlined,
-      dimmed: storage.stale,
+      stale: storage.stale,
       onOpen: onOpen,
       child: storage.loading
           ? DashboardNote(strings.monitoring.readingSsds)

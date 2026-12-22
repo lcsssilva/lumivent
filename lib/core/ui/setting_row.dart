@@ -16,7 +16,13 @@ class SettingRow extends StatelessWidget {
   final Widget control;
 
   @override
-  Widget build(BuildContext context) => Padding(
+  Widget build(BuildContext context) {
+    // A switch has no text of its own: it is announced with its row.
+    final row = _row(context);
+    return control is Switch ? MergeSemantics(child: row) : row;
+  }
+
+  Widget _row(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(vertical: WeSizes.unit),
     child: Row(
       children: [

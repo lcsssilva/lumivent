@@ -7,7 +7,7 @@ import '../../../devices/devices.dart' show DeviceConflictBanner;
 import '../view_models/hardware_component_id.dart';
 import '../view_models/hardware_view_model.dart';
 import '../widgets/hardware_component_row.dart';
-import '../../../../core/ui/no_reading.dart';
+import '../../../../core/ui/stale_mark.dart';
 
 /// Every hardware component with its identity, status, and capabilities; a
 /// row opens the component's detail through [onOpen].
@@ -36,8 +36,9 @@ class HardwareView extends StatelessWidget {
                   ref.watch(hardwareViewModelProvider.select((s) => s.stale))
                   ? Padding(
                       padding: const EdgeInsets.only(bottom: WeSizes.unit),
-                      child: NoReading(
+                      child: StaleMark(
                         context.strings.monitoring.staleReadings,
+                        showLabel: true,
                       ),
                     )
                   : const SizedBox.shrink(),

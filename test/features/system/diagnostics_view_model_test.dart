@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumivent/features/devices/devices.dart';
 import 'package:lumivent/features/monitoring/monitoring.dart';
+import 'package:lumivent/features/system/presentation/view_models/diagnostics_ui_state.dart';
 import 'package:lumivent/features/system/presentation/view_models/diagnostics_view_model.dart';
 import 'package:lumivent/features/system/system.dart';
 
@@ -71,5 +72,20 @@ void main() {
     open();
     container.read(diagnosticsViewModelProvider.notifier).rescanDevices();
     expect(engine.sent.whereType<RescanDevices>(), hasLength(1));
+  });
+
+  test('telemetry is waiting until the first reading arrives', () async {
+    open();
+    expect(
+      container.read(diagnosticsViewModelProvider).telemetry,
+      TelemetryState.waiting,
+    );
+
+    engine.emit(SensorsUpdated(SensorSample(DateTime.now(), const {})));
+    await settle();
+    expect(
+      container.read(diagnosticsViewModelProvider).telemetry,
+      TelemetryState.live,
+    );
   });
 }
