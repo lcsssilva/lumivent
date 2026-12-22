@@ -24,6 +24,6 @@ class FanCurveLive {
   /// Last ~60 seconds as pairs (°C, RPM). Missing readings are excluded.
   final List<({double temp, double rpm})> trace;
 
-  /// Sampling stopped: the overlay is drawn dimmed.
+  /// Sampling stopped: the overlay is drawn muted.
   final bool stale;
 }

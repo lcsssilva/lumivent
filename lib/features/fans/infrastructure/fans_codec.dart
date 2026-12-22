@@ -85,9 +85,10 @@ String _normalizeName(String name, int group) {
   return trimmed == 'Grupo $group' || trimmed == 'Group $group' ? '' : trimmed;
 }
 
-/// `[[temp, percent], ...]`; `null` if the list or any point is invalid.
+/// `[[temp, percent], ...]`; `null` if the list is empty or any point is
+/// invalid.
 List<FanPoint>? _points(Object? raw) {
-  if (raw is! List) return null;
+  if (raw is! List || raw.isEmpty) return null;
   final out = <FanPoint>[];
   for (final p in raw) {
     if (p is! List || p.length != 2) return null;

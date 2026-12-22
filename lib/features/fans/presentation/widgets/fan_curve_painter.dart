@@ -56,20 +56,9 @@ class FanCurvePainter extends CustomPainter {
     tp.paint(canvas, at + Offset(dx, -tp.height / 2));
   }
 
-  /// Starts a group of live overlays; they are drawn at half opacity when
-  /// the sampling stopped. Close it with [_endLive].
-  void _beginLive(Canvas canvas, Size size) {
-    if (live.stale) {
-      canvas.saveLayer(
-        Offset.zero & size,
-        Paint()..color = const Color(0x80000000),
-      );
-    }
-  }
-
-  void _endLive(Canvas canvas) {
-    if (live.stale) canvas.restore();
-  }
+  /// Color of a live overlay: muted, not faded, when the sampling stopped, so
+  /// its text stays readable.
+  Color _live(Color color) => live.stale ? colors.muted : color;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -109,7 +98,6 @@ class FanCurvePainter extends CustomPainter {
     canvas.clipRect(r.inflate(2));
 
     // 60-second history: thin trace (temperature × RPM).
-    _beginLive(canvas, size);
     if (live.trace.length > 1) {
       final path = Path();
       for (final (i, s) in live.trace.indexed) {
@@ -119,13 +107,11 @@ class FanCurvePainter extends CustomPainter {
       canvas.drawPath(
         path,
         Paint()
-          ..color = colors.ok.withValues(alpha: .45)
+          ..color = _live(colors.ok).withValues(alpha: .45)
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1,
       );
     }
-
-    _endLive(canvas);
 
     // Effective curve (with automatic endpoints and the start/stop step).
     final phases = group.phases;
@@ -154,7 +140,6 @@ class FanCurvePainter extends CustomPainter {
     }
 
     // Current temperature.
-    _beginLive(canvas, size);
     final t = live.temp;
     if (t != null) {
       final x = plot.x(t.clamp(0, 100));
@@ -162,26 +147,22 @@ class FanCurvePainter extends CustomPainter {
         Offset(x, r.top),
         Offset(x, r.bottom),
         Paint()
-          ..color = colors.warn.withValues(alpha: .7)
+          ..color = _live(colors.warn).withValues(alpha: .7)
           ..strokeWidth = 1.5,
       );
     }
-    _endLive(canvas);
     canvas.restore();
 
-    _beginLive(canvas, size);
     if (t != null && live.tempLabel != null) {
       final x = plot.x(t.clamp(0, 100));
       _text(
         canvas,
         live.tempLabel!,
         Offset(x, r.top - 16),
-        color: colors.warn,
+        color: _live(colors.warn),
         align: TextAlign.center,
       );
     }
-
-    _endLive(canvas);
 
     // Editable points.
     for (final (i, p) in group.points.indexed) {
@@ -206,11 +187,10 @@ class FanCurvePainter extends CustomPainter {
     }
 
     // Current RPM and label.
-    _beginLive(canvas, size);
     final rpm = live.rpm;
     if (t != null && rpm != null) {
       final o = Offset(plot.x(t.clamp(0, 100)), plot.y(_pct(rpm)));
-      canvas.drawCircle(o, 5, Paint()..color = colors.ok);
+      canvas.drawCircle(o, 5, Paint()..color = _live(colors.ok));
       canvas.drawCircle(
         o,
         5,
@@ -228,7 +208,7 @@ class FanCurvePainter extends CustomPainter {
           text: label,
           style: TextStyle(
             fontFamily: 'Inter',
-            color: colors.text,
+            color: _live(colors.text),
             fontSize: 11.5,
           ),
         ),
@@ -251,7 +231,6 @@ class FanCurvePainter extends CustomPainter {
       );
       tp.paint(canvas, rect.topLeft + const Offset(8, 4));
     }
-    _endLive(canvas);
   }
 
   @override

@@ -45,12 +45,14 @@ class FanGroupConfig {
   final FanResponse response;
 
   /// Editable points for the active curve (one point at 50 °C in Fixed mode).
-  List<FanPoint> get points => switch (preset) {
-    FanPreset.custom => customPoints,
-    FanPreset.fixed => [FanPoint(50, fixedPercent)],
-    final p when p.isUser => userPoints[p] ?? FanPresets.defaults(p),
-    final p => FanPresets.defaults(p),
-  };
+  /// Never empty: an empty saved list means the factory points.
+  List<FanPoint> get points {
+    if (preset == FanPreset.fixed) return [FanPoint(50, fixedPercent)];
+    final saved = preset == FanPreset.custom
+        ? customPoints
+        : userPoints[preset];
+    return saved == null || saved.isEmpty ? FanPresets.defaults(preset) : saved;
+  }
 
   /// RPM phases interpolated by the engine loop.
   List<RpmPhase> get phases => preset == FanPreset.fixed
