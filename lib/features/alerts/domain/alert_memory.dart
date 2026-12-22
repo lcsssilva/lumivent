@@ -5,9 +5,13 @@ class AlertMemory {
   final fanGroupsTurned = <int>{};
   final devicesConnected = <String>{};
 
+  /// The fan hub took a command: from then on, silence means it was lost.
+  bool fanHubAnswered = false;
+
   void clear() {
     pumpTurned = false;
     fanGroupsTurned.clear();
     devicesConnected.clear();
+    fanHubAnswered = false;
   }
 }

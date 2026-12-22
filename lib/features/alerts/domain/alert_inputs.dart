@@ -16,6 +16,7 @@ class AlertInputs {
     this.fanGroups = const [],
     this.gpuFanStoppedHot,
     this.devices = const [],
+    this.fanHubAnswers,
   });
 
   final DateTime now;
@@ -40,4 +41,7 @@ class AlertInputs {
   /// reading.
   final bool? gpuFanStoppedHot;
   final List<DeviceAlertInput> devices;
+
+  /// The hub took the fan loop's last commands; `null` before its first cycle.
+  final bool? fanHubAnswers;
 }

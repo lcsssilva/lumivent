@@ -118,15 +118,24 @@ Map<AlertKey, AlertObservation> observeAlerts(
     ),
   );
 
+  if (inputs.fanHubAnswers == true) memory.fanHubAnswered = true;
   for (final device in inputs.devices) {
-    if (device.connected) memory.devicesConnected.add(device.id);
+    // The scan can still find a hub that the fan loop can no longer command
+    // (its worker died). Both are the same loss, so they share one alert.
+    final isHub = device.area == AlertArea.fanHub;
+    final silent =
+        isHub && memory.fanHubAnswered && inputs.fanHubAnswers == false;
+    final connected = device.connected && !silent;
+    if (device.connected || (isHub && memory.fanHubAnswered)) {
+      memory.devicesConnected.add(device.id);
+    }
     // A device that never connected in this session is not an alert: the
     // Hardware screen already shows it.
     if (!memory.devicesConnected.contains(device.id)) continue;
     add(
       AlertObservation(
         key: AlertKey(AlertKind.deviceLost, device.id),
-        condition: device.connected
+        condition: connected
             ? AlertCondition.recovered
             : AlertCondition.violating,
         area: device.area,

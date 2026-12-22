@@ -95,6 +95,7 @@ AlertInputs readAlertInputs(Ref ref, DateTime now) {
           area: _areaOf(d.kind),
         ),
     ],
+    fanHubAnswers: status?.hubOk,
   );
 }
 

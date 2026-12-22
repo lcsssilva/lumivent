@@ -214,6 +214,73 @@ void main() {
     );
   });
 
+  group('fan hub control', () {
+    DeviceSnapshot snapshot(DeviceStatus status) => DeviceSnapshot(
+      devices: [
+        DeviceInfo(
+          id: 'alv2',
+          kind: DeviceKind.fans,
+          label: DeviceLabel.alv2Fans,
+          model: 'Hub',
+          status: status,
+        ),
+      ],
+      conflicts: const [],
+      scannedAt: clock.t,
+    );
+
+    Future<void> cycle({required bool hubOk}) async {
+      engine.emit(FansStatus(const [], hubOk: hubOk));
+      await settle();
+    }
+
+    Future<void> hold({required bool hubOk}) async {
+      for (var i = 0; i < 7; i++) {
+        await cycle(hubOk: hubOk);
+        clock.advance(const Duration(seconds: 1));
+      }
+    }
+
+    test('lost and regained while the scan still finds the hub', () async {
+      start();
+      engine.emit(DevicesChanged(snapshot(DeviceStatus.ok)));
+      await hold(hubOk: true);
+      expect(active(), isEmpty);
+
+      await hold(hubOk: false);
+      final alert = active().single;
+      expect(alert.key.kind, AlertKind.deviceLost);
+      expect(alert.key.subject, 'alv2');
+      expect(alert.area, AlertArea.fanHub);
+
+      await hold(hubOk: true);
+      expect(active(), isEmpty);
+    });
+
+    test('lost and reported missing by the scan is one alert', () async {
+      start();
+      engine.emit(DevicesChanged(snapshot(DeviceStatus.ok)));
+      await hold(hubOk: true);
+
+      engine.emit(DevicesChanged(snapshot(DeviceStatus.missing)));
+      await hold(hubOk: false);
+
+      expect(active().single.key.subject, 'alv2');
+    });
+
+    test('a hub that never answered raises nothing', () async {
+      start();
+      engine.emit(DevicesChanged(snapshot(DeviceStatus.missing)));
+      await hold(hubOk: false);
+      expect(active(), isEmpty);
+
+      // Found by the scan, but it never took a command.
+      engine.emit(DevicesChanged(snapshot(DeviceStatus.error)));
+      await hold(hubOk: false);
+      expect(active(), isEmpty);
+    });
+  });
+
   test('SSD temperature falls back to the SMART composite reading', () async {
     start();
     final ssd = SsdInfo(
