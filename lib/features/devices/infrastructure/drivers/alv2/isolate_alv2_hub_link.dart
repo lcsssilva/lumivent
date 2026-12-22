@@ -22,9 +22,17 @@ import 'alv2_hub_link.dart';
 
 /// Link to the real worker isolate, spawned lazily by the constructor (the
 /// requests wait for it). Create it inside the engine isolate.
+///
+/// A worker that dies is not restarted: a new one would open the hidraw again
+/// without the state the modules already sent to the old one (motherboard sync,
+/// lighting). Every pending and later request fails, so the loops keep running
+/// and report the hub as unavailable until the app restarts.
 class IsolateAlv2HubLink implements Alv2HubLink {
-  IsolateAlv2HubLink() {
-    _port = _start();
+  /// [workerMain] is replaced in tests, which never open the device.
+  IsolateAlv2HubLink({
+    Future<void> Function(SendPort) workerMain = _hubWorkerMain,
+  }) {
+    _port = _start(workerMain);
   }
 
   final _rx = ReceivePort('lumivent-alv2-hub-replies');
@@ -34,7 +42,10 @@ class IsolateAlv2HubLink implements Alv2HubLink {
   int _next = 0;
   bool _disposed = false;
 
-  Future<SendPort?> _start() async {
+  /// The worker exited: its port accepts messages that nobody will read.
+  bool _dead = false;
+
+  Future<SendPort?> _start(Future<void> Function(SendPort) workerMain) async {
     final first = Completer<SendPort?>();
     _rx.listen((Object? m) {
       switch (m) {
@@ -44,13 +55,15 @@ class IsolateAlv2HubLink implements Alv2HubLink {
           _pending.remove(m.id)?.complete(m);
         case null:
           // The worker exited: nobody will answer what is still pending.
+          _dead = true;
+          stderr.writeln('alv2 hub: worker exited');
           if (!first.isCompleted) first.complete(null);
           _failPending();
       }
     });
     try {
       _isolate = await Isolate.spawn(
-        _hubWorkerMain,
+        workerMain,
         _rx.sendPort,
         debugName: 'lumivent-alv2-hub',
         onExit: _rx.sendPort,
@@ -70,7 +83,7 @@ class IsolateAlv2HubLink implements Alv2HubLink {
     _pending[id] = done;
     // Awaiting the same future keeps the callers' order.
     final port = await _port;
-    if (port == null || _disposed) {
+    if (port == null || _dead || _disposed) {
       _pending.remove(id);
       return Alv2HubReply.failed(id);
     }
