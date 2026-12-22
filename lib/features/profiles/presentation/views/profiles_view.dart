@@ -27,9 +27,11 @@ class ProfilesView extends ConsumerWidget {
     final ui = ref.watch(profilesViewModelProvider);
     final viewModel = ref.read(profilesViewModelProvider.notifier);
 
-    void tell(String message) => ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+    // Queued, never replacing the current one: that may be the shell's notice
+    // of a failed write.
+    void tell(String message) =>
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(message)));
 
     Future<bool> confirm(ProfileConfirmDialog dialog) async =>
         await showDialog<bool>(context: context, builder: (_) => dialog) ??
@@ -44,7 +46,8 @@ class ProfilesView extends ConsumerWidget {
         ),
       );
       if (name == null) return;
-      if (viewModel.saveCurrent(name) == null) {
+      if (viewModel.saveCurrent(name) != null) return;
+      if (await viewModel.written && context.mounted) {
         tell(strings.profiles.saved(name));
       }
     }

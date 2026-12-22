@@ -9,7 +9,7 @@
 // that is broken (not an object, no id, an invalid or repeated name, a missing
 // date, fans or lighting) is not loaded and is logged while the others
 // survive; profiles beyond the limit are not loaded; unknown keys are ignored.
-// Entries that were not loaded are written back as they were on the next save.
+// Entries that were not loaded are written back as they were on later saves.
 // A section written by a newer schema is not read, and the repository refuses
 // to save over it.
 

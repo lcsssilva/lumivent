@@ -11,8 +11,17 @@ class JsonProfilesRepository implements ProfilesRepository {
   static const section = 'profiles';
   final ConfigStore _store;
 
+  /// The entries the last [load] did not hand out. The user never saw them, so
+  /// every save writes them back, even one that a rename or a delete has made
+  /// readable since.
+  List<Object?>? _unread;
+
   @override
-  List<Profile> load() => decodeProfiles(_store.section(section));
+  List<Profile> load() {
+    final json = _store.section(section);
+    _unread = unreadProfiles(json);
+    return decodeProfiles(json);
+  }
 
   @override
   Future<void> save(List<Profile> profiles) {
@@ -22,7 +31,7 @@ class JsonProfilesRepository implements ProfilesRepository {
     }
     return _store.saveSection(
       section,
-      encodeProfiles(profiles, unread: unreadProfiles(current)),
+      encodeProfiles(profiles, unread: _unread ??= unreadProfiles(current)),
     );
   }
 }

@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/persistence/config_write_failure.dart';
+import '../../../core/persistence/newer_section_schema.dart';
 import '../../fans/fans.dart' show fansProvider;
 import '../../lighting/lighting.dart'
     show
@@ -33,6 +35,11 @@ final profilesClockProvider = Provider<DateTime Function()>(
 class ProfilesNotifier extends Notifier<List<Profile>> {
   /// Counts applications, so that only the latest one takes effect.
   int _applications = 0;
+
+  /// Whether the latest change to the profiles reached the disk. A failure is
+  /// announced by the store; a caller only needs this before saying "saved".
+  Future<bool> get written => _written;
+  Future<bool> _written = Future.value(true);
 
   @override
   List<Profile> build() => _sorted(ref.read(profilesRepositoryProvider).load());
@@ -94,18 +101,21 @@ class ProfilesNotifier extends Notifier<List<Profile>> {
   /// A profile whose installed effect was removed is applied with the default
   /// effect; the result says whether that happened, so the user can be told.
   Future<bool> apply(String id) async {
-    final profile = _find(id);
+    var profile = _find(id);
     if (profile == null) return false;
     final application = ++_applications;
-    var lighting = profile.lighting;
-    var replaced = false;
-    final slug = htmlEffectSlugOf(lighting.effectId);
+    final slug = htmlEffectSlugOf(profile.lighting.effectId);
+    var missing = false;
     // Native effects need no look-up and are applied at once.
-    if (slug != null && await _isMissing(slug)) {
-      lighting = lighting.copyWith(effectId: defaultEffectId);
-      replaced = true;
+    if (slug != null) {
+      missing = await _isMissing(slug);
+      // The profile may have changed or gone meanwhile (a fan port move).
+      profile = _find(id);
     }
-    if (application != _applications) return false;
+    if (profile == null || application != _applications) return false;
+    var lighting = profile.lighting;
+    final replaced = missing && htmlEffectSlugOf(lighting.effectId) == slug;
+    if (replaced) lighting = lighting.copyWith(effectId: defaultEffectId);
     ref.read(fansProvider.notifier).applyBehaviorOf(profile.fans);
     ref.read(lightingProvider.notifier).applyBehaviorOf(lighting);
     return replaced;
@@ -146,12 +156,24 @@ class ProfilesNotifier extends Notifier<List<Profile>> {
 
   void _set(List<Profile> profiles) {
     state = _sorted(profiles);
-    ref
+    _written = ref
         .read(profilesRepositoryProvider)
         .save(state)
-        // The store names the section and notifies the user; the cause and
-        // stack trace are logged for troubleshooting.
-        .catchError((Object e, StackTrace s) => debugPrint('$e\n$s'));
+        .then(
+          (_) => true,
+          // The store names the section and notifies the user; the cause and
+          // stack trace are logged for troubleshooting.
+          onError: (Object e, StackTrace s) {
+            debugPrint('$e\n$s');
+            // A refused save never will be written, so the list goes back to
+            // what the store holds. After other failures the store keeps the
+            // change and writes it with the next successful save.
+            if (e is ConfigWriteFailure && e.cause is NewerSectionSchema) {
+              reload();
+            }
+            return false;
+          },
+        );
   }
 
   String _newId(DateTime now) {

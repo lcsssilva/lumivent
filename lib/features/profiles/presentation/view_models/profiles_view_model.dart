@@ -37,6 +37,9 @@ class ProfilesViewModel extends Notifier<ProfilesUiState> {
   ProfileIssue? saveCurrent(String name) =>
       ref.read(profilesProvider.notifier).saveCurrent(name);
 
+  /// Whether the latest change reached the disk.
+  Future<bool> get written => ref.read(profilesProvider.notifier).written;
+
   ProfileIssue? rename(String id, String name) =>
       ref.read(profilesProvider.notifier).rename(id, name);
 

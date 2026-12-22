@@ -92,4 +92,41 @@ void main() {
     expect(saved.skip(1), [broken, 'not an object']);
     expect(repository.load().map((p) => p.name), ['Day']);
   });
+
+  group('entries unread at load', () {
+    Map<String, Object?> entry(String id, String name) => {
+      'id': id,
+      'name': name,
+      'savedAt': '2026-12-20T00:00:00.000Z',
+      'fans': <String, Object?>{},
+      'lighting': <String, Object?>{},
+    };
+    Future<void> write(List<Object?> entries) =>
+        store.saveSection('profiles', {'version': 1, 'profiles': entries});
+    Object? saved() => store.section('profiles')['profiles'];
+
+    test('survive every later save, even once they could be read', () async {
+      final duplicate = entry('a', 'Copy');
+      await write([entry('a', 'Night'), duplicate]);
+      final repository = ProfilesModule.repository(store);
+      expect(repository.load().map((p) => p.name), ['Night']);
+
+      // The profile is renamed, then deleted.
+      await repository.save([profile('Night')]);
+      await repository.save([]);
+
+      expect(saved(), [duplicate]);
+    });
+
+    test('are those of the last load, after an import', () async {
+      await write([entry('a', 'Night'), entry('a', 'Old copy')]);
+      final repository = ProfilesModule.repository(store)..load();
+
+      await write([entry('b', 'Imported')]);
+      repository.load();
+      await repository.save([]);
+
+      expect(saved(), isEmpty);
+    });
+  });
 }
