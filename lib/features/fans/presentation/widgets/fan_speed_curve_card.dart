@@ -8,11 +8,13 @@ import '../../../../core/ui/we_sizes.dart';
 import '../../../monitoring/monitoring.dart' show formatTemp;
 import '../../domain/fan_group_config.dart';
 import '../../domain/fan_curve.dart';
+import '../../domain/fan_curve_edits.dart';
 import '../../domain/fan_presets.dart';
 import '../fans_labels.dart';
 import '../view_models/fans_ui_state.dart';
 import 'fan_curve_editor.dart';
 import 'fan_curve_live.dart';
+import 'fan_fixed_speed_slider.dart';
 
 /// Card with the speed curve: preset chips, editor, and drag hint. The
 /// controls are off while [enabled] is false; the curve stays visible.
@@ -86,13 +88,29 @@ class FanSpeedCurveCard extends StatelessWidget {
             onCommit: onCurveCommit,
           ),
           const SizedBox(height: WeSizes.unit),
-          Text(
+          if (group.preset == FanPreset.fixed)
+            FanFixedSpeedSlider(
+              key: const ValueKey('fixed-speed'),
+              label: f.fixedSpeed,
+              percent: group.fixedPercent,
+              onChanged: enabled
+                  ? (v) => onCurveChanged(group.movePoint(0, percent: v))
+                  : null,
+              onChangeEnd: onCurveCommit,
+            ),
+          for (final hint in [
             group.preset == FanPreset.fixed
                 ? f.dragFixedHint
                 : f.dragHint(FanPresets.maxPoints),
-            style: Theme.of(context).textTheme.bodySmall
-                ?.copyWith(color: context.colors.muted),
-          ),
+            group.preset == FanPreset.fixed
+                ? f.fixedKeyboardHint
+                : f.curveKeyboardHint,
+          ])
+            Text(
+              hint,
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: context.colors.muted),
+            ),
         ],
       ),
     );

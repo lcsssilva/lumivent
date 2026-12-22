@@ -104,6 +104,10 @@ class LightingStringsPt extends LightingStrings {
   @override
   String previewTitle(int width, int height) => 'Prévia $width×$height';
   @override
+  String get canvasKeyboardHint =>
+      'Teclado: escolha um dispositivo, foque a prévia · setas movem '
+      '(Shift: 10) · Ctrl+setas redimensionam.';
+  @override
   String get previewNote =>
       'O que o efeito desenha; não depende dos dispositivos';
   @override

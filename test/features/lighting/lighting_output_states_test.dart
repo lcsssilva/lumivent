@@ -308,7 +308,10 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
       expect(find.byKey(const ValueKey('led-canvas')), findsOneWidget);
       expect(find.byKey(const ValueKey('effect-solid')), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('effect-spectrum')));
+      final chip = find.byKey(const ValueKey('effect-spectrum'));
+      await tester.ensureVisible(chip);
+      await tester.pump();
+      await tester.tap(chip);
       await settle(tester);
       expect(container.read(lightingProvider).effectId, 'spectrum');
     });

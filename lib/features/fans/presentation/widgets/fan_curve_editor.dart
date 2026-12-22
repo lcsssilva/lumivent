@@ -1,12 +1,12 @@
 import 'dart:math' as math;
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/i18n/app_strings_scope.dart';
 import '../../../../core/ui/lumivent_colors.dart';
-import '../../domain/fan_curve.dart';
-import '../../domain/fan_point.dart';
-import '../../domain/fan_presets.dart';
+import '../../../../core/ui/we_sizes.dart';
+import '../../domain/fan_curve_edits.dart';
 import '../../domain/fan_group_config.dart';
 import 'fan_curve_live.dart';
 import 'fan_curve_plot.dart';
@@ -19,6 +19,10 @@ part 'fan_curve_editor_state.dart';
 /// Dragging moves a point (X stays between its neighbors), double-clicking empty
 /// space adds a point, and right-clicking a point removes it. Fixed mode only
 /// allows vertical dragging of its single point.
+///
+/// From the keyboard: Tab and Shift+Tab walk the points and leave the chart at
+/// either end, arrows move the selected point (Shift: 5 units), Insert or +
+/// adds one, and Delete or Backspace removes it.
 class FanCurveEditor extends StatefulWidget {
   const FanCurveEditor({
     super.key,

@@ -13,13 +13,17 @@ class FanCurvePainter extends CustomPainter {
     this.plot,
     this.dragging,
     this.strings,
-    this.colors,
-  );
+    this.colors, {
+    this.selected,
+  });
 
   final FanGroupConfig group;
   final FanCurveLive live;
   final FanCurvePlot plot;
   final int? dragging;
+
+  /// Point the keyboard edits, `null` without keyboard focus.
+  final int? selected;
   final AppStrings strings;
   final LumiventColors colors;
 
@@ -182,7 +186,17 @@ class FanCurvePainter extends CustomPainter {
     // Editable points.
     for (final (i, p) in group.points.indexed) {
       final o = plot.toOffset(p);
-      final active = dragging == i;
+      final active = dragging == i || selected == i;
+      if (selected == i) {
+        canvas.drawCircle(
+          o,
+          11,
+          Paint()
+            ..color = colors.accent
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2,
+        );
+      }
       canvas.drawCircle(o, active ? 9 : 7, Paint()..color = colors.surface);
       canvas.drawCircle(
         o,

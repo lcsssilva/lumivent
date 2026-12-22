@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,13 +13,13 @@ import 'package:lumivent/features/lighting/application/messages/set_lighting_con
 import 'package:lumivent/features/lighting/application/messages/identify_fan_group.dart';
 import 'package:lumivent/features/lighting/application/status/light_output_status.dart';
 import 'package:lumivent/features/lighting/application/messages/lighting_status.dart';
+import 'package:lumivent/features/lighting/domain/canvas/canvas_rect_edits.dart';
 import 'package:lumivent/features/lighting/domain/canvas/led_layout.dart';
 import 'package:lumivent/features/lighting/domain/light_device.dart';
 import 'package:lumivent/features/lighting/domain/config/lighting_config.dart';
 import 'package:lumivent/features/lighting/domain/rgb.dart';
 import 'package:lumivent/features/lighting/infrastructure/alv2_fan_hardware_modes.dart';
 import 'package:lumivent/features/lighting/presentation/widgets/argb_toggle.dart';
-import 'package:lumivent/features/lighting/presentation/widgets/led_canvas.dart';
 import 'package:lumivent/features/lighting/presentation/views/lighting_view.dart';
 
 import '../../fake_engine.dart';
@@ -89,6 +90,14 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
   }
 
+  /// The library is below the canvas: scroll to the chip before tapping it.
+  Future<void> tapEffect(WidgetTester tester, String id) async {
+    final chip = find.byKey(ValueKey('effect-$id'));
+    await tester.ensureVisible(chip);
+    await tester.pump();
+    await tester.tap(chip);
+  }
+
   page('lists the devices, including the supported GPU', (tester) async {
     await pump(tester);
     // Hub port 0 has no fans by default, so it is not listed.
@@ -151,7 +160,7 @@ void main() {
 
   page('choosing an effect in the library changes effectId', (tester) async {
     await pump(tester);
-    await tester.tap(find.byKey(const ValueKey('effect-spectrum')));
+    await tapEffect(tester, 'spectrum');
     await tester.pump(const Duration(milliseconds: 100));
     expect(cfg().effectId, 'spectrum');
     // Effect controls follow the new effect.
@@ -162,7 +171,7 @@ void main() {
     tester,
   ) async {
     await pump(tester);
-    await tester.tap(find.byKey(const ValueKey('effect-scanner')));
+    await tapEffect(tester, 'scanner');
     await tester.pump(const Duration(milliseconds: 100));
     expect(cfg().effectId, 'scanner');
     expect(find.byKey(const Key('fixed-speed-notice')), findsOneWidget);
@@ -179,7 +188,7 @@ void main() {
     expect(slider.onChanged, isNull);
 
     // Rainbow wave keeps the speed control.
-    await tester.tap(find.byKey(const ValueKey('effect-rainbowWave')));
+    await tapEffect(tester, 'rainbowWave');
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.byKey(const Key('fixed-speed-notice')), findsNothing);
   });
@@ -399,6 +408,8 @@ void main() {
     await pump(tester);
     final before = cfg().device(LightDeviceId.chassis).placement;
     final canvas = find.byKey(const ValueKey('led-canvas'));
+    await tester.ensureVisible(canvas);
+    await tester.pump();
     final scale = tester.getSize(canvas).width / canvasWidth;
     final origin = tester.getTopLeft(canvas);
     final start =
@@ -412,6 +423,57 @@ void main() {
     final after = cfg().device(LightDeviceId.chassis).placement;
     expect(after.y, lessThan(before.y));
     expect(after.w, before.w);
+  });
+
+  page('wheel and trackpad over the canvas scroll the page', (tester) async {
+    await pump(tester);
+    final before = cfg().device(LightDeviceId.chassis).placement;
+    final canvas = find.byKey(const ValueKey('led-canvas'));
+    final scale = tester.getSize(canvas).width / canvasWidth;
+    Offset onDevice() =>
+        tester.getTopLeft(canvas) +
+        Offset(
+          (before.x + before.w / 2) * scale,
+          (before.y + before.h / 2) * scale,
+        );
+    await tester.ensureVisible(canvas);
+    await tester.pump();
+    // Start from the top of the page so there is room to scroll down.
+    final scroll = tester
+        .state<ScrollableState>(
+          find
+              .descendant(
+                of: find.byKey(const ValueKey('lighting-scroll')),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        )
+        .position;
+    scroll.jumpTo(0);
+    await tester.pump();
+
+    await tester.sendEventToBinding(
+      PointerScrollEvent(
+        position: tester.getCenter(canvas),
+        scrollDelta: const Offset(0, 100),
+      ),
+    );
+    await tester.pump();
+    final wheeled = scroll.pixels;
+    expect(wheeled, greaterThan(0));
+
+    final trackpad = await tester.createGesture(
+      kind: PointerDeviceKind.trackpad,
+    );
+    final at = onDevice();
+    await trackpad.panZoomStart(at);
+    for (var dy = -20.0; dy >= -100; dy -= 20) {
+      await trackpad.panZoomUpdate(at, pan: Offset(0, dy));
+    }
+    await trackpad.panZoomEnd();
+    await tester.pump(const Duration(seconds: 1));
+    expect(scroll.pixels, greaterThan(wheeled));
+    expect(cfg().device(LightDeviceId.chassis).placement, before);
   });
 
   test('resize clamps to min and to the canvas edge without throwing', () {
@@ -564,7 +626,7 @@ void main() {
     tester,
   ) async {
     await pump(tester);
-    await tester.tap(find.byKey(const ValueKey('effect-solid')));
+    await tapEffect(tester, 'solid');
     await tester.pump(const Duration(milliseconds: 100));
     expect(cfg().effectId, 'solid');
     expect(find.byKey(const ValueKey('param-color')), findsOneWidget);

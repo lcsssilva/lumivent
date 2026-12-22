@@ -3,6 +3,7 @@ import 'package:lumivent/features/preferences/preferences_infrastructure.dart'
 
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -224,5 +225,43 @@ void main() {
           .selected,
       isTrue,
     );
+  });
+
+  testWidgets('the fixed speed slider edits live and saves once', (
+    tester,
+  ) async {
+    await pump(tester);
+    expect(find.byKey(const ValueKey('fixed-speed')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('preset-fixed')));
+    await tester.pump();
+    final slider = find.byKey(const ValueKey('fixed-speed'));
+    await tester.ensureVisible(slider);
+    await tester.pump();
+    expect(find.text('50 %'), findsWidgets);
+    final saves = repo.saves;
+    final gesture = await tester.startGesture(tester.getCenter(slider));
+    await gesture.moveBy(const Offset(60, 0));
+    await gesture.moveBy(const Offset(60, 0));
+    await tester.pump();
+    expect(group1().fixedPercent, greaterThan(50));
+    expect(repo.saves, saves, reason: 'do not save while dragging');
+    await gesture.up();
+    await tester.pump();
+    expect(repo.saves, saves + 1);
+
+    final before = group1().fixedPercent;
+    Focus.of(
+      tester.element(
+        find.descendant(
+          of: slider,
+          matching: find.byType(CompositedTransformTarget),
+        ),
+      ),
+    ).requestFocus();
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pump();
+    expect(group1().fixedPercent, before + 1);
+    expect(repo.saves, saves + 2);
   });
 }

@@ -80,6 +80,19 @@ class FansStringsEn extends FansStrings {
       'Drag the points · double-click adds (max. $maxPoints) · right-click '
       'removes.';
   @override
+  String get curveKeyboardHint =>
+      'Keyboard: Tab selects a point · arrows move it (Shift: 5) · Insert or + '
+      'adds · Delete removes.';
+  @override
+  String get fixedKeyboardHint =>
+      'Keyboard: use the slider, or focus the chart and press the up and down '
+      'arrows (Shift: 5).';
+  @override
+  String get fixedSpeed => 'Fixed speed';
+  @override
+  String curvePoint(int number, int total, int temperature, int percent) =>
+      'Point $number of $total: $temperature °C, $percent %';
+  @override
   String get groupOptions => 'Group options';
   @override
   String get startStop => 'Start/Stop';

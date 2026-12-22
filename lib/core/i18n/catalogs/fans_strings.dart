@@ -45,6 +45,10 @@ abstract class FansStrings {
   String get speedCurve;
   String get dragFixedHint;
   String dragHint(int maxPoints);
+  String get curveKeyboardHint;
+  String get fixedKeyboardHint;
+  String get fixedSpeed;
+  String curvePoint(int number, int total, int temperature, int percent);
   String get groupOptions;
   String get startStop;
   String get startStopHint;

@@ -49,6 +49,7 @@ abstract class LightingStrings {
   String get importEffectsHint;
   String previewTitle(int width, int height);
   String get previewNote;
+  String get canvasKeyboardHint;
 
   // Effect panel.
   String get effect;
