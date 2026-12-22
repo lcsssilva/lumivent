@@ -54,7 +54,7 @@ void main(List<String> args) {
   try {
     stdout.writeln('barramento: ${gpu.busPath}');
     if (!gpu.init()) {
-      stderr.writeln('FAIL identificação: ${gpu.disabledReason}');
+      stderr.writeln('FAIL identification: ${gpu.disabledReason}');
       exit(1);
     }
     stdout.writeln(

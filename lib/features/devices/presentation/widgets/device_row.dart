@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/i18n/app_strings_scope.dart';
-import '../../../../core/ui/we_colors.dart';
+import '../../../../core/ui/lumivent_colors.dart';
 import '../../../../core/ui/we_sizes.dart';
 import '../../../../core/ui/status_pill.dart';
 import '../../domain/device.dart';
@@ -9,8 +9,11 @@ import '../../domain/device_info.dart';
 import '../device_status_ui.dart';
 
 class DeviceRow extends StatelessWidget {
-  const DeviceRow(this.device, {super.key});
+  const DeviceRow(this.device, {super.key, this.lost = false});
   final DeviceInfo device;
+
+  /// The device disappeared during this session.
+  final bool lost;
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +25,7 @@ class DeviceRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(_icon(d.kind), color: WeColors.muted, size: 22),
+          Icon(_icon(d.kind), color: context.colors.muted, size: 22),
           const SizedBox(width: WeSizes.unit * 2),
           Expanded(
             child: Column(
@@ -32,40 +35,45 @@ class DeviceRow extends StatelessWidget {
                   deviceName(d, strings),
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: WeSizes.tight),
                 Text(
                   d.model,
-                  style: const TextStyle(color: WeColors.muted, fontSize: 12.5),
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: context.colors.muted),
                 ),
                 if (d.detail != null)
                   SelectableText(
                     d.detail!,
-                    style: const TextStyle(
-                      color: WeColors.muted,
-                      fontSize: 12,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: context.colors.muted,
                       fontFamily: 'monospace',
                     ),
                   ),
                 if (issue != null && d.status != DeviceStatus.ok)
                   Padding(
-                    padding: const EdgeInsets.only(top: 4),
+                    padding: const EdgeInsets.only(top: WeSizes.unit / 2),
                     child: Text(
                       issue,
-                      style: TextStyle(color: d.status.color, fontSize: 12.5),
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: d.status.color(context.colors, lost: lost),
+                      ),
                     ),
                   ),
               ],
             ),
           ),
           const SizedBox(width: WeSizes.unit * 2),
-          StatusPill(label: d.status.label(strings), color: d.status.color),
+          StatusPill(
+            label: d.status.label(strings, lost: lost),
+            color: d.status.color(context.colors, lost: lost),
+          ),
         ],
       ),
     );
   }
 
   static IconData _icon(DeviceKind kind) => switch (kind) {
-    DeviceKind.fans => Icons.toys_outlined,
+    DeviceKind.fans => Icons.air_outlined,
     DeviceKind.motherboard => Icons.developer_board_outlined,
     DeviceKind.memory => Icons.memory_outlined,
     DeviceKind.gpu => Icons.videogame_asset_outlined,

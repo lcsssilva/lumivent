@@ -47,7 +47,9 @@ class NvmeSmartLog {
   /// Temperature sensors 1–8; 0 = not implemented.
   final List<int> sensorsKelvin;
 
-  double get compositeCelsius => compositeKelvin - 273.15;
+  /// `null` when the drive reports no temperature (0 K).
+  double? get compositeCelsius =>
+      compositeKelvin > 0 ? compositeKelvin - 273.15 : null;
   int get bytesRead => dataUnitsRead * dataUnitBytes;
   int get bytesWritten => dataUnitsWritten * dataUnitBytes;
 

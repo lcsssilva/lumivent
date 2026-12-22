@@ -1,11 +1,16 @@
 import 'dart:ui' show Locale;
 
+import 'catalogs/alerts_strings.dart';
 import 'catalogs/common_strings.dart';
+import 'catalogs/dashboard_strings.dart';
 import 'catalogs/devices_strings.dart';
 import 'catalogs/explore_strings.dart';
+import 'catalogs/hardware_strings.dart';
+import 'catalogs/history_strings.dart';
 import 'catalogs/fans_strings.dart';
 import 'catalogs/lighting_strings.dart';
 import 'catalogs/monitoring_strings.dart';
+import 'catalogs/profiles_strings.dart';
 import 'catalogs/settings_strings.dart';
 import 'catalogs/shell_strings.dart';
 import 'catalogs/system_strings.dart';
@@ -25,12 +30,17 @@ abstract class AppStrings {
 
   CommonStrings get common;
   ShellStrings get shell;
+  DashboardStrings get dashboard;
   SettingsStrings get settings;
   DevicesStrings get devices;
   MonitoringStrings get monitoring;
   LightingStrings get lighting;
   FansStrings get fans;
   ExploreStrings get explore;
+  HardwareStrings get hardware;
+  AlertsStrings get alerts;
+  ProfilesStrings get profiles;
+  HistoryStrings get history;
   SystemStrings get system;
 
   Locale get locale => language.locale;

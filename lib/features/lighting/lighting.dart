@@ -22,6 +22,7 @@ export 'application/messages/set_lighting_fps.dart' show SetLightingFps;
 export 'application/lighting_engine_module.dart' show LightingEngineModule;
 export 'application/messages/argb_state_changed.dart' show ArgbStateChanged;
 export 'application/messages/identify_fan_group.dart' show IdentifyFanGroup;
+export 'application/status/light_output_delivery.dart' show LightOutputDelivery;
 export 'application/status/light_output_state.dart'
     show LightOutputIssue, LightOutputState, OutputFamily;
 export 'application/status/light_output_status.dart' show LightOutputStatus;
@@ -29,6 +30,8 @@ export 'application/messages/lighting_status.dart' show LightingStatus;
 export 'application/status/loop_stats.dart' show LoopStats;
 export 'application/messages/set_argb_off.dart' show SetArgbOff;
 export 'application/messages/set_lighting_config.dart' show SetLightingConfig;
+export 'application/messages/set_html_effect_frame.dart'
+    show SetHtmlEffectFrame;
 export 'application/effects/html_effect_runner.dart'
     show HtmlEffectIssue, HtmlEffectRunner, htmlEffectRunnerProvider;
 export 'application/effects/html_effect_status.dart' show HtmlEffectStatus;
@@ -63,8 +66,7 @@ export 'domain/effects/effect_param.dart';
 export 'domain/effects/effect_values.dart';
 export 'domain/native_effects/native_effect.dart';
 export 'domain/rgb.dart';
-export 'lighting_module.dart';
 export 'presentation/widgets/argb_toggle.dart' show ArgbToggle;
 export 'presentation/lighting_labels.dart'
-    show effectIssueLabel, outputIssueLabel;
+    show deviceLabel, effectIssueLabel, outputIssueLabel;
 export 'presentation/views/lighting_view.dart' show LightingView;

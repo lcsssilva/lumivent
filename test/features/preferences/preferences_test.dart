@@ -1,3 +1,6 @@
+import 'package:lumivent/features/preferences/preferences_infrastructure.dart'
+    show PreferencesModule;
+
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -5,8 +8,6 @@ import 'package:lumivent/core/persistence/config_store.dart';
 import 'package:lumivent/features/preferences/domain/preferences.dart';
 import 'package:lumivent/features/preferences/infrastructure/preferences_codec.dart';
 import 'package:lumivent/features/preferences/infrastructure/json_preferences_repository.dart';
-import 'package:lumivent/features/preferences/preferences.dart'
-    show PreferencesModule;
 
 void main() {
   test('JSON round trip', () {
@@ -14,8 +15,22 @@ void main() {
       closeToTray: false,
       temperatureUnit: TemperatureUnit.fahrenheit,
       effectsFps: 60,
+      themeMode: AppThemeMode.light,
     );
     expect(decodePreferences(encodePreferences(p)), p);
+    expect(encodePreferences(p)['themeMode'], 'light');
+  });
+
+  test('an unknown theme follows the desktop', () {
+    expect(
+      decodePreferences({'themeMode': 'sepia'}).themeMode,
+      AppThemeMode.system,
+    );
+    expect(decodePreferences({}).themeMode, AppThemeMode.system);
+    expect(
+      decodePreferences({'themeMode': 'dark'}).themeMode,
+      AppThemeMode.dark,
+    );
   });
 
   test('missing, unknown, or wrongly typed fields use defaults', () {

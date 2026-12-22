@@ -48,6 +48,22 @@ Out of scope:
 - issues that require prior root access or local changes to the udev rules;
 - social engineering, phishing or physical attacks.
 
+## Known limitation: device access is per user
+
+The udev rules grant the supported devices to the logged-in user through
+`uaccess`. The kernel cannot restrict an I²C bus to some addresses or a hidraw
+node to some commands, so any program running in your session (not only
+Lumivent) can open the fan hub, the motherboard RGB controller, the GPU RGB
+bus, and the memory SMBus port, bypassing the safety checks that Lumivent
+applies to its own writes. On the SMBus port this includes the memory modules'
+configuration chips.
+
+This is a known, temporary limitation. A later version moves hardware access
+into a system service that runs as a dedicated unprivileged user and alone owns
+these devices; the interface will then reach the hardware only through
+validated commands. Until then, avoid running untrusted programs in the
+session that runs Lumivent.
+
 ## Good practices for users
 
 - Only install packages from the official releases, or build from source.

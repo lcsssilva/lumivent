@@ -9,7 +9,7 @@ import 'package:lumivent/features/system/domain/diagnostics/udev_rules_data.dart
 import 'package:lumivent/features/system/domain/diagnostics/board_sensors_data.dart';
 import 'package:lumivent/features/system/domain/diagnostics/nvme_helper_data.dart';
 import 'package:lumivent/features/system/domain/diagnostics/diagnostic_check.dart';
-import 'package:lumivent/features/system/presentation/widgets/diagnostics_card.dart';
+import 'package:lumivent/features/system/presentation/diagnostics_labels.dart';
 
 LightingStatus light(
   LightOutputState fans, {

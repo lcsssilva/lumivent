@@ -1,4 +1,4 @@
-/// Settings page: preferences, startup, and the diagnostics card title.
+/// Settings page: preferences and startup.
 abstract class SettingsStrings {
   const SettingsStrings();
 
@@ -10,6 +10,11 @@ abstract class SettingsStrings {
   String get keepInTrayHint;
   String get keepInTrayUnavailable;
   String get temperatureUnit;
+  String get theme;
+  String get themeHint;
+  String get themeSystem;
+  String get themeLight;
+  String get themeDark;
   String get effectsFps;
   String get effectsFpsHint;
 
@@ -18,7 +23,4 @@ abstract class SettingsStrings {
   String get startAtLogin;
   String systemdUnit(String location);
   String get staleUnit;
-
-  // Diagnostics.
-  String get permissionsAndSystem;
 }

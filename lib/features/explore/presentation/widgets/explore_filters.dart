@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/i18n/app_strings_scope.dart';
 import '../../application/effect_filter.dart';
 import 'explore_dropdown.dart';
+import '../../../../core/ui/we_sizes.dart';
 
 /// Search, support filter and metadata filters of the Explore grid.
 class ExploreFilters extends StatelessWidget {
@@ -38,7 +39,7 @@ class ExploreFilters extends StatelessWidget {
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         SizedBox(
-          width: 250,
+          width: 272,
           child: TextField(
             key: const Key('explore-search'),
             controller: controller,
@@ -46,11 +47,12 @@ class ExploreFilters extends StatelessWidget {
             decoration: InputDecoration(
               isDense: true,
               hintText: explore.searchHint,
-              prefixIcon: const Icon(Icons.search, size: 18),
+              prefixIcon: const Icon(Icons.search, size: WeSizes.iconMedium),
               suffixIcon: controller.text.isEmpty
                   ? null
                   : IconButton(
-                      icon: const Icon(Icons.close, size: 16),
+                      tooltip: explore.clearSearch,
+                      icon: const Icon(Icons.close, size: WeSizes.iconSmall),
                       onPressed: () {
                         controller.clear();
                         onQuery();

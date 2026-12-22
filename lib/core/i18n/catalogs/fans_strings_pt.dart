@@ -81,6 +81,19 @@ class FansStringsPt extends FansStrings {
       'Arraste os pontos · clique duplo adiciona (máx. $maxPoints) · botão '
       'direito remove.';
   @override
+  String get curveKeyboardHint =>
+      'Teclado: Tab seleciona um ponto · setas movem (Shift: 5) · Insert ou + '
+      'adiciona · Delete remove.';
+  @override
+  String get fixedKeyboardHint =>
+      'Teclado: use o controle deslizante, ou foque o gráfico e use as setas '
+      'para cima e para baixo (Shift: 5).';
+  @override
+  String get fixedSpeed => 'Velocidade fixa';
+  @override
+  String curvePoint(int number, int total, int temperature, int percent) =>
+      'Ponto $number de $total: $temperature °C, $percent %';
+  @override
   String get groupOptions => 'Opções do grupo';
   @override
   String get startStop => 'Start/Stop';
@@ -100,6 +113,8 @@ class FansStringsPt extends FansStrings {
   @override
   String get noTemperature => 'Sem temperatura';
   @override
+  String get noTemperatureSafeSpeed => 'Sem temperatura · velocidade segura';
+  @override
   String get hubUnavailable => 'Hub indisponível';
   @override
   String get noFan => 'sem fan';
@@ -108,9 +123,32 @@ class FansStringsPt extends FansStrings {
   @override
   String get currentRpm => 'RPM atual';
   @override
-  String get duty => 'Duty';
+  String get duty => 'Potência';
   @override
   String get target => 'Alvo';
   @override
-  String dutyAndRpm(String duty, String rpm) => 'duty $duty % · $rpm rpm';
+  String dutyAndRpm(String duty, String rpm) => 'potência $duty % · $rpm RPM';
+
+  @override
+  String hubBanner(String status) =>
+      'Hub AL V2: $status. Os controles de velocidade ficam desligados até '
+      'ele responder.';
+  @override
+  String get failsafeNotice =>
+      'Este grupo roda na velocidade segura: a fonte de temperatura parou de '
+      'responder, então a curva não está sendo seguida.';
+  @override
+  String get readOnlyTitle => 'Outras fans e bomba (somente leitura)';
+  @override
+  String get readOnlyHint =>
+      'O Lumivent só lê essas velocidades; não as controla.';
+  @override
+  String get readOnlyEmpty =>
+      'Ainda sem leitura de bomba, fan da placa-mãe ou fan da GPU.';
+  @override
+  String get gpuFanLabel => 'Fan da GPU';
+  @override
+  String get fanStopped => 'parada';
+  @override
+  String get noReading => 'sem leitura';
 }

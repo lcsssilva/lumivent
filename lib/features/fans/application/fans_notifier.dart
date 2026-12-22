@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/engine/isolate_engine.dart';
+import '../../../core/engine/engine_provider.dart';
 import '../domain/fan_group_config.dart';
 import '../domain/fans_config.dart';
 import '../domain/fans_repository.dart';
@@ -28,6 +28,11 @@ class FansNotifier extends Notifier<FansConfig> {
   void swapGroups(int a, int b) {
     if (a != b) _set(state.withGroupsSwapped(a, b));
   }
+
+  /// Applies the behavior of a saved profile ([FansConfig.withBehaviorOf]):
+  /// one engine command and one save, like any other edit.
+  void applyBehaviorOf(FansConfig profile) =>
+      _set(state.withBehaviorOf(profile));
 
   /// Reloads the saved config (after an import) and hands it to the engine.
   void reload() {

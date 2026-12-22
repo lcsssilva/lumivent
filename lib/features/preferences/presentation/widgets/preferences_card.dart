@@ -81,6 +81,32 @@ class PreferencesCard extends StatelessWidget {
           ),
           const Divider(height: 16),
           SettingRow(
+            title: s.theme,
+            subtitle: Text(s.themeHint),
+            control: SegmentedButton<AppThemeMode>(
+              key: const ValueKey('theme'),
+              showSelectedIcon: false,
+              segments: [
+                ButtonSegment(
+                  value: AppThemeMode.system,
+                  label: Text(s.themeSystem),
+                ),
+                ButtonSegment(
+                  value: AppThemeMode.light,
+                  label: Text(s.themeLight),
+                ),
+                ButtonSegment(
+                  value: AppThemeMode.dark,
+                  label: Text(s.themeDark),
+                ),
+              ],
+              selected: {prefs.themeMode},
+              onSelectionChanged: (v) =>
+                  onChanged((p) => p.copyWith(themeMode: v.first)),
+            ),
+          ),
+          const Divider(height: 16),
+          SettingRow(
             title: s.effectsFps,
             subtitle: Text(s.effectsFpsHint),
             control: SegmentedButton<int>(

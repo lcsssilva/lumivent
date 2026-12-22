@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/engine/isolate_engine.dart';
+import '../../../core/engine/engine_provider.dart';
 import '../domain/hardware_mode/fan_hardware_mode.dart';
 import '../domain/config/lighting_config.dart';
 import '../domain/config/lighting_config_repository.dart';
@@ -64,6 +64,20 @@ class LightingNotifier extends Notifier<LightingConfig> {
     _saveTimer?.cancel();
     _unsaved = next;
     _saveTimer = Timer(saveDelay, savePending);
+  }
+
+  /// Applies the behavior of a saved profile
+  /// ([LightingConfigX.withBehaviorOf]): one engine command and a save right
+  /// away. A pending debounced save is dropped first, because the applied
+  /// config replaces it.
+  void applyBehaviorOf(LightingConfig profile) {
+    final next = state.withBehaviorOf(profile);
+    _cancelPendingSave();
+    if (next != state) {
+      state = next;
+      ref.read(engineProvider).send(SetLightingConfig(next));
+    }
+    _save(state);
   }
 
   /// Reloads the saved config (after an import) and hands it to the engine.

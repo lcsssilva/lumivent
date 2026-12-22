@@ -14,6 +14,10 @@ class MonitoringStringsPt extends MonitoringStrings {
   @override
   String get junction => 'junction';
   @override
+  String get cpuSource => 'Temperatura da CPU (Tctl)';
+  @override
+  String get gpuSource => 'Temperatura junction da GPU (ponto mais quente)';
+  @override
   String get fanStoppedZeroFan => 'parado (zero-fan)';
   @override
   String get fanStoppedHot => 'parado (GPU quente!)';
@@ -42,12 +46,12 @@ class MonitoringStringsPt extends MonitoringStrings {
   @override
   String get noBoardSensors =>
       'Sem sensores da placa-mãe: o módulo it87 não está carregado (veja '
-      'Configurações).';
+      'Diagnóstico).';
   @override
   String get noFanConnectors => 'Nenhum conector com RPM.';
   @override
   String get noAlv2Reading =>
-      'Sem leitura do hub AL V2 (veja Dispositivos em Configurações).';
+      'Sem leitura do hub AL V2 (veja Dispositivos em Diagnóstico).';
   @override
   String memoryOf(String total, int percent) => 'de $total · $percent %';
   @override
@@ -59,8 +63,19 @@ class MonitoringStringsPt extends MonitoringStrings {
   String metricLabel(String id, String fallback) => switch (id) {
     'board.cpu' => 'CPU (soquete)',
     'board.fan.cpu' => 'Bomba (CPU_FAN)',
-    _ => fallback,
+    _ => _neutralBoardLabel(id) ?? fallback,
   };
+
+  // Neutral positional IDs of boards other than the verified one.
+  static String? _neutralBoardLabel(String id) {
+    final temp = _boardTempNumber.firstMatch(id)?[1];
+    if (temp != null) return 'Temperatura $temp';
+    final fan = _boardFanNumber.firstMatch(id)?[1];
+    return fan == null ? null : 'Fan $fan';
+  }
+
+  static final _boardTempNumber = RegExp(r'^board\.temp(\d+)$');
+  static final _boardFanNumber = RegExp(r'^board\.fan(\d+)$');
   @override
   String get storage => 'Armazenamento';
   @override
@@ -150,4 +165,9 @@ class MonitoringStringsPt extends MonitoringStrings {
       'o helper saiu com $code: $stderr';
   @override
   String get ssdInvalidResponse => 'resposta inválida do helper';
+  @override
+  String get invalidReading => 'inválido';
+  @override
+  String get staleReadings =>
+      'Desatualizado: os sensores pararam de atualizar, então estes valores não são atuais.';
 }

@@ -22,6 +22,8 @@ class ExploreStringsPt extends ExploreStrings {
   @override
   String get searchHint => 'Buscar por nome, autor ou tag';
   @override
+  String get clearSearch => 'Limpar busca';
+  @override
   String get filterAll => 'Todos';
   @override
   String get filterCompatible => 'Compatíveis';
@@ -40,10 +42,10 @@ class ExploreStringsPt extends ExploreStrings {
   @override
   String get noEffectsTitle => 'Nenhum efeito instalado';
   @override
-  String get noEffectsBody =>
+  String noEffectsBody(String location) =>
       'Importe um arquivo .html, uma pasta com effect.html, um ZIP ou a pasta '
       'cache de efeitos do Windows (efeitos pagos não são importados). Os '
-      'efeitos ficam em ~/.local/share/lumivent/effects.';
+      'efeitos ficam em $location.';
   @override
   String get appliedBadge => 'Aplicado';
   @override

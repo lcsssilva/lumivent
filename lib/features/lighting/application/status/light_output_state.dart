@@ -1,7 +1,8 @@
 import 'light_output_status.dart';
 
 enum LightOutputState {
-  /// Last write accepted by the device.
+  /// The output family is ready (initialized, last write accepted). Whether
+  /// the current configuration reached it is `LightOutputStatus.delivery`.
   ok,
 
   /// Device absent, no permission, or blocked by a guard.

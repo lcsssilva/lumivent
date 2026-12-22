@@ -21,6 +21,17 @@ class SettingsStringsPt extends SettingsStrings {
   @override
   String get temperatureUnit => 'Unidade de temperatura';
   @override
+  String get theme => 'Tema';
+  @override
+  String get themeHint =>
+      'Segue o sistema ou fixa uma paleta; as duas funcionam em todas as páginas.';
+  @override
+  String get themeSystem => 'Sistema';
+  @override
+  String get themeLight => 'Claro';
+  @override
+  String get themeDark => 'Escuro';
+  @override
   String get effectsFps => 'Quadros por segundo dos efeitos';
   @override
   String get effectsFpsHint =>
@@ -36,6 +47,4 @@ class SettingsStringsPt extends SettingsStrings {
   String get staleUnit =>
       'A unidade instalada aponta para outro executável. Desative e ative de '
       'novo para usar este.';
-  @override
-  String get permissionsAndSystem => 'Permissões e sistema';
 }

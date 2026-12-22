@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart' show Listenable, ValueListenable;
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/ui/we_colors.dart';
+import '../../../../core/ui/lumivent_colors.dart';
 import '../../domain/canvas/led_layout.dart';
 import '../../domain/light_device.dart';
 import '../../domain/canvas/effect_frame.dart';
@@ -18,6 +18,7 @@ class LedCanvasPainter extends CustomPainter {
     required this.config,
     required this.selected,
     required this.time,
+    required this.colors,
     this.frame,
   }) : super(repaint: Listenable.merge([time, ?frame]));
 
@@ -25,6 +26,7 @@ class LedCanvasPainter extends CustomPainter {
   final LightDeviceId? selected;
   final ValueListenable<double> time;
   final ValueListenable<EffectFrame?>? frame;
+  final LumiventColors colors;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -34,10 +36,7 @@ class LedCanvasPainter extends CustomPainter {
     final effect = nativeEffectById(config.effectId);
     final values = config.effectValuesFor();
 
-    canvas.drawRect(
-      Offset.zero & size,
-      Paint()..color = const Color(0xFF07080B),
-    );
+    canvas.drawRect(Offset.zero & size, Paint()..color = colors.canvasBg);
 
     Rgb sample(double x, double y) {
       final live = frame?.value;
@@ -95,14 +94,16 @@ class LedCanvasPainter extends CustomPainter {
         r.h * scale,
       );
       final isSel = id == selected;
-      outline.color = isSel ? WeColors.accentHover : const Color(0x55FFFFFF);
+      outline.color = isSel
+          ? colors.canvasSelection
+          : colors.canvasSelectionOutline;
       outline.strokeWidth = isSel ? 1.5 : 1;
       // The GPU rectangle is a sampling window, not a dark device body: let
       // the effect preview show through so the user sees the averaged area.
       if (id != LightDeviceId.gpu) {
         canvas.drawRRect(
           RRect.fromRectAndRadius(rect, const Radius.circular(4)),
-          Paint()..color = const Color(0x99000000),
+          Paint()..color = colors.canvasScrim,
         );
       }
       canvas.drawRRect(
@@ -121,7 +122,7 @@ class LedCanvasPainter extends CustomPainter {
       if (isSel) {
         canvas.drawRect(
           Rect.fromCenter(center: rect.bottomRight, width: 10, height: 10),
-          Paint()..color = WeColors.accentHover,
+          Paint()..color = colors.canvasSelection,
         );
       }
     }

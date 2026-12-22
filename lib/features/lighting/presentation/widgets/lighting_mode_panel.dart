@@ -7,10 +7,12 @@ import '../../domain/light_device.dart';
 import '../../domain/config/lighting_config.dart';
 import '../view_models/lighting_ui_state.dart';
 import 'board_hardware_panel.dart';
+import 'device_output_note.dart';
 import 'effect_panel.dart';
 import 'fan_hardware_panel.dart';
 import 'fixed_color_panel.dart';
 import 'gpu_hardware_panel.dart';
+import '../../../../core/ui/we_sizes.dart';
 
 class LightingModePanel extends StatelessWidget {
   const LightingModePanel({
@@ -37,6 +39,22 @@ class LightingModePanel extends StatelessWidget {
     );
     final sel = ui.selectedDevice;
     if (sel == null) return effect;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        DeviceOutputNote(
+          phase: ui.outputPhase(sel),
+          status: ui.deviceStatus(sel),
+          turnedOff: ui.isTurnedOff(sel),
+        ),
+        const SizedBox(height: WeSizes.unit),
+        _modePanel(sel, effect),
+      ],
+    );
+  }
+
+  Widget _modePanel(LightDeviceId sel, Widget effect) {
+    final config = ui.config;
     return switch (config.device(sel).mode) {
       LightMode.canvas => effect,
       LightMode.fixed => FixedColorPanel(

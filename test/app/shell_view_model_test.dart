@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lumivent/app/navigation/app_route.dart';
 import 'package:lumivent/app/shell/view_models/shell_ui_state.dart';
 import 'package:lumivent/app/shell/view_models/shell_view_model.dart';
 import 'package:lumivent/core/persistence/config_store.dart';
@@ -38,12 +37,6 @@ void main() {
   ShellViewModel viewModel() => container.read(shellViewModelProvider.notifier);
   ShellUiState ui() => container.read(shellViewModelProvider);
 
-  test('navigation changes the route', () {
-    expect(ui().route, AppRoute.monitoring);
-    viewModel().go(AppRoute.fans);
-    expect(ui().route, AppRoute.fans);
-  });
-
   test('the ARGB switch is sent to the engine and shown', () {
     expect(ui().argbOff, isFalse);
     viewModel().setArgbOff(true);
@@ -71,5 +64,43 @@ void main() {
     expect(ui().latestSensors?[Metrics.cpuTctl], 55);
     expect(ui().devices, same(snapshot));
     expect(ui().temperatureUnit, TemperatureUnit.fahrenheit);
+  });
+
+  test('active alerts count follows the alerts state', () async {
+    expect(ui().activeAlerts, 0);
+    engine.emit(
+      SensorsUpdated(
+        SensorSample.checked(DateTime(2026), {Metrics.cpuTctl: 55}),
+      ),
+    );
+    await Future<void>.delayed(Duration.zero);
+    await Future<void>.delayed(Duration.zero);
+    expect(ui().activeAlerts, 1);
+  });
+
+  test('a device that disappeared is reported as lost', () async {
+    DevicesChanged scan(DeviceStatus status) => DevicesChanged(
+      DeviceSnapshot(
+        devices: [
+          DeviceInfo(
+            id: 'gpu',
+            kind: DeviceKind.gpu,
+            label: DeviceLabel.graphicsCard,
+            model: 'GPU',
+            status: status,
+          ),
+        ],
+        conflicts: const [],
+        scannedAt: DateTime(2026),
+      ),
+    );
+    engine.emit(scan(DeviceStatus.missing));
+    await Future<void>.delayed(Duration.zero);
+    expect(ui().lostDevices, isEmpty);
+    engine.emit(scan(DeviceStatus.ok));
+    await Future<void>.delayed(Duration.zero);
+    engine.emit(scan(DeviceStatus.missing));
+    await Future<void>.delayed(Duration.zero);
+    expect(ui().lostDevices, {'gpu'});
   });
 }

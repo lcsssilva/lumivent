@@ -1,4 +1,4 @@
-/// Fans page: presets, temperature sources, response, groups, and curve editor.
+/// Cooling page (fans): presets, temperature sources, response, groups, and curve editor.
 abstract class FansStrings {
   const FansStrings();
 
@@ -45,6 +45,10 @@ abstract class FansStrings {
   String get speedCurve;
   String get dragFixedHint;
   String dragHint(int maxPoints);
+  String get curveKeyboardHint;
+  String get fixedKeyboardHint;
+  String get fixedSpeed;
+  String curvePoint(int number, int total, int temperature, int percent);
   String get groupOptions;
   String get startStop;
   String get startStopHint;
@@ -55,6 +59,7 @@ abstract class FansStrings {
   // Live values.
   String nowTemperature(String temperature);
   String get noTemperature;
+  String get noTemperatureSafeSpeed;
   String get hubUnavailable;
   String get noFan;
   String get groupName;
@@ -62,4 +67,14 @@ abstract class FansStrings {
   String get duty;
   String get target;
   String dutyAndRpm(String duty, String rpm);
+
+  // Hub, safe speed, and read-only readings.
+  String hubBanner(String status);
+  String get failsafeNotice;
+  String get readOnlyTitle;
+  String get readOnlyHint;
+  String get readOnlyEmpty;
+  String get gpuFanLabel;
+  String get fanStopped;
+  String get noReading;
 }

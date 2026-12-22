@@ -18,11 +18,9 @@ class _ExploreViewState extends ConsumerState<ExploreView>
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(
-          content: Text(message),
-          backgroundColor: error ? WeColors.danger : null,
-          duration: Duration(seconds: error ? 6 : 4),
-        ),
+        error
+            ? errorSnackBar(context, message)
+            : SnackBar(content: Text(message)),
       );
   }
 
@@ -127,21 +125,12 @@ class _ExploreViewState extends ConsumerState<ExploreView>
     final strings = context.strings;
     final ui = ref.watch(exploreViewModelProvider);
 
+    // The top bar already shows the title and subtitle of the page.
     return Padding(
-      padding: const EdgeInsets.all(WeSizes.unit * 3),
+      padding: const EdgeInsets.all(WeSizes.unit * 2),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            strings.shell.explore,
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            strings.explore.subtitle,
-            style: const TextStyle(color: WeColors.muted, fontSize: 12.5),
-          ),
-          const SizedBox(height: WeSizes.unit * 2),
           _buildToolbar(strings.explore),
           const SizedBox(height: WeSizes.unit * 2),
           _buildFilters(ui),
@@ -157,7 +146,7 @@ class _ExploreViewState extends ConsumerState<ExploreView>
       children: [
         if (isRunning)
           const Padding(
-            padding: EdgeInsets.only(right: 12),
+            padding: EdgeInsets.only(right: WeSizes.unit * 1.5),
             child: SizedBox(
               width: 18,
               height: 18,
@@ -173,19 +162,28 @@ class _ExploreViewState extends ConsumerState<ExploreView>
               OutlinedButton.icon(
                 key: const Key('import-files'),
                 onPressed: isRunning ? null : _importFiles,
-                icon: const Icon(Icons.insert_drive_file_outlined, size: 18),
+                icon: const Icon(
+                  Icons.insert_drive_file_outlined,
+                  size: WeSizes.iconMedium,
+                ),
                 label: Text(explore.importEffect),
               ),
               OutlinedButton.icon(
                 key: const Key('import-folder'),
                 onPressed: isRunning ? null : _importFolder,
-                icon: const Icon(Icons.folder_open_outlined, size: 18),
+                icon: const Icon(
+                  Icons.folder_open_outlined,
+                  size: WeSizes.iconMedium,
+                ),
                 label: Text(explore.folder),
               ),
               FilledButton.tonalIcon(
                 key: const Key('import-windows-cache'),
                 onPressed: isRunning ? null : _importWindowsCache,
-                icon: const Icon(Icons.desktop_windows_outlined, size: 18),
+                icon: const Icon(
+                  Icons.desktop_windows_outlined,
+                  size: WeSizes.iconMedium,
+                ),
                 label: Text(explore.importFromWindows),
               ),
             ],
@@ -228,9 +226,9 @@ class _ExploreViewState extends ConsumerState<ExploreView>
           children: [
             Text(
               '${context.strings.common.technicalDetails}: $error',
-              style: const TextStyle(color: WeColors.muted),
+              style: TextStyle(color: context.colors.muted),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: WeSizes.unit * 1.5),
             OutlinedButton(
               onPressed: _viewModel.retryLibrary,
               child: Text(context.strings.common.retry),
@@ -242,19 +240,26 @@ class _ExploreViewState extends ConsumerState<ExploreView>
   }
 
   Widget _buildGrid(ExploreUiState ui, ExploreStrings explore) {
-    if (ui.allEffects.isEmpty) return const ExploreEmptyState();
+    if (ui.allEffects.isEmpty) {
+      return EmptyState(
+        centered: true,
+        icon: Icons.auto_awesome_outlined,
+        title: explore.noEffectsTitle,
+        body: explore.noEffectsBody(ui.libraryLocation),
+      );
+    }
     final visibleEffects = ui.visibleEffects;
     if (visibleEffects.isEmpty) {
       return Center(
         child: Text(
           explore.noMatch,
-          style: const TextStyle(color: WeColors.muted),
+          style: TextStyle(color: context.colors.muted),
         ),
       );
     }
     return GridView.builder(
       key: const Key('explore-grid'),
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.only(bottom: WeSizes.unit),
       gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
         maxCrossAxisExtent: 268,
         mainAxisExtent: 312,

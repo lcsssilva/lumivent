@@ -1,9 +1,8 @@
 // Connects the window, system tray, and engine: closing hides to the tray, the
 // tray shows/hides the window, toggles ARGB, and shuts down the app cleanly.
 //
-// The window calls use window_manager's bridge to nativeapi (`legacy.dart`),
-// which keeps the 0.5.x API. Moving to the native API needs a testable window
-// abstraction first.
+// The window calls use window_manager's bridge to nativeapi (`legacy.dart`);
+// see `desktop_window.dart`.
 // ignore_for_file: deprecated_member_use
 import 'dart:async';
 import 'dart:io';
@@ -11,10 +10,9 @@ import 'dart:ui' show Size;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:tray_manager/tray_manager.dart' as tray;
 import 'package:window_manager/legacy.dart';
 
-import '../../core/engine/isolate_engine.dart';
+import '../../core/engine/engine_provider.dart';
 import '../../core/i18n/app_strings.dart';
 import '../../core/i18n/strings_provider.dart';
 import '../../core/persistence/config_store.dart';
@@ -22,9 +20,10 @@ import '../../core/persistence/config_write_failure.dart';
 import '../../features/lighting/lighting.dart';
 import '../../features/preferences/preferences.dart';
 import 'desktop_actions.dart';
-
-const _trayIcon = 'assets/icons/tray.png';
-const _trayIconOff = 'assets/icons/tray-off.png';
+import 'desktop_tray.dart';
+import 'desktop_window.dart';
+import 'quit_signals.dart';
+import 'status_notifier_monitor.dart';
 
 /// Flushes pending configuration writes at shutdown. A write failure that
 /// still was not recovered is logged with its technical details (cause and
@@ -47,201 +46,227 @@ bool windowIsShown({required bool visible, required bool minimized}) =>
 class DesktopIntegration with WindowListener implements DesktopActions {
   DesktopIntegration(
     this._container, {
-    Future<void> Function(bool preventClose)? setPreventClose,
-  }) : _setPreventClose = setPreventClose ?? windowManager.setPreventClose;
+    DesktopWindow? window,
+    DesktopTray? tray,
+    StatusNotifierMonitor? monitor,
+    this.quitSignals,
+    void Function(int code) exitProcess = exit,
+  }) : _window = window ?? DesktopWindow(),
+       _tray = tray ?? DesktopTray(),
+       _monitor = monitor ?? StatusNotifierMonitor(),
+       _exit = exitProcess;
+
+  /// Longest a quit may take before the process exits anyway. Well under the
+  /// stop timeout of a `systemd --user` unit, which ends in SIGKILL.
+  static const quitTimeout = Duration(seconds: 6);
+
+  /// Longest the engine step may take, leaving time to flush the configuration.
+  /// The engine itself gives up after 3 seconds.
+  static const engineStopTimeout = Duration(seconds: 4);
+
+  /// With `--minimized`, how long to wait for the panel at login.
+  static const startupTrayWait = Duration(seconds: 10);
+
+  /// How long a tray may be gone (a panel restart) before a hidden window is
+  /// shown.
+  static const trayLossGrace = Duration(seconds: 5);
 
   final ProviderContainer _container;
+  final DesktopWindow _window;
+  final DesktopTray _tray;
+  final StatusNotifierMonitor _monitor;
+  final QuitSignals? quitSignals;
+  final void Function(int code) _exit;
 
-  /// Re-enables or blocks the title bar's close button. The plugin call behind
-  /// it is native, so tests replace it and observe the close guard directly.
-  final Future<void> Function(bool preventClose) _setPreventClose;
+  bool _hasTray = false;
+  Future<void>? _quitRun;
+  StreamSubscription<bool>? _trayChanges;
 
-  // Keep references alive: native objects are released by the GC.
-  tray.TrayIcon? _tray;
-  tray.Menu? _menu;
-  tray.MenuItem? _windowItem, _argbItem, _quitItem;
-  bool _quitting = false;
+  /// Pending decision to show a hidden window that has no tray icon.
+  Timer? _reveal;
 
   @override
-  bool get trayAvailable => _tray != null;
+  bool get trayAvailable => _hasTray && _monitor.isAvailable;
 
   /// Prepares the window and system tray. With [startMinimized], the window stays
-  /// hidden (the GTK runner does not show it), unless no system tray exists.
+  /// hidden (the GTK runner does not show it), unless no system tray shows up
+  /// within [startupTrayWait].
   Future<void> init({required bool startMinimized}) async {
-    await windowManager.setMinimumSize(const Size(1040, 680));
-    await _setPreventClose(true);
-    windowManager.addListener(this);
+    await _window.setMinimumSize(const Size(1040, 680));
+    await _window.setPreventClose(true);
+    _window.addListener(this);
     // The runner shows the window on the first frame, after this point, and
     // window_manager reports only the show()/hide() calls it makes itself, so
     // the startup label comes from the flag instead of a visibility read.
-    _setUpTray(windowVisible: !startMinimized);
+    _hasTray = _tray.create(
+      strings: _strings.shell,
+      windowVisible: !startMinimized,
+      onToggleWindow: () => unawaited(toggleWindow()),
+      onToggleArgb: _toggleArgb,
+      onQuit: () => unawaited(quit()),
+    );
+    if (_hasTray) await _watchTray();
     // Rewrite the labels when the interface language changes.
     _container.listen(stringsProvider, (_, _) => _syncTrayLabels());
     _container.listen(
       lightingProvider.select((s) => s.argbOff),
-      (_, off) => _syncArgb(off),
+      (_, off) => _tray.setArgb(off, _strings.shell),
       fireImmediately: true,
     );
-    if (startMinimized && !trayAvailable) await showWindow();
+    if (startMinimized && !trayAvailable) {
+      if (_hasTray) {
+        _revealAfter(startupTrayWait);
+      } else {
+        await showWindow();
+      }
+    }
+    // Last, so that a quit never runs beside the setup above.
+    quitSignals?.listen(quit);
+  }
+
+  Future<void> _watchTray() async {
+    _trayChanges = _monitor.changes.listen(_onTrayChanged);
+    try {
+      await _monitor.start().timeout(const Duration(seconds: 2));
+    } on Object catch (error) {
+      // Treated as no tray; a later answer still arrives through the stream.
+      debugPrint('system tray check failed: $error');
+    }
+  }
+
+  void _onTrayChanged(bool available) {
+    _container.invalidate(trayAvailableProvider);
+    if (available) {
+      _reveal?.cancel();
+      _reveal = null;
+    } else {
+      _revealAfter(trayLossGrace);
+    }
+  }
+
+  /// Shows the window after [delay] if it is still hidden and has no tray.
+  void _revealAfter(Duration delay) {
+    _reveal ??= Timer(delay, () => unawaited(_revealHiddenWindow()));
+  }
+
+  Future<void> _revealHiddenWindow() async {
+    _reveal = null;
+    try {
+      // A minimized window is still reachable from the task bar.
+      if (trayAvailable || await _window.isVisible()) return;
+      await showWindow();
+    } on Object catch (error, stackTrace) {
+      debugPrint('could not show the window: $error\n$stackTrace');
+    }
   }
 
   /// Undoes [init] without quitting, when startup fails after it: the failure
   /// screen must close normally and must not show this app's tray menu.
+  /// [quitSignals] belong to the caller, which releases them last.
   Future<void> release() async {
-    windowManager.removeListener(this);
-    _tray?.setVisible(false);
-    _tray?.dispose();
-    _tray = null;
-    await _setPreventClose(false);
+    _window.removeListener(this);
+    await _stopWatchingTray();
+    _tray.dispose();
+    _hasTray = false;
+    await _window.setPreventClose(false);
+  }
+
+  Future<void> _stopWatchingTray() async {
+    _reveal?.cancel();
+    _reveal = null;
+    // Delivery stops at once; the returned future completes nothing of use.
+    unawaited(_trayChanges?.cancel());
+    _trayChanges = null;
+    await _monitor.close();
   }
 
   AppStrings get _strings => _container.read(stringsProvider);
 
-  void _setUpTray({required bool windowVisible}) {
-    try {
-      if (!tray.TrayManager.instance.isSupported()) return;
-      final icon = tray.TrayIcon.create();
-      if (icon == null) return;
-      icon.setTooltip('Lumivent');
-      icon.setContextMenuTrigger(tray.ContextMenuTrigger.rightClicked);
-      icon.addListener((e) {
-        if (e is tray.TrayIconClickedEvent) unawaited(toggleWindow());
-      });
-
-      tray.MenuItem item(
-        String label,
-        tray.MenuItemType type,
-        void Function() onClick,
-      ) {
-        final it = tray.MenuItem.createWithLabelAndType(label, type)!;
-        it.addListener((e) {
-          if (e is tray.MenuItemClickedEvent) onClick();
-        });
-        return it;
-      }
-
-      final strings = _strings.shell;
-      _windowItem = item(
-        windowVisible ? strings.hideWindow : strings.showWindow,
-        tray.MenuItemType.normal,
-        () => unawaited(toggleWindow()),
-      );
-      _argbItem = item(strings.turnOffAllArgb, tray.MenuItemType.checkbox, () {
-        final lighting = _container.read(lightingProvider.notifier);
-        lighting.setArgbOff(!_container.read(lightingProvider).argbOff);
-      });
-      _quitItem = item(
-        strings.quit,
-        tray.MenuItemType.normal,
-        () => unawaited(quit()),
-      );
-      _menu = tray.Menu.create()!
-        ..addItem(_windowItem)
-        ..addItem(_argbItem)
-        ..addSeparator()
-        ..addItem(_quitItem);
-      icon.setContextMenu(_menu);
-      icon.setVisible(true);
-      _tray = icon;
-    } on Object catch (e) {
-      // Without a system tray the app keeps running, but closing it exits.
-      debugPrint('system tray unavailable: $e');
-      _tray = null;
-    }
-  }
-
-  void _syncArgb(bool off) {
-    var changed = false;
-    final state = off
-        ? tray.MenuItemState.checked
-        : tray.MenuItemState.unchecked;
-    if (_argbItem?.state != state) {
-      _argbItem?.state = state;
-      changed = true;
-    }
-    if (_argbItem?.label != _strings.shell.turnOffAllArgb) {
-      _argbItem?.label = _strings.shell.turnOffAllArgb;
-      changed = true;
-    }
-    final image = tray.ImageAsset.fromAsset(off ? _trayIconOff : _trayIcon);
-    if (image != null) _tray?.icon = image;
-    if (changed) _refreshTrayMenu();
-  }
-
-  /// Re-publishes the menu to the tray host after an item label or state
-  /// changes. The native menu updates the item in place but announces nothing
-  /// on the exported D-Bus menu, so a host that caches the layout (Plasma)
-  /// keeps showing the previous labels.
-  void _refreshTrayMenu() {
-    final menu = _menu;
-    if (_tray == null || menu == null) return;
-    _tray!.setContextMenu(menu);
+  void _toggleArgb() {
+    final lighting = _container.read(lightingProvider.notifier);
+    lighting.setArgbOff(!_container.read(lightingProvider).argbOff);
   }
 
   Future<void> _syncWindowItem() async {
-    if (_tray == null) return;
-    final shown = await _windowIsShown();
-    final strings = _strings.shell;
-    final label = shown ? strings.hideWindow : strings.showWindow;
-    if (_windowItem?.label == label) return;
-    _windowItem?.label = label;
-    _refreshTrayMenu();
+    if (!_hasTray) return;
+    _tray.setWindowShown(await _windowIsShown(), _strings.shell);
   }
 
   /// Reads the window state for the tray: a minimized window is not on screen.
   Future<bool> _windowIsShown() async {
     return windowIsShown(
-      visible: await windowManager.isVisible(),
-      minimized: await windowManager.isMinimized(),
+      visible: await _window.isVisible(),
+      minimized: await _window.isMinimized(),
     );
   }
 
-  /// Re-applies the catalog after a language change (labels are native state).
   void _syncTrayLabels() {
-    if (_tray == null) return;
-    final strings = _strings.shell;
-    _argbItem?.label = strings.turnOffAllArgb;
-    _quitItem?.label = strings.quit;
-    _refreshTrayMenu();
+    _tray.setLabels(_strings.shell);
     unawaited(_syncWindowItem());
   }
 
   Future<void> showWindow() async {
-    await windowManager.show();
-    await windowManager.focus();
+    await _window.show();
+    await _window.focus();
   }
 
   Future<void> toggleWindow() async {
     if (await _windowIsShown()) {
-      await windowManager.hide();
+      await _window.hide();
     } else {
       await showWindow();
     }
   }
 
+  /// Shuts down in order and exits. Repeated calls (menu, window, signals)
+  /// join the first one. Signals stay watched meanwhile, so that a second one
+  /// does not kill the process halfway.
   @override
-  Future<void> quit() async {
-    if (_quitting) return;
-    _quitting = true;
-    windowManager.removeListener(this);
-    try {
-      await _container.read(engineProvider).shutdown();
-    } on Object catch (error, stackTrace) {
-      // The shutdown must continue: the tray icon, the prevent-close flag,
-      // and the window are released below.
-      debugPrint('engine shutdown failed: $error\n$stackTrace');
-    }
+  Future<void> quit() => _quitRun ??= _quit();
+
+  Future<void> _quit() async {
+    // Covers a step that never finishes. The exit code stays 0: a failure
+    // code would make the autostart unit restart the app the user stopped.
+    final deadline = Timer(quitTimeout, () {
+      debugPrint('quit did not finish in $quitTimeout; exiting');
+      _exit(0);
+    });
+    _window.removeListener(this);
+    await _step(
+      'engine shutdown',
+      () =>
+          _container.read(engineProvider).shutdown().timeout(engineStopTimeout),
+    );
     // A lighting change still inside its save debounce is written first, so
     // the flush below includes it.
-    _container.read(lightingProvider.notifier).savePending();
-    await flushPendingWrites(_container.read(configStoreProvider));
-    _tray?.setVisible(false);
-    _tray?.dispose();
-    _tray = null;
-    await _setPreventClose(false);
-    await windowManager.destroy();
-    // destroy() closes the window and GtkApplication exits; this is only a safeguard.
-    exit(0);
+    await _step(
+      'lighting save',
+      () => _container.read(lightingProvider.notifier).savePending(),
+    );
+    await _step(
+      'configuration flush',
+      () => flushPendingWrites(_container.read(configStoreProvider)),
+    );
+    await _step('tray watcher', _stopWatchingTray);
+    await _step('tray icon', () {
+      _tray.dispose();
+      _hasTray = false;
+    });
+    await _step('close guard', () => _window.setPreventClose(false));
+    await _step('window', _window.destroy);
+    deadline.cancel();
+    // destroy() closes the window and GtkApplication exits; this is only a
+    // safeguard.
+    _exit(0);
+  }
+
+  /// Runs one shutdown step; a failure is logged and the next step still runs.
+  Future<void> _step(String name, FutureOr<void> Function() run) async {
+    try {
+      await run();
+    } on Object catch (error, stackTrace) {
+      debugPrint('$name failed during quit: $error\n$stackTrace');
+    }
   }
 
   // ── WindowListener ──────────────────────────────────────────────────────
@@ -249,7 +274,7 @@ class DesktopIntegration with WindowListener implements DesktopActions {
   @override
   void onWindowClose() {
     if (_container.read(preferencesProvider).closeToTray && trayAvailable) {
-      unawaited(windowManager.hide());
+      unawaited(_window.hide());
     } else {
       unawaited(quit());
     }

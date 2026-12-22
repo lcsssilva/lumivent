@@ -4,6 +4,7 @@ import '../../domain/config/lighting_config.dart';
 import '../../domain/rgb.dart';
 import '../hardware/device_health_monitor.dart';
 import '../status/light_output_state.dart';
+import '../status/lighting_delivery_tracker.dart';
 import 'lighting_frame_compositor.dart';
 import 'lighting_frame_deduplicator.dart';
 import 'lighting_latency_model.dart';
@@ -21,6 +22,7 @@ class LightingFrameSender {
     required this.deduplicator,
     required this.latency,
     required this.health,
+    required this.delivery,
     required this.status,
     required this.now,
     required this.retryEvery,
@@ -43,6 +45,7 @@ class LightingFrameSender {
   final LightingFrameDeduplicator deduplicator;
   final LightingLatencyModel latency;
   final DeviceHealthMonitor health;
+  final LightingDeliveryTracker delivery;
   final LightingStatusReporter status;
   final DateTime Function() now;
 
@@ -79,6 +82,11 @@ class LightingFrameSender {
   /// Composes and sends the due fan groups. A frame dropped by a priority
   /// turn-off is not a driver failure.
   Future<bool> _fans(LightOutputs out, DateTime at, int epoch) async {
+    // Read before composing: a config change during the send moves the
+    // generation on, so this frame cannot mark the new config as sent.
+    final generations = {
+      for (final id in _fanIds) id: delivery.generationOf(id),
+    };
     final frame = compositor.composeFrame(
       config(),
       only: _fanIds,
@@ -86,11 +94,17 @@ class LightingFrameSender {
       family: OutputFamily.fans,
     );
     final fans = <int, List<Rgb>>{};
+    var delivered = false;
     for (final MapEntry(key: id, value: leds) in frame.entries) {
-      if (leds.isNotEmpty && deduplicator.shouldSendColors(id, leds, at)) {
+      if (leds.isEmpty) continue;
+      if (deduplicator.shouldSendColors(id, leds, at)) {
         fans[id.hubGroup!] = leds;
+      } else {
+        // The hub already shows this output.
+        delivered = delivery.accept(id, generations[id]!) || delivered;
       }
     }
+    if (delivered) status.emitSoon();
     if (fans.isEmpty) return false;
     final lane = lanes()[OutputFamily.fans]!;
     final ok = await out.sendFanFrames(fans);
@@ -101,13 +115,13 @@ class LightingFrameSender {
       lane
         ..record(took)
         ..countFrame();
+      var accepted = false;
       for (final e in fans.entries) {
-        deduplicator.recordColors(
-          LightDeviceId.forHubGroup(e.key)!,
-          e.value,
-          at,
-        );
+        final id = LightDeviceId.forHubGroup(e.key)!;
+        deduplicator.recordColors(id, e.value, at);
+        accepted = delivery.accept(id, generations[id]!) || accepted;
       }
+      if (accepted) status.emitSoon();
     } else {
       onFamilyDown(OutputFamily.fans);
     }
@@ -116,24 +130,31 @@ class LightingFrameSender {
 
   /// Chassis then board colors, each composed right before its own send.
   Future<bool> _ite(LightOutputs out, int epoch) async {
-    var sent = false;
+    var sent = false, delivered = false;
     final lane = lanes()[OutputFamily.ite]!;
     for (final id in const [LightDeviceId.chassis, LightDeviceId.motherboard]) {
       final at = now();
+      final generation = delivery.generationOf(id);
       final leds = compositor.composeDevice(
         config(),
         id: id,
         seconds: seconds(at),
         family: OutputFamily.ite,
       );
-      if (leds == null || !deduplicator.shouldSendColors(id, leds, at)) {
+      if (leds == null) continue;
+      if (!deduplicator.shouldSendColors(id, leds, at)) {
+        // The controller already shows this output.
+        delivered = delivery.accept(id, generation) || delivered;
         continue;
       }
       sent = true;
       final ok = await (id == LightDeviceId.chassis
           ? out.sendChassis(leds)
           : out.sendBoardColors(leds));
-      if (!alive(epoch)) return true;
+      if (!alive(epoch)) {
+        if (delivered) status.emitSoon();
+        return true;
+      }
       if (!ok) {
         onFamilyDown(OutputFamily.ite);
         return true;
@@ -148,7 +169,9 @@ class LightingFrameSender {
         );
       }
       deduplicator.recordColors(id, leds, at);
+      delivered = delivery.accept(id, generation) || delivered;
     }
+    if (delivered) status.emitSoon();
     if (sent) lane.countFrame();
     return sent;
   }
@@ -161,13 +184,17 @@ class LightingFrameSender {
       final at = now();
       final retryAt = health.ramRetryAt(id);
       if (retryAt != null && at.isBefore(retryAt)) continue;
+      final generation = delivery.generationOf(id);
       final leds = compositor.composeDevice(
         config(),
         id: id,
         seconds: seconds(at),
         family: OutputFamily.ram,
       );
-      if (leds == null || !deduplicator.shouldSendColors(id, leds, at)) {
+      if (leds == null) continue;
+      if (!deduplicator.shouldSendColors(id, leds, at)) {
+        // The stick already shows this output.
+        if (delivery.accept(id, generation)) status.emitSoon();
         continue;
       }
       sent = true;
@@ -179,9 +206,15 @@ class LightingFrameSender {
         lane.record(took);
         wrote = true;
         deduplicator.recordColors(id, leds, at);
-        if (health.recordRamSuccess(id)) status.emitStatus();
+        final accepted = delivery.accept(id, generation);
+        if (health.recordRamSuccess(id)) {
+          status.emitStatus();
+        } else if (accepted) {
+          status.emitSoon();
+        }
       } else {
         deduplicator.forget(id);
+        delivery.invalidate([id]);
         health.recordRamFailure(id, at.add(retryEvery));
         status.emitStatus();
       }
@@ -194,6 +227,7 @@ class LightingFrameSender {
   /// when disabled/brightness 0. Canvas colors are resent only when they
   /// change (or on the safety resend), so a static image costs one write.
   Future<bool> _gpu(LightOutputs out, DateTime at, int epoch) async {
+    final generation = delivery.generationOf(LightDeviceId.gpu);
     final cfg = config();
     final d = cfg.device(LightDeviceId.gpu);
     if (d.mode == LightMode.hardware) return false;
@@ -210,7 +244,11 @@ class LightingFrameSender {
                           latency.leadSeconds(OutputFamily.gpu, gpuFrameGap),
                     ))
               .scaled(_gpuColorScale(cfg.brightness));
-    if (!deduplicator.shouldSendGpu(color, brightness, at)) return false;
+    if (!deduplicator.shouldSendGpu(color, brightness, at)) {
+      // The GPU already shows this output.
+      if (delivery.accept(LightDeviceId.gpu, generation)) status.emitSoon();
+      return false;
+    }
 
     final lane = lanes()[OutputFamily.gpu]!;
     final ok = off
@@ -227,6 +265,7 @@ class LightingFrameSender {
       ..record(took)
       ..countFrame();
     deduplicator.recordGpu(color, brightness, at);
+    if (delivery.accept(LightDeviceId.gpu, generation)) status.emitSoon();
     return true;
   }
 

@@ -8,7 +8,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lumivent/app/we_app.dart';
 import 'package:lumivent/app/bootstrap_failure_app.dart';
 import 'package:lumivent/app/navigation/app_route.dart';
-import 'package:lumivent/app/navigation/route_notifier.dart';
+import 'package:lumivent/app/navigation/router.dart';
+import 'package:lumivent/app/shell/widgets/sidebar.dart';
+import 'package:lumivent/app/shell/widgets/sidebar_nav_item.dart';
 import 'package:lumivent/app/shell/widgets/top_bar.dart';
 import 'package:lumivent/app/ui_language_binding.dart';
 import 'package:lumivent/core/i18n/app_strings.dart';
@@ -93,14 +95,14 @@ void main() {
     );
   }
 
-  testWidgets('opens Monitoring and navigates through the sidebar', (
+  testWidgets('opens the Dashboard and navigates through the sidebar', (
     tester,
   ) async {
     await pumpApp(tester);
-    expect(find.text('Sensores da CPU, GPU, placa-mãe e SSDs'), findsOneWidget);
+    expect(find.text('O estado da máquina em um relance'), findsOneWidget);
     expect(find.text('Armazenamento'), findsOneWidget);
 
-    await tester.tap(find.text('Fans'));
+    await tester.tap(find.text('Refrigeração').first);
     await tester.pumpAndSettle();
     expect(find.byType(FansView), findsOneWidget);
 
@@ -163,7 +165,7 @@ void main() {
     );
   });
 
-  testWidgets('engine devices appear in the sidebar and Settings', (
+  testWidgets('engine devices appear in the sidebar and Diagnostics', (
     tester,
   ) async {
     await pumpApp(tester);
@@ -171,20 +173,22 @@ void main() {
 
     engine.emit(DevicesChanged(_snapshot));
     await tester.pump();
-    // Outside Monitoring, which also has a "GPU" card.
-    container.read(routeProvider.notifier).go(AppRoute.explore);
+    // Outside Hardware, which also has a "GPU" row.
+    container.read(routerProvider).go(AppRoute.explore.path);
     await tester.pumpAndSettle();
     expect(find.text('AL V2'), findsOneWidget);
     expect(find.text('RAM'), findsOneWidget);
     expect(find.text('GPU'), findsOneWidget);
 
-    container.read(routeProvider.notifier).go(AppRoute.settings);
+    container.read(routerProvider).go(AppRoute.diagnostics.path);
     await tester.pumpAndSettle();
     expect(find.text('firmware v0.4 · /dev/hidraw8'), findsOneWidget);
     expect(find.text('Sem permissão'), findsOneWidget);
     expect(find.text('Sem suporte'), findsOneWidget);
     expect(find.textContaining('OpenRGB está rodando'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Detectar novamente'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Detectar novamente'));
     expect(engine.sent.whereType<RescanDevices>(), hasLength(1));
   });
@@ -197,14 +201,20 @@ void main() {
     await pumpApp(tester);
     await tester.tap(find.byType(Switch).first);
     await tester.pump();
-    expect(find.text('ARGB desligado'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(TopBar),
+        matching: find.text('ARGB desligado'),
+      ),
+      findsOneWidget,
+    );
     expect(engine.sent.whereType<SetArgbOff>().single.off, isTrue);
     expect(container.read(lightingProvider).argbOff, isTrue);
   });
 
   testWidgets('autostart is enabled by the switch', (tester) async {
     await pumpApp(tester);
-    container.read(routeProvider.notifier).go(AppRoute.settings);
+    container.read(routerProvider).go(AppRoute.settings.path);
     await tester.pumpAndSettle();
     final sw = find.descendant(
       of: find
@@ -224,7 +234,7 @@ void main() {
     tester,
   ) async {
     await pumpApp(tester);
-    container.read(routeProvider.notifier).go(AppRoute.settings);
+    container.read(routerProvider).go(AppRoute.settings.path);
     await tester.pumpAndSettle();
     expect(find.text('Idioma'), findsOneWidget);
 
@@ -267,8 +277,8 @@ void main() {
 
     await pumpApp(tester);
     expect(container.read(preferencesProvider).language, AppLanguage.en);
-    expect(find.text(AppRoute.monitoring.subtitle(AppStrings.en)), findsOne);
-    expect(find.text(AppRoute.monitoring.label(AppStrings.pt)), findsNothing);
+    expect(find.text(AppRoute.dashboard.subtitle(AppStrings.en)), findsOne);
+    expect(find.text(AppRoute.dashboard.label(AppStrings.pt)), findsNothing);
   });
 
   test('every saved language maps to a catalog language', () {
@@ -290,7 +300,7 @@ void main() {
         engine.emit(DevicesChanged(_snapshot));
 
         for (final route in AppRoute.values) {
-          container.read(routeProvider.notifier).go(route);
+          container.read(routerProvider).go(route.path);
           await tester.pump();
           await tester.pump(const Duration(milliseconds: 500));
           expect(tester.takeException(), isNull, reason: route.name);
@@ -317,6 +327,49 @@ void main() {
     }
   }
 
+  testWidgets('the smallest window shows every destination whole', (
+    tester,
+  ) async {
+    await pumpApp(tester, size: const Size(1040, 648));
+    engine.emit(
+      DevicesChanged(
+        DeviceSnapshot(
+          devices: [
+            for (final kind in DeviceKind.values)
+              DeviceInfo(
+                id: kind.name,
+                kind: kind,
+                label: DeviceLabel.graphicsCard,
+                model: kind.name,
+                status: DeviceStatus.ok,
+              ),
+          ],
+          conflicts: const [],
+          scannedAt: DateTime(2026, 12, 21),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final sidebar = find.byType(Sidebar);
+    final pages = tester.getRect(
+      find.descendant(of: sidebar, matching: find.byType(Scrollable)).first,
+    );
+    final items = find.descendant(
+      of: sidebar,
+      matching: find.byType(SidebarNavItem),
+    );
+    expect(items, findsNWidgets(10));
+    // The last one, Settings, sits below the scrolling part.
+    for (var i = 0; i < 9; i++) {
+      expect(
+        tester.getRect(items.at(i)).bottom,
+        lessThanOrEqualTo(pages.bottom),
+      );
+    }
+    expect(tester.getRect(items.last).bottom, lessThanOrEqualTo(648));
+  });
+
   testWidgets('English catalog renders every route', (tester) async {
     container
         .read(preferencesProvider.notifier)
@@ -324,7 +377,7 @@ void main() {
     await pumpApp(tester);
 
     for (final route in AppRoute.values) {
-      container.read(routeProvider.notifier).go(route);
+      container.read(routerProvider).go(route.path);
       // Some pages animate continuously; a single frame is enough to check the
       // shell labels without waiting for the page to settle.
       await tester.pump();

@@ -17,7 +17,7 @@ enum DeviceStatus {
   noPermission,
 
   /// The required bus/driver is not active (for example, PIIX4 without
-  /// `acpi_enforce_resources=lax`).
+  /// `acpi_enforce_resources=lax`), or the engine that drives it stopped.
   unavailable,
 
   /// Found, but a safety check prevents access.
@@ -31,6 +31,23 @@ enum DeviceStatus {
 }
 
 enum DeviceKind { fans, motherboard, memory, gpu }
+
+/// An operation the driver of a device really performs. Detection lists what
+/// the driver can do; whether it is usable now depends on [DeviceStatus] (see
+/// `DeviceInfo.supports`).
+enum DeviceCapability {
+  /// Reads the fan speed (RPM).
+  fanSpeedRead,
+
+  /// Sets the fan duty.
+  fanControl,
+
+  /// Streams per-LED colors (software effects).
+  lighting,
+
+  /// Runs a firmware-side effect without the app streaming frames.
+  hardwareEffects,
+}
 
 /// Generic device name. Hardware models and user-chosen names stay as data.
 enum DeviceLabel {

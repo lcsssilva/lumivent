@@ -1,10 +1,22 @@
+import 'package:lumivent/features/alerts/alerts.dart';
+import 'package:lumivent/features/alerts/alerts_infrastructure.dart'
+    show AlertsModule;
+import 'package:lumivent/features/preferences/preferences_infrastructure.dart'
+    show PreferencesModule;
+import 'package:lumivent/features/lighting/lighting_infrastructure.dart'
+    show LightingModule;
+import 'package:lumivent/features/fans/fans_infrastructure.dart'
+    show FansModule;
+import 'package:lumivent/features/profiles/profiles_infrastructure.dart'
+    show ProfilesModule;
+
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumivent/app/config_transfer.dart';
-import 'package:lumivent/core/engine/isolate_engine.dart';
+import 'package:lumivent/core/engine/engine_provider.dart';
 import 'package:lumivent/core/i18n/app_strings.dart';
 import 'package:lumivent/core/persistence/config_store.dart';
 import 'package:lumivent/features/fans/fans.dart';
@@ -12,6 +24,7 @@ import 'package:lumivent/features/lighting/infrastructure/lighting_codec.dart';
 import 'package:lumivent/features/lighting/lighting.dart';
 import 'package:lumivent/features/preferences/infrastructure/preferences_codec.dart';
 import 'package:lumivent/features/preferences/preferences.dart';
+import 'package:lumivent/features/profiles/profiles.dart';
 
 import '../fake_engine.dart';
 
@@ -28,14 +41,16 @@ void main() {
     await a.saveSection('preferences', {'effectsFps': 15});
     await a.saveSection('lighting', {'argbOff': true});
     await a.saveSection('fans', {'groups': []});
+    await a.saveSection('alerts', {'enabled': false});
 
     final b = await store('b');
     await b.saveSection('lighting', {'argbOff': false});
     final imported = await importConfig(b, exportConfig(a));
 
-    expect(imported, ['preferences', 'lighting', 'fans']);
+    expect(imported, ['preferences', 'lighting', 'fans', 'alerts']);
     expect(b.section('lighting'), {'argbOff': true});
     expect(b.section('preferences'), {'effectsFps': 15});
+    expect(b.section('alerts'), {'enabled': false});
     final onDisk = jsonDecode(b.file.readAsStringSync());
     expect(onDisk['lighting'], {'argbOff': true});
     // The previous file is kept next to it.
@@ -57,6 +72,7 @@ void main() {
           ...PreferencesModule.overrides(s),
           ...LightingModule.overrides(s),
           ...FansModule.overrides(s),
+          ...AlertsModule.overrides(s),
         ],
       );
       addTearDown(container.dispose);
@@ -70,13 +86,19 @@ void main() {
         'lighting',
         encodeLightingConfig(LightingConfig(argbOff: true)),
       );
+      await exported.saveSection('alerts', {
+        'enabled': false,
+        'cpu': {'enabled': true, 'celsius': 80},
+      });
 
       final transfer = container.read(configTransferProvider);
       final sections = await transfer.importText(exportConfig(exported));
 
-      expect(sections, ['preferences', 'lighting']);
+      expect(sections, ['preferences', 'lighting', 'alerts']);
       expect(container.read(preferencesProvider).effectsFps, 15);
       expect(container.read(lightingProvider).argbOff, isTrue);
+      expect(container.read(alertsProvider).config.enabled, isFalse);
+      expect(container.read(alertsProvider).config.cpu.celsius, 80);
       expect(
         engine.sent.whereType<SetLightingConfig>().last.config.argbOff,
         isTrue,
@@ -115,8 +137,78 @@ void main() {
     );
     rejects(
       jsonEncode({'version': 1, 'lighting': 'x'}),
-      'O arquivo não tem preferências, iluminação nem fans.',
+      'O arquivo não tem preferências, iluminação, fans, alertas nem perfis.',
     );
+  });
+
+  test('profiles travel with the export and old files still import', () async {
+    final a = await store('a');
+    await a.saveSection('profiles', {
+      'version': 1,
+      'profiles': [
+        {
+          'id': 'p1',
+          'name': 'Night',
+          'savedAt': '2026-12-20T10:00:00.000Z',
+          'fans': {'groups': []},
+          'lighting': {'brightness': .2},
+        },
+      ],
+    });
+    final b = await store('b');
+
+    expect(await importConfig(b, exportConfig(a)), ['profiles']);
+    expect(b.section('profiles')['profiles'], hasLength(1));
+    expect(transferableSections, contains('profiles'));
+
+    // A file from before profiles existed still imports.
+    final c = await store('c');
+    await c.saveSection('profiles', {'profiles': []});
+    expect(await importConfig(c, jsonEncode({'version': 1, 'alerts': {}})), [
+      'alerts',
+    ]);
+    expect(c.section('profiles'), {'profiles': []});
+  });
+
+  test('importing profiles reloads them', () async {
+    final s = await store('live');
+    final container = ProviderContainer(
+      overrides: [
+        engineProvider.overrideWithValue(FakeEngine()),
+        configStoreProvider.overrideWithValue(s),
+        ...PreferencesModule.overrides(s),
+        ...LightingModule.overrides(s),
+        ...FansModule.overrides(s),
+        ...AlertsModule.overrides(s),
+        ...ProfilesModule.overrides(s),
+      ],
+    );
+    addTearDown(container.dispose);
+    expect(container.read(profilesProvider), isEmpty);
+
+    final names = await container
+        .read(configTransferProvider)
+        .importText(
+          jsonEncode({
+            'version': 1,
+            'profiles': {
+              'version': 1,
+              'profiles': [
+                {
+                  'id': 'p1',
+                  'name': 'Night',
+                  'savedAt': '2026-12-20T10:00:00.000Z',
+                  'fans': {'groups': []},
+                  'lighting': {},
+                },
+                {'id': 'broken'},
+              ],
+            },
+          }),
+        );
+
+    expect(names, ['profiles']);
+    expect(container.read(profilesProvider).map((p) => p.name), ['Night']);
   });
 
   test('reload applies the imported config and resends it', () async {

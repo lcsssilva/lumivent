@@ -24,7 +24,7 @@ void main() {
     await tester.pumpWidget(
       withPortuguese(
         MaterialApp(
-          theme: buildTheme(),
+          theme: buildTheme(Brightness.dark),
           home: Scaffold(
             body: ColorPicker(
               color: const Rgb(255, 0, 0),
@@ -61,7 +61,7 @@ void main() {
     await tester.pumpWidget(
       withPortuguese(
         MaterialApp(
-          theme: buildTheme(),
+          theme: buildTheme(Brightness.dark),
           home: Builder(
             builder: (ctx) => Scaffold(
               body: ElevatedButton(

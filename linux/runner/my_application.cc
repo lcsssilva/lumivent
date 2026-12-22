@@ -7,9 +7,9 @@
 struct _MyApplication {
   GtkApplication parent_instance;
   char** dart_entrypoint_arguments;
-  // Janela principal; um segundo "activate" (outra instância) só a traz à frente.
+  // Main window; a second "activate" (another instance) only brings it forward.
   GtkWindow* window;
-  // --minimized: o app sobe só na bandeja e o Dart mostra a janela depois.
+  // --minimized: the app starts only in the tray and Dart shows the window later.
   gboolean start_hidden;
 };
 
@@ -58,8 +58,8 @@ static void my_application_activate(GApplication* application) {
   g_object_add_weak_pointer(G_OBJECT(window),
                             reinterpret_cast<gpointer*>(&self->window));
 
-  // Header bar (decoração do GTK) só no GNOME. No KDE, sem header bar, o GTK
-  // usa a decoração do próprio KWin (X11 e Wayland).
+  // Header bar (GTK decoration) only on GNOME. On KDE, without a header bar, GTK
+  // uses KWin's own decoration (X11 and Wayland).
   const gchar* desktop = g_getenv("XDG_CURRENT_DESKTOP");
   gboolean use_header_bar =
       desktop != nullptr && g_strstr_len(desktop, -1, "GNOME") != nullptr;
@@ -126,9 +126,9 @@ static gboolean my_application_local_command_line(GApplication* application,
     return TRUE;
   }
 
-  // Instância única: se o app já está rodando, esta vira "remota". Sem
-  // --minimized ela pede para a primeira mostrar a janela; com --minimized
-  // (autostart) não há nada a fazer.
+  // Single instance: if the app is already running, this one becomes "remote".
+  // Without --minimized it asks the first one to show the window; with
+  // --minimized (autostart) there is nothing to do.
   if (!g_application_get_is_remote(application) || !self->start_hidden) {
     g_application_activate(application);
   }

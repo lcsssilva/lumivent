@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../devices/devices.dart'
+    show DeviceKind, devicesProvider, lostDevicesProvider;
 import '../../../monitoring/monitoring.dart';
 import '../../../preferences/preferences.dart';
 import '../../application/fans_notifier.dart';
@@ -26,7 +28,19 @@ class FansViewModel extends Notifier<FansUiState> {
       preferencesProvider.select((p) => p.temperatureUnit),
     ),
     selectedGroup: _selectedGroup,
+    hubDevice: ref.watch(
+      devicesProvider.select((s) => s?.ofKind(DeviceKind.fans).firstOrNull),
+    ),
+    hubLost: _hubLost(),
+    stale: ref.watch(sensorsStaleProvider),
   );
+
+  bool _hubLost() {
+    final hub = ref.watch(
+      devicesProvider.select((s) => s?.ofKind(DeviceKind.fans).firstOrNull),
+    );
+    return hub != null && ref.watch(lostDevicesProvider).contains(hub.id);
+  }
 
   FansNotifier get _fans => ref.read(fansProvider.notifier);
 

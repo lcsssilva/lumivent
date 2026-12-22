@@ -6,23 +6,27 @@ import '../../../core/engine/engine_event.dart';
 import '../../../core/engine/engine_module.dart';
 import '../domain/sensor_sample.dart';
 import '../domain/sensor_history.dart';
+import '../domain/sensor_trend.dart';
 import '../domain/sensor_source.dart';
 import '../domain/ssd_reader.dart';
 import 'messages/request_sensor_history.dart';
+import 'messages/request_sensor_trend.dart';
 import 'messages/sensors_updated.dart';
 import 'messages/sensor_history_replay.dart';
+import 'messages/sensor_trend_replay.dart';
 import 'messages/ssds_updated.dart';
 
 /// Monitoring module part that runs in the engine: reads sensors every [period]
-/// and stores 5 minutes of history (so the chart is populated when opened),
-/// and reads SSD SMART data independently: every [ssdPeriod], or every
+/// and stores 5 minutes of history (so the chart is populated when opened) and
+/// a reduced one-hour trend (min, average, max per 10 s) for the History
+/// screen. It also reads SSD SMART data independently: every [ssdPeriod], or every
 /// [ssdRetry] while an SSD lacks SMART data (a newly installed helper appears
 /// without restarting the app).
 class MonitoringEngineModule implements EngineModule {
   MonitoringEngineModule(
     this._openSources,
     this._openSsds, {
-    this.period = const Duration(seconds: 1),
+    this.period = sensorSamplePeriod,
     this.ssdPeriod = const Duration(seconds: 60),
     this.ssdRetry = const Duration(seconds: 10),
   });
@@ -39,6 +43,7 @@ class MonitoringEngineModule implements EngineModule {
   late final SsdReader _ssds;
   late void Function(EngineEvent) _emit;
   var _history = const SensorHistory();
+  var _trend = const SensorTrend();
   Timer? _sampleTimer;
   Timer? _ssdTimer;
   final _errors = <int, String>{};
@@ -64,6 +69,8 @@ class MonitoringEngineModule implements EngineModule {
     switch (command) {
       case RequestSensorHistory():
         _emit(SensorHistoryReplay(_history.samples));
+      case RequestSensorTrend():
+        _emit(SensorTrendReplay(_trend));
       default:
         return false;
     }
@@ -84,9 +91,10 @@ class MonitoringEngineModule implements EngineModule {
         _errors[i] = '$e';
       }
     }
-    final sample = SensorSample(DateTime.now(), values);
+    final sample = SensorSample.checked(DateTime.now(), values);
     _latest = sample;
     _history = _history.added(sample);
+    _trend = _trend.added(sample);
     _emit(SensorsUpdated(sample));
   }
 

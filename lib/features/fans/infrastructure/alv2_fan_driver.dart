@@ -1,4 +1,4 @@
-import '../../devices/devices.dart' show Alv2HubProxy;
+import '../../devices/devices_infrastructure.dart' show Alv2HubProxy;
 import '../domain/fan_group.dart';
 import '../domain/fan_driver.dart';
 

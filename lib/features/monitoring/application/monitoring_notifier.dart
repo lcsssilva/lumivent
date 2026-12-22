@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/engine/isolate_engine.dart';
-import '../domain/sensor_history.dart';
+import '../../../core/engine/engine_provider.dart';
 import 'messages/request_sensor_history.dart';
 import 'messages/sensors_updated.dart';
 import 'messages/sensor_history_replay.dart';
@@ -18,12 +17,7 @@ class MonitoringNotifier extends Notifier<MonitoringState> {
         case SensorsUpdated(:final sample):
           state = state.copyWith(history: state.history.added(sample));
         case SensorHistoryReplay(:final samples):
-          state = state.copyWith(
-            history: SensorHistory.from(
-              samples,
-              capacity: state.history.capacity,
-            ),
-          );
+          state = state.copyWith(history: state.history.replayed(samples));
         case SsdsUpdated(:final ssds, :final readAt):
           state = state.copyWith(ssds: ssds, ssdsReadAt: readAt);
       }

@@ -5,6 +5,47 @@ All notable changes to Lumivent are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Dashboard page, opened first, with cards for CPU, GPU, memory, storage, cooling, lighting and alerts.
+- Hardware page with every component, its sensors and device status, and a details page for each.
+- History page with the minimum, average and maximum of each sensor over 5 min, 15 min or 1 h.
+- Profiles page to save fan curves and lighting settings under a name and apply them in one step.
+- Alerts page for temperatures, stopped fans, SSD health and lost devices, with desktop notifications.
+- Diagnostics page, with a report that can be copied.
+- Light, dark and system theme, chosen in Settings → Preferences → Theme.
+- Keyboard shortcuts: Ctrl+1 to Ctrl+9 open the first nine pages, Ctrl+, opens Settings, and Alt+Left goes back from a detail page.
+- Keyboard editing of the fan curve, the Fixed speed slider and the LED canvas.
+- Simulated mode (`LUMIVENT_BACKEND=fake`) to try the interface on simulated data, with its own configuration folder.
+
+### Changed
+
+- The Monitoring page is now Hardware, and the Fans page is now Cooling, which also shows the hub state and the pump and GPU fan readings.
+- Diagnostics has its own page instead of a section of Settings.
+- Export and import of the configuration include profiles, and an import asks for confirmation before it replaces anything.
+- Text and status colors have more contrast, and old readings are marked with an icon instead of being faded.
+- The LED canvas on the Lighting page is much larger in small windows, where the page scrolls.
+
+### Fixed
+
+- A fan group whose temperature source stops answering for more than 5 seconds
+  now runs at a safe speed (the Standard curve at 70 °C, never slower than it
+  already turns) until the reading returns, instead of keeping its last speed
+  indefinitely. The group header shows "No temperature · safe speed".
+- Quitting Lumivent no longer stops a fan group: each group keeps the speed its curve gives at the last temperature, never below the Quiet curve, even with Start/Stop on.
+- A fan group stopped on purpose (Start/Stop), or one that has not been sent a speed yet, no longer raises a "Fan group stopped" alert.
+- SIGTERM and SIGINT quit Lumivent in the same ordered way as the Quit menu item.
+- An unreadable `config.json` is kept as `config.json.bad`, and Lumivent starts with defaults and says where the file went, instead of failing or resetting silently.
+- A profile whose effect was removed applies the default effect.
+- A stopped hardware engine is reported in the interface.
+- Diagnostics checks run off the interface frame, so the window stays responsive while they run.
+- Keyboard focus is visible on buttons, chips, switches, cards, the fan curve and the LED canvas.
+- Profiles written by a newer version of Lumivent are left untouched instead of being overwritten.
+- A fan that stopped stays listed instead of disappearing after five minutes.
+- In the smallest window every page stays in the sidebar; the device summary scrolls first.
+
 ## [1.2.1] — 2026-12-09
 
 ### Fixed

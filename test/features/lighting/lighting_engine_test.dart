@@ -772,7 +772,7 @@ void main() {
     final gpu = rig.statuses.last.devices[LightDeviceId.gpu]!;
     expect(gpu.state, LightOutputState.unavailable);
     expect(gpu.issue, LightOutputIssue.gpu);
-    expect(gpu.args, ['GPU de teste indisponível']);
+    expect(gpu.args, ['test GPU unavailable']);
     // Only the fps and the loop stats change while everything is fine: at
     // most one per second.
     expect(rig.statuses.length, lessThanOrEqualTo(8));

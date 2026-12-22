@@ -1,8 +1,11 @@
+import 'package:lumivent/features/preferences/preferences_infrastructure.dart'
+    show PreferencesModule;
+
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lumivent/core/engine/isolate_engine.dart';
+import 'package:lumivent/core/engine/engine_provider.dart';
 import 'package:lumivent/core/persistence/config_store.dart';
 import 'package:lumivent/features/fans/fans.dart';
 import 'package:lumivent/features/fans/presentation/view_models/fans_ui_state.dart';
@@ -35,6 +38,29 @@ void main() {
         _ui(reading: {Metrics.alv2Rpm(2): 900}, selectedGroup: 0).selectedIndex,
         0,
       );
+    });
+
+    test('a fan stopped for longer than the history stays listed', () {
+      var history = const SensorHistory().added(
+        SensorSample(DateTime(2026), {Metrics.alv2Rpm(2): 900}),
+      );
+      for (var i = 0; i < 400; i++) {
+        history = history.added(
+          SensorSample(DateTime(2026), {
+            Metrics.alv2Rpm(2): 0,
+            Metrics.alv2Rpm(3): 0,
+          }),
+        );
+      }
+      final ui = FansUiState(
+        config: FansConfig.defaults(),
+        history: history,
+        status: null,
+        temperatureUnit: TemperatureUnit.celsius,
+      );
+      expect(ui.groupsWithFan, [false, false, true, false]);
+      expect(ui.groupRpm(2), 0);
+      expect(ui.selectedIndex, 2);
     });
 
     test('shows the raw temperature only when it differs by .5 °C', () {

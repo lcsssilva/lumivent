@@ -254,9 +254,70 @@ void main() {
       expect(cfg.exitDuty(47), greaterThan(grupo().exitDuty(47)));
     });
 
-    test('exitDuty keeps Fixed mode at its percentage', () {
-      final cfg = grupo(preset: FanPreset.fixed, fixedPercent: 30);
+    test('exitDuty keeps Fixed mode above the Quiet curve', () {
+      final cfg = grupo(preset: FanPreset.fixed, fixedPercent: 90);
       expect(cfg.exitDuty(80), cfg.duty(80));
+    });
+
+    group('exitDuty never goes below the Quiet curve', () {
+      final temps = [for (var t = 0; t <= 100; t++) t.toDouble()];
+      int quiet(double t, FanSize size) => dutyFor(
+        calculateSpeed(
+          toRpmPhases(FanPresets.quiet, size, startStop: false),
+          t,
+        ),
+        size,
+      );
+      const stopped = [FanPoint(30, 0), FanPoint(90, 0)];
+
+      test('for Fixed at 0 % and curves with 0 % points', () {
+        for (final size in FanSize.values) {
+          final configs = [
+            grupo(
+              preset: FanPreset.fixed,
+              size: size,
+            ).copyWith(fixedPercent: 0),
+            grupo(
+              preset: FanPreset.custom,
+              size: size,
+            ).copyWith(customPoints: stopped, startStop: true),
+            grupo(
+              preset: FanPreset.user3,
+              size: size,
+            ).copyWith(userPoints: {FanPreset.user3: stopped}),
+          ];
+          for (final cfg in configs) {
+            for (final t in temps) {
+              expect(cfg.exitDuty(t), quiet(t, size), reason: '$size at $t');
+            }
+            expect(cfg.exitDuty(null), 75);
+          }
+        }
+      });
+
+      test('leaving the running curve untouched', () {
+        final cfg = grupo(preset: FanPreset.fixed).copyWith(fixedPercent: 0);
+        expect(cfg.duty(80), fanStopDuty);
+      });
+
+      test('and no factory preset is changed by that floor', () {
+        final factory = FanPreset.values.where(
+          (p) => p != FanPreset.fixed && p != FanPreset.custom,
+        );
+        for (final size in FanSize.values) {
+          for (final preset in factory) {
+            final cfg = grupo(preset: preset, size: size);
+            final own = toRpmPhases(cfg.points, size, startStop: false);
+            for (final t in temps) {
+              expect(
+                cfg.exitDuty(t),
+                dutyFor(calculateSpeed(own, t), size),
+                reason: '$preset $size at $t',
+              );
+            }
+          }
+        }
+      });
     });
 
     test('exitDuty ignores start/stop so the fan never stays stopped', () {

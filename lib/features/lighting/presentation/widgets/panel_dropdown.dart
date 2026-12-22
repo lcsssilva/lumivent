@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/ui/we_colors.dart';
+import '../../../../core/ui/focus_ring.dart';
+import '../../../../core/ui/lumivent_colors.dart';
 
 /// Compact dropdown used by panels; a [value] not in [items] shows as empty.
 class PanelDropdown<T> extends StatelessWidget {
@@ -17,19 +18,24 @@ class PanelDropdown<T> extends StatelessWidget {
   final ValueChanged<T> onChanged;
 
   @override
-  Widget build(BuildContext context) => DropdownButton<T>(
-    value: items.contains(value) ? value : null,
-    isDense: true,
-    underline: const SizedBox.shrink(),
-    dropdownColor: WeColors.surface2,
-    borderRadius: BorderRadius.circular(8),
-    style: const TextStyle(fontSize: 13, color: WeColors.text),
-    items: [
-      for (final i in items)
-        DropdownMenuItem<T>(value: i, child: Text(labelOf(i))),
-    ],
-    onChanged: (v) {
-      if (v != null) onChanged(v);
-    },
+  Widget build(BuildContext context) => FocusRing(
+    radius: BorderRadius.circular(8),
+    builder: (focusNode) => DropdownButton<T>(
+      focusNode: focusNode,
+      value: items.contains(value) ? value : null,
+      isDense: true,
+      underline: const SizedBox.shrink(),
+      dropdownColor: context.colors.surface2,
+      borderRadius: BorderRadius.circular(8),
+      style: Theme.of(context).textTheme.bodyMedium
+          ?.copyWith(color: context.colors.text),
+      items: [
+        for (final i in items)
+          DropdownMenuItem<T>(value: i, child: Text(labelOf(i))),
+      ],
+      onChanged: (v) {
+        if (v != null) onChanged(v);
+      },
+    ),
   );
 }

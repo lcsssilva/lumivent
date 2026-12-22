@@ -8,10 +8,11 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import 'app/backend/backend_mode.dart';
 import 'app/bootstrap.dart';
 import 'app/bootstrap_failure_app.dart';
-import 'core/persistence/config_store.dart';
-import 'features/lighting/infrastructure/html_effects/effect_worker.dart'
+import 'app/module_overrides.dart';
+import 'features/lighting/lighting_infrastructure.dart'
     show runHtmlEffectWorker;
 
 Future<void> main(List<String> args) async {
@@ -46,7 +47,7 @@ Future<void> main(List<String> args) async {
     runApp(
       BootstrapFailureApp(
         error: error,
-        configDir: defaultConfigDir(),
+        configDir: configDirFor(backendModeFromEnvironment()),
         strings: startupFailureStrings(PlatformDispatcher.instance.locale),
         revealWindow: revealStartupFailureWindow,
       ),

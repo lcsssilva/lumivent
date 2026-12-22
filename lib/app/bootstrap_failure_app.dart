@@ -9,6 +9,7 @@ import 'package:window_manager/legacy.dart';
 
 import '../core/i18n/app_strings.dart';
 import '../core/i18n/ui_language.dart';
+import '../core/ui/we_sizes.dart';
 
 part 'bootstrap_failure_app_state.dart';
 

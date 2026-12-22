@@ -2,7 +2,19 @@
 abstract class SystemStrings {
   const SystemStrings();
 
-  String get permissionsAndSystem;
+  // Diagnostics page.
+  String get backendTitle;
+  String get dataSource;
+  String get realHardware;
+  String get telemetry;
+  String get telemetryWaiting;
+  String get telemetryLive;
+  String get telemetryStale;
+  String get permissionsAndDrivers;
+  String get engineChecks;
+  String get copyReport;
+  String get reportCopied;
+  String get reportTitle;
 
   // Diagnostic labels.
   String get udevRules;
@@ -42,6 +54,11 @@ abstract class SystemStrings {
   String loopFps(String fps);
   String loopFpsMs(String fps, String ms);
   String loopValue(String family, String value);
+
+  // Environment checks in progress or without an answer.
+  String get checking;
+  String get checksFailed;
+  String get checkTimedOut;
 
   // Autostart.
   String autostartFailed(String command, String stderr);

@@ -90,9 +90,13 @@ int calculateSpeed(List<RpmPhase> phases, double temp) {
   return math.max(0, phases.last.rpm);
 }
 
-/// Duty (%) sent to the hub: `rpm == 0 ? 1 : max(10, round(rpm / Max × 100))`.
-/// Duty 1 is the firmware stop value (start/stop).
+/// The firmware stop value (start/stop): a duty at or below this does not
+/// turn the fan, so it is not a command to run.
+const fanStopDuty = 1;
+
+/// Duty (%) sent to the hub:
+/// `rpm == 0 ? fanStopDuty : max(10, round(rpm / Max × 100))`.
 int dutyFor(int rpm, FanSize size) {
-  if (rpm <= 0) return 1;
+  if (rpm <= 0) return fanStopDuty;
   return math.min(100, math.max(10, (rpm / size.maxRpm * 100).round()));
 }

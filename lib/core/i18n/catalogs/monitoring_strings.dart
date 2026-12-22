@@ -1,4 +1,4 @@
-/// Monitoring page: sensor cards, numbers, and the SSD/SMART tool.
+/// Hardware detail: sensor cards, numbers, and the SSD/SMART tool.
 abstract class MonitoringStrings {
   const MonitoringStrings();
 
@@ -10,6 +10,10 @@ abstract class MonitoringStrings {
 
   // GPU caption and fan states.
   String get junction;
+
+  /// Sensor shown in the top bar, named in its tooltip.
+  String get cpuSource;
+  String get gpuSource;
   String get fanStoppedZeroFan;
   String get fanStoppedHot;
 
@@ -84,4 +88,11 @@ abstract class MonitoringStrings {
   String ssdHelperFailed(String error);
   String ssdHelperExit(int code, String stderr);
   String get ssdInvalidResponse;
+
+  // Reading states.
+  /// Shown instead of a value the sensor reported outside its plausible range.
+  String get invalidReading;
+
+  /// Banner shown while sampling has stopped and the values are old.
+  String get staleReadings;
 }

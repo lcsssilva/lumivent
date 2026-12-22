@@ -33,6 +33,8 @@ class DevicesStringsPt extends DevicesStrings {
   @override
   String get notFound => 'Não encontrado';
   @override
+  String get disconnected => 'Desconectado';
+  @override
   String get noPermission => 'Sem permissão';
   @override
   String get unavailable => 'Indisponível';

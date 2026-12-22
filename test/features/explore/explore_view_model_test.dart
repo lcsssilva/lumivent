@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lumivent/core/engine/isolate_engine.dart';
+import 'package:lumivent/core/engine/engine_provider.dart';
 import 'package:lumivent/features/explore/application/effect_filter.dart';
 import 'package:lumivent/features/explore/presentation/view_models/explore_ui_state.dart';
 import 'package:lumivent/features/explore/presentation/view_models/explore_view_model.dart';
@@ -48,6 +48,23 @@ void main() {
   ExploreUiState ui() => container.read(exploreViewModelProvider);
   InstalledEffect effect(String id) =>
       ui().allEffects.firstWhere((e) => e.id == id);
+
+  test('the state names the library folder, also after a filter change', () {
+    expect(ui().libraryLocation, library.location);
+    viewModel().setQuery('rain');
+    expect(ui().libraryLocation, library.location);
+  });
+
+  test('publisher and support filters combine with the query', () {
+    viewModel().setPublisher('Outro Autor');
+    expect(ui().visibleEffects.map((e) => e.id), ['neon']);
+    viewModel().setQuery('rain');
+    expect(ui().visibleEffects, isEmpty);
+    viewModel().setPublisher(null);
+    viewModel().setSupport(SupportFilter.compatible);
+    expect(ui().visibleEffects.map((e) => e.id), ['rainbow']);
+    expect(ui().filter.query, 'rain');
+  });
 
   test('filters combine and survive a library reload', () async {
     viewModel().setTag('Basic');

@@ -6,6 +6,7 @@ import '../../domain/config/lighting_config.dart';
 import '../../domain/effects/effect_values.dart';
 import 'panel_row.dart';
 import 'effect_param_control.dart';
+import '../../../../core/ui/we_sizes.dart';
 
 class HtmlEffectControls extends StatelessWidget {
   const HtmlEffectControls({
@@ -35,7 +36,7 @@ class HtmlEffectControls extends StatelessWidget {
       children: [
         for (final param in params)
           Padding(
-            padding: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.only(bottom: WeSizes.unit),
             child: EffectParamControl(
               key: ValueKey('param-${param.id}'),
               param: param,
@@ -47,7 +48,7 @@ class HtmlEffectControls extends StatelessWidget {
           if (property.type == 'textfield' || property.type == 'sensor')
             Padding(
               key: ValueKey('param-${property.name}'),
-              padding: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.only(bottom: WeSizes.unit),
               child: PanelRow(
                 label: property.label ?? property.name,
                 control: SizedBox(

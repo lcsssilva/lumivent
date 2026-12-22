@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lumivent/core/engine/isolate_engine.dart';
+import 'package:lumivent/core/engine/engine_provider.dart';
 import 'package:lumivent/core/engine/engine_event.dart';
 import 'package:lumivent/core/engine/shutdown_engine.dart';
 import 'package:lumivent/features/monitoring/monitoring.dart';
@@ -15,6 +15,7 @@ import 'fake_source.dart';
 import 'fake_ssds.dart';
 import 'rpm_transport.dart';
 import 'scripted_link.dart';
+import 'scripted_source.dart';
 import 'seq_rpm_transport.dart';
 
 void main() {
@@ -61,6 +62,57 @@ void main() {
 
     m.stop();
     expect(a.disposed && b.disposed, isTrue);
+  });
+
+  test('engine: answers RequestSensorTrend with the folded trend', () async {
+    final a = FakeSource();
+    final events = <EngineEvent>[];
+    final m = MonitoringEngineModule(
+      () => [a],
+      () => FakeSsds(),
+      period: const Duration(milliseconds: 10),
+      ssdPeriod: const Duration(hours: 1),
+    )..start(events.add);
+    await Future<void>.delayed(const Duration(milliseconds: 45));
+    m.stop();
+
+    expect(m.handle(const RequestSensorTrend()), isTrue);
+    final trend = events.whereType<SensorTrendReplay>().single.trend;
+    final counted = trend.buckets
+        .map((b) => b.metrics['x']?.count ?? 0)
+        .reduce((a, b) => a + b);
+    expect(counted, events.whereType<SensorsUpdated>().length);
+    final folded = events.whereType<SensorsUpdated>().fold(
+      const SensorTrend(),
+      (t, e) => t.added(e.sample),
+    );
+    expect(trend, folded);
+  });
+
+  test('engine: an implausible value is invalid, not a reading', () async {
+    final source = ScriptedSource({
+      Metrics.cpuTctl: 255,
+      Metrics.gpuFan: 0,
+      Metrics.cpuUsage: 140,
+    });
+    final events = <EngineEvent>[];
+    final m = MonitoringEngineModule(
+      () => [source],
+      () => FakeSsds(),
+      period: const Duration(hours: 1),
+      ssdPeriod: const Duration(hours: 1),
+    )..start(events.add);
+    addTearDown(m.stop);
+
+    final sample = events.whereType<SensorsUpdated>().single.sample;
+    expect(sample.values, {Metrics.gpuFan: 0}, reason: '0 rpm is a real stop');
+    expect(sample.invalid, {Metrics.cpuTctl, Metrics.cpuUsage});
+    expect(m.latest, same(sample));
+
+    m.handle(const RequestSensorHistory());
+    final replay = events.whereType<SensorHistoryReplay>().single.samples;
+    expect(replay.single.invalid, sample.invalid);
+    expect(replay.single[Metrics.cpuTctl], isNull);
   });
 
   test('engine: retries quickly without SMART and returns to the long cycle with SMART', () async {

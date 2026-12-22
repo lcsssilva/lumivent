@@ -10,6 +10,7 @@ import '../../domain/config/board_zone_config.dart';
 import '../../domain/rgb.dart';
 import 'lighting_hardware_state.dart';
 import '../status/light_output_state.dart';
+import '../status/lighting_delivery_tracker.dart';
 
 /// What a device slot holds, as recorded in the [LightingHardwareState]
 /// signatures. `frame` slots follow the canvas frames, so nothing is written
@@ -26,6 +27,7 @@ enum _SlotMode { frame, off, mode, merged }
 class LightingHardwareApplier {
   LightingHardwareApplier({
     required this.state,
+    required this.delivery,
     required this.onFamilyDown,
     required this.onFirmwareClockStarted,
     required this.trace,
@@ -34,6 +36,12 @@ class LightingHardwareApplier {
 
   /// Signatures of everything the hardware holds.
   final LightingHardwareState state;
+
+  /// Marks a device as sent when its mode write was accepted, or when the
+  /// hardware already holds the mode. Frame slots are left to the frame
+  /// sender. The generation is read when a pass starts, so a config change
+  /// during its writes does not mark the new config as sent.
+  final LightingDeliveryTracker delivery;
 
   /// The mode write failed: the family drops and the retry redoes it.
   final void Function(OutputFamily family) onFamilyDown;
@@ -56,6 +64,10 @@ class LightingHardwareApplier {
     required LightOutputs out,
   }) async {
     final state = this.state;
+    final generations = {
+      for (final id in LightDeviceId.values)
+        if (id.isFan) id: delivery.generationOf(id),
+    };
     var sent = false;
     final qty = LightingHardwareState.quantityOf(config);
     final appliedQty = state.appliedQuantity;
@@ -126,7 +138,10 @@ class LightingHardwareApplier {
           : !d.enabled
           ? (_SlotMode.off, null)
           : (_SlotMode.mode, config.alv2Hardware[g]);
-      if (!state.changed(id, sig)) continue;
+      if (!state.changed(id, sig)) {
+        if (sig.$1 != _SlotMode.frame) delivery.accept(id, generations[id]!);
+        continue;
+      }
       state.forgetFrameColors(id);
       final ok = switch (sig.$1) {
         _SlotMode.off => await out.turnFanGroupOff(g),
@@ -154,6 +169,7 @@ class LightingHardwareApplier {
         }
       }
       state.apply(id, sig);
+      if (sig.$1 != _SlotMode.frame) delivery.accept(id, generations[id]!);
     }
     return sent;
   }
@@ -188,6 +204,7 @@ class LightingHardwareApplier {
     required LightOutputs out,
   }) async {
     final state = this.state;
+    final generation = delivery.generationOf(LightDeviceId.motherboard);
     final d = config.device(LightDeviceId.motherboard);
     final batch = <int, BoardZoneConfig>{};
     final sigs = <int, Object?>{};
@@ -213,7 +230,13 @@ class LightingHardwareApplier {
           state.apply(z, sig);
       }
     }
-    if (batch.isEmpty) return false;
+    if (batch.isEmpty) {
+      // The zones already hold what the config asks for.
+      if (d.mode == LightMode.hardware) {
+        delivery.accept(LightDeviceId.motherboard, generation);
+      }
+      return false;
+    }
     final ok = await out.setBoardZones(batch);
     if (stopped()) return false;
     if (!ok) {
@@ -222,6 +245,9 @@ class LightingHardwareApplier {
     }
     for (final entry in sigs.entries) {
       state.apply(entry.key, entry.value);
+    }
+    if (d.mode == LightMode.hardware) {
+      delivery.accept(LightDeviceId.motherboard, generation);
     }
     return true;
   }
@@ -233,13 +259,19 @@ class LightingHardwareApplier {
     required LightOutputs out,
   }) async {
     final state = this.state;
+    final generation = delivery.generationOf(LightDeviceId.gpu);
     final d = config.device(LightDeviceId.gpu);
     final (_SlotMode, GpuHardwareConfig?) sig = d.mode != LightMode.hardware
         ? (_SlotMode.frame, null)
         : !d.enabled
         ? (_SlotMode.off, null)
         : (_SlotMode.mode, config.gpuHardware);
-    if (!state.changed(LightDeviceId.gpu, sig)) return false;
+    if (!state.changed(LightDeviceId.gpu, sig)) {
+      if (sig.$1 != _SlotMode.frame) {
+        delivery.accept(LightDeviceId.gpu, generation);
+      }
+      return false;
+    }
     // Frame mode must resend its color on the next tick; hardware/off must not
     // be considered already applied by the old frame.
     state.forgetGpuFrameColors();
@@ -260,6 +292,9 @@ class LightingHardwareApplier {
       return false;
     }
     state.apply(LightDeviceId.gpu, sig);
+    if (sig.$1 != _SlotMode.frame) {
+      delivery.accept(LightDeviceId.gpu, generation);
+    }
     return hardware;
   }
 }

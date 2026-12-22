@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import '../../../devices/devices.dart';
+import '../../../devices/devices_infrastructure.dart';
 import '../../domain/config/lighting_config.dart';
 import 'isolate_light_io.dart';
 import 'light_io_command.dart';

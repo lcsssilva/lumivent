@@ -9,10 +9,9 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:isolate';
 
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import 'engine_command.dart';
 import 'engine_event.dart';
+import 'engine_lost.dart';
 import 'shutdown_engine.dart';
 import 'engine_stopped.dart';
 import 'engine_module.dart';
@@ -25,10 +24,6 @@ import 'engine_start_failed.dart';
 /// Longest the engine waits for one module to stop before moving on, so a
 /// stuck worker never blocks the app exit.
 const moduleStopTimeout = Duration(milliseconds: 700);
-
-final engineProvider = Provider<EngineApi>(
-  (ref) => throw UnimplementedError('engineProvider'),
-);
 
 // ── UI side ────────────────────────────────────────────────────────────────
 
@@ -65,6 +60,9 @@ class IsolateEngine implements EngineApi {
       );
     } else if (!_shuttingDown) {
       stderr.writeln('engine: the isolate exited unexpectedly');
+      const lost = EngineLost();
+      _last[EngineLost] = lost;
+      _events.add(lost);
     }
   }
 

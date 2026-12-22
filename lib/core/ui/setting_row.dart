@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'we_colors.dart';
+import 'lumivent_colors.dart';
 import 'we_sizes.dart';
 
 /// Settings row: label and description on the left, control on the right.
@@ -16,7 +16,13 @@ class SettingRow extends StatelessWidget {
   final Widget control;
 
   @override
-  Widget build(BuildContext context) => Padding(
+  Widget build(BuildContext context) {
+    // A switch has no text of its own: it is announced with its row.
+    final row = _row(context);
+    return control is Switch ? MergeSemantics(child: row) : row;
+  }
+
+  Widget _row(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(vertical: WeSizes.unit),
     child: Row(
       children: [
@@ -26,9 +32,10 @@ class SettingRow extends StatelessWidget {
             children: [
               Text(title, style: const TextStyle(fontWeight: FontWeight.w500)),
               if (subtitle != null) ...[
-                const SizedBox(height: 2),
+                const SizedBox(height: WeSizes.tight),
                 DefaultTextStyle.merge(
-                  style: const TextStyle(color: WeColors.muted, fontSize: 12.5),
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: context.colors.muted),
                   child: subtitle!,
                 ),
               ],

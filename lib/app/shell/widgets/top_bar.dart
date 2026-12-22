@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/i18n/app_strings_scope.dart';
-import '../../../core/ui/we_colors.dart';
+import '../../../core/ui/status_pill.dart';
+import '../../../core/ui/lumivent_colors.dart';
 import '../../../core/ui/we_sizes.dart';
 import '../../../features/lighting/lighting.dart';
 import '../../../features/monitoring/monitoring.dart';
@@ -13,8 +14,10 @@ class TopBar extends StatelessWidget {
     super.key,
     required this.route,
     required this.latestSensors,
+    this.sensorsStale = false,
     required this.temperatureUnit,
     required this.argbOff,
+    required this.simulated,
     required this.onRoute,
     required this.onArgbOff,
   });
@@ -23,10 +26,16 @@ class TopBar extends StatelessWidget {
 
   /// Latest sensor reading, `null` before the first one.
   final SensorSample? latestSensors;
+
+  /// Sampling stopped: the readings are old.
+  final bool sensorsStale;
   final TemperatureUnit temperatureUnit;
 
   /// Whether all ARGB is off.
   final bool argbOff;
+
+  /// Whether the simulated backend is answering (no hardware is touched).
+  final bool simulated;
   final ValueChanged<AppRoute> onRoute;
 
   /// Turns all ARGB off (`true`) or back on (`false`).
@@ -37,10 +46,10 @@ class TopBar extends StatelessWidget {
     final s = context.strings.shell;
     return Container(
       height: WeSizes.topbarHeight,
-      padding: const EdgeInsets.symmetric(horizontal: WeSizes.unit * 3),
-      decoration: const BoxDecoration(
-        color: WeColors.bg,
-        border: Border(bottom: BorderSide(color: WeColors.border)),
+      padding: const EdgeInsets.symmetric(horizontal: WeSizes.unit * 2),
+      decoration: BoxDecoration(
+        color: context.colors.bg,
+        border: Border(bottom: BorderSide(color: context.colors.border)),
       ),
       child: Row(
         children: [
@@ -53,22 +62,34 @@ class TopBar extends StatelessWidget {
                   route.label(context.strings),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: Theme.of(context).textTheme.titleLarge,
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: WeSizes.tight),
                 Text(
                   route.subtitle(context.strings),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: WeColors.muted, fontSize: 12.5),
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: context.colors.muted),
                 ),
               ],
             ),
           ),
-          TopbarSensors(latest: latestSensors, unit: temperatureUnit),
+          TopbarSensors(
+            latest: latestSensors,
+            unit: temperatureUnit,
+            stale: sensorsStale,
+          ),
+          if (simulated) ...[
+            const SizedBox(width: WeSizes.unit * 2),
+            Tooltip(
+              message: s.simulatedDataHint,
+              child: StatusPill(
+                label: s.simulatedData,
+                color: context.colors.warn,
+              ),
+            ),
+          ],
           const SizedBox(width: WeSizes.unit * 3),
           ArgbToggle(off: argbOff, onChanged: onArgbOff),
           const SizedBox(width: WeSizes.unit),
@@ -76,8 +97,8 @@ class TopBar extends StatelessWidget {
             tooltip: s.settingsTooltip,
             icon: const Icon(Icons.settings_outlined),
             color: route == AppRoute.settings
-                ? WeColors.accentHover
-                : WeColors.muted,
+                ? context.colors.accentHover
+                : context.colors.muted,
             onPressed: () => onRoute(AppRoute.settings),
           ),
         ],

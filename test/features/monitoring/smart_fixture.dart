@@ -6,9 +6,10 @@ NvmeSmartLog smartLog({
   int criticalWarning = 0,
   int percentageUsed = 2,
   int dataUnitsWritten = 0,
+  int compositeKelvin = 314,
 }) => NvmeSmartLog(
   criticalWarning: criticalWarning,
-  compositeKelvin: 314,
+  compositeKelvin: compositeKelvin,
   availableSpare: 100,
   availableSpareThreshold: 10,
   percentageUsed: percentageUsed,

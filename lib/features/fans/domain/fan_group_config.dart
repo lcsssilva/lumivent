@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'fan_curve.dart';
 import 'fan_point.dart';
 import 'fan_presets.dart';
@@ -43,12 +45,14 @@ class FanGroupConfig {
   final FanResponse response;
 
   /// Editable points for the active curve (one point at 50 °C in Fixed mode).
-  List<FanPoint> get points => switch (preset) {
-    FanPreset.custom => customPoints,
-    FanPreset.fixed => [FanPoint(50, fixedPercent)],
-    final p when p.isUser => userPoints[p] ?? FanPresets.defaults(p),
-    final p => FanPresets.defaults(p),
-  };
+  /// Never empty: an empty saved list means the factory points.
+  List<FanPoint> get points {
+    if (preset == FanPreset.fixed) return [FanPoint(50, fixedPercent)];
+    final saved = preset == FanPreset.custom
+        ? customPoints
+        : userPoints[preset];
+    return saved == null || saved.isEmpty ? FanPresets.defaults(preset) : saved;
+  }
 
   /// RPM phases interpolated by the engine loop.
   List<RpmPhase> get phases => preset == FanPreset.fixed
@@ -75,17 +79,22 @@ class FanGroupConfig {
   }
 
   /// Duty left on the hub when the app exits (the hub cannot run a curve by
-  /// itself): this group's own curve at [temp], ignoring start/stop so the fan
-  /// never stays stopped without the app. Without a temperature, uses Standard
-  /// at 70 °C.
+  /// itself, and has no watchdog): this group's own curve at [temp], ignoring
+  /// start/stop, but never below the factory Quiet curve at [temp], so a Fixed
+  /// 0 % or a curve with 0 % points never leaves a fan stopped with nobody in
+  /// control. Without a temperature, uses Standard at 70 °C. While the app
+  /// runs, [duty] applies the user's curve as is.
   int exitDuty(double? temp) {
-    final curve = temp == null
-        ? toRpmPhases(FanPresets.standard, size, startStop: false)
-        : preset == FanPreset.fixed
-        ? phases
-        : toRpmPhases(points, size, startStop: false);
-    return dutyFor(calculateSpeed(curve, temp ?? 70), size);
+    if (temp == null) return _dutyAt(FanPresets.standard, 70);
+    final own = preset == FanPreset.fixed ? duty(temp) : _dutyAt(points, temp);
+    return math.max(own, _dutyAt(FanPresets.quiet, temp));
   }
+
+  /// Duty of [curve] at [temp] for this fan size, without start/stop.
+  int _dutyAt(List<FanPoint> curve, double temp) => dutyFor(
+    calculateSpeed(toRpmPhases(curve, size, startStop: false), temp),
+    size,
+  );
 
   /// Copies the curve (preset, points, start/stop, source, and response) from
   /// [other], keeping group, name, and size.
@@ -98,6 +107,17 @@ class FanGroupConfig {
     source: other.source,
     response: other.response,
   );
+
+  /// Whether the curve (preset, every saved point list, start/stop, source,
+  /// and response) equals that of [other]; name and size are ignored.
+  bool hasCurveOf(FanGroupConfig other) =>
+      preset == other.preset &&
+      _samePoints(customPoints, other.customPoints) &&
+      _sameUserPoints(userPoints, other.userPoints) &&
+      fixedPercent == other.fixedPercent &&
+      startStop == other.startStop &&
+      source == other.source &&
+      response == other.response;
 
   /// The same settings on hub port [group] (the fans moved to another port).
   FanGroupConfig onGroup(int group) => FanGroupConfig(
@@ -135,4 +155,24 @@ class FanGroupConfig {
     source: source ?? this.source,
     response: response ?? this.response,
   );
+}
+
+bool _samePoints(List<FanPoint> a, List<FanPoint> b) {
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) return false;
+  }
+  return true;
+}
+
+bool _sameUserPoints(
+  Map<FanPreset, List<FanPoint>> a,
+  Map<FanPreset, List<FanPoint>> b,
+) {
+  if (a.length != b.length) return false;
+  for (final MapEntry(:key, :value) in a.entries) {
+    final other = b[key];
+    if (other == null || !_samePoints(value, other)) return false;
+  }
+  return true;
 }

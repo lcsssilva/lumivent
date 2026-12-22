@@ -4,7 +4,29 @@ class SystemStringsEn extends SystemStrings {
   const SystemStringsEn();
 
   @override
-  String get permissionsAndSystem => 'Permissions and system';
+  String get backendTitle => 'Backend';
+  @override
+  String get dataSource => 'Data source';
+  @override
+  String get realHardware => 'Real hardware';
+  @override
+  String get telemetry => 'Telemetry';
+  @override
+  String get telemetryWaiting => 'Waiting for the first reading';
+  @override
+  String get telemetryLive => 'Live';
+  @override
+  String get telemetryStale => 'Stale: no recent readings';
+  @override
+  String get permissionsAndDrivers => 'Permissions and drivers';
+  @override
+  String get engineChecks => 'Engine checks';
+  @override
+  String get copyReport => 'Copy report';
+  @override
+  String get reportCopied => 'Report copied';
+  @override
+  String get reportTitle => 'Lumivent diagnostics report';
   @override
   String get udevRules => 'udev rules';
   @override
@@ -83,4 +105,11 @@ class SystemStringsEn extends SystemStrings {
   String autostartFailed(String command, String stderr) =>
       'Could not update the startup setting.\n'
       'Technical details: $command: $stderr';
+  @override
+  String get checking => 'Checking…';
+  @override
+  String get checksFailed =>
+      'The checks could not run. Detect the devices again to retry.';
+  @override
+  String get checkTimedOut => 'The check did not answer in time.';
 }

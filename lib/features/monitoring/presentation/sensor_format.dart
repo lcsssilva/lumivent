@@ -9,6 +9,10 @@ const dash = '—';
 double toUnit(double celsius, TemperatureUnit unit) =>
     unit == TemperatureUnit.fahrenheit ? celsius * 9 / 5 + 32 : celsius;
 
+/// The inverse of [toUnit]: a value shown in [unit] as °C.
+double fromUnit(double value, TemperatureUnit unit) =>
+    unit == TemperatureUnit.fahrenheit ? (value - 32) * 5 / 9 : value;
+
 String formatTemp(double? celsius, TemperatureUnit unit) => celsius == null
     ? dash
     : '${toUnit(celsius, unit).round()} ${unit == TemperatureUnit.fahrenheit ? '°F' : '°C'}';
@@ -38,7 +42,7 @@ String formatMetric(
     MetricUnit.percent => '${v.round()} %',
     MetricUnit.megahertz =>
       v >= 1000 ? '${strings.decimal(v / 1000, 2)} GHz' : '${v.round()} MHz',
-    MetricUnit.rpm => '${strings.grouped(v.round())} rpm',
+    MetricUnit.rpm => '${strings.grouped(v.round())} RPM',
     MetricUnit.watts => '${v.round()} W',
     MetricUnit.bytes => formatGiB(v, strings),
   };

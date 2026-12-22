@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lumivent/features/devices/devices.dart'
+import 'package:lumivent/features/devices/devices_infrastructure.dart'
     show Alv2LightMode, Alv2LightScope;
 import 'package:lumivent/features/lighting/domain/hardware_mode/fan_hardware_mode.dart';
 import 'package:lumivent/features/lighting/domain/hardware_mode/fan_mode_name.dart';

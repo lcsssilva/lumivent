@@ -3,21 +3,38 @@
 abstract class ShellStrings {
   const ShellStrings();
 
-  String get monitoring;
-  String get monitoringSubtitle;
+  String get dashboard;
+  String get dashboardSubtitle;
+  String get hardware;
+  String get hardwareSubtitle;
   String get lighting;
   String get lightingSubtitle;
-  String get fans;
-  String get fansSubtitle;
+  String get cooling;
+  String get coolingSubtitle;
   String get explore;
   String get exploreSubtitle;
+  String get profiles;
+  String get profilesSubtitle;
+  String get history;
+  String get historySubtitle;
+  String get alerts;
+  String get alertsSubtitle;
+  String get diagnostics;
+  String get diagnosticsSubtitle;
   String get settings;
   String get settingsSubtitle;
   String get settingsTooltip;
 
+  /// Tooltip of a destination: its [label] and the keys that open it.
+  String routeShortcutTooltip(String label, String keys);
+
   /// Sidebar header above the compact device summary.
   String get devicesHeader;
   String get detecting;
+
+  /// Badge shown while the simulated backend is active.
+  String get simulatedData;
+  String get simulatedDataHint;
 
   // System tray.
   String get hideWindow;
@@ -40,6 +57,9 @@ abstract class ShellStrings {
   String get importDialogTitle;
   String exportedTo(String path);
   String importedBackupAt(String path);
+  String get importConfirmTitle;
+  String get importConfirmBody;
+  String get importConfirmAction;
   String failed(String error);
   String get invalidJson;
   String get notAppConfig;
@@ -54,12 +74,11 @@ abstract class ShellStrings {
   String get openConfigurationFolder;
   String openFolderFailed(String error);
 
+  /// Persistent notice after the hardware engine died.
+  String get engineStopped;
+
   // Fans found on another AL V2 hub port (`FanPortChange`).
   String fanPortMoved(int from, int to);
   String fanPortAdded(int port);
   String fanPortAmbiguous(int port);
-
-  /// Placeholder card title for areas not built yet.
-  String get underConstruction;
-  String phase(int phase);
 }

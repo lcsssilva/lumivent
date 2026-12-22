@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/ui/we_colors.dart';
+import '../../../core/ui/lumivent_colors.dart';
 import '../../../core/ui/we_sizes.dart';
 
 class SidebarBrand extends StatelessWidget {
@@ -11,24 +11,25 @@ class SidebarBrand extends StatelessWidget {
     height: WeSizes.topbarHeight,
     child: Row(
       children: [
-        const SizedBox(width: 6),
+        const SizedBox(width: WeSizes.unit / 2),
         Transform.rotate(
           angle: .785398,
           child: Container(
             width: 16,
             height: 16,
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [WeColors.accentHover, Color(0xFF5B3CFF)],
+              gradient: LinearGradient(
+                colors: [context.colors.accentHover, context.colors.brandEnd],
               ),
               borderRadius: BorderRadius.circular(3),
             ),
           ),
         ),
-        const SizedBox(width: 14),
-        const Text(
+        const SizedBox(width: WeSizes.unit * 1.5),
+        Text(
           'Lumivent',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+          style: Theme.of(context).textTheme.titleMedium
+              ?.copyWith(fontWeight: FontWeight.w700),
         ),
       ],
     ),

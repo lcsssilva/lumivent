@@ -76,7 +76,7 @@ class _ColorPickerState extends State<ColorPicker> {
             );
           },
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: WeSizes.unit * 1.5),
         LayoutBuilder(
           builder: (context, box) {
             final size = Size(box.maxWidth, 16);
@@ -88,7 +88,7 @@ class _ColorPickerState extends State<ColorPicker> {
             );
           },
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: WeSizes.unit * 1.5),
         Row(
           children: [
             Container(
@@ -97,10 +97,10 @@ class _ColorPickerState extends State<ColorPicker> {
               decoration: BoxDecoration(
                 color: toColor(_rgb),
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: WeColors.border),
+                border: Border.all(color: context.colors.border),
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: WeSizes.unit * 1.5),
             Expanded(
               child: TextField(
                 key: const ValueKey('picker-hex'),
@@ -125,25 +125,29 @@ class _ColorPickerState extends State<ColorPicker> {
             ),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: WeSizes.unit * 1.5),
         Wrap(
           spacing: 6,
           runSpacing: 6,
           children: [
             for (final q in quickColors)
-              InkWell(
-                borderRadius: BorderRadius.circular(6),
-                onTap: () {
-                  setState(() => _load(q));
-                  widget.onChanged(q);
-                },
-                child: Container(
-                  width: 24,
-                  height: 24,
-                  decoration: BoxDecoration(
-                    color: toColor(q),
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: WeColors.border),
+              FocusRing(
+                radius: BorderRadius.circular(6),
+                builder: (focusNode) => InkWell(
+                  focusNode: focusNode,
+                  borderRadius: BorderRadius.circular(6),
+                  onTap: () {
+                    setState(() => _load(q));
+                    widget.onChanged(q);
+                  },
+                  child: Container(
+                    width: 24,
+                    height: 24,
+                    decoration: BoxDecoration(
+                      color: toColor(q),
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(color: context.colors.border),
+                    ),
                   ),
                 ),
               ),

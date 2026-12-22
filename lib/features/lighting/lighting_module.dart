@@ -1,12 +1,15 @@
+import 'dart:io';
+
 import 'package:flutter_riverpod/misc.dart' show Override;
 
 import '../../core/persistence/config_store.dart';
-import '../devices/devices.dart' show Alv2HubProxy;
+import '../devices/devices_infrastructure.dart' show Alv2HubProxy;
 import 'application/effects/installed_effects_notifier.dart';
 import 'application/lighting_notifier.dart';
 import 'application/lighting_engine_module.dart';
 import 'domain/config/lighting_config.dart';
 import 'domain/config/lighting_config_repository.dart';
+import 'domain/effects/effect_library.dart';
 import 'infrastructure/alv2_fan_hardware_modes.dart';
 import 'infrastructure/light_io/device_light_outputs.dart';
 import 'infrastructure/effect_import/file_effect_importer.dart';
@@ -20,15 +23,21 @@ abstract final class LightingModule {
   static LightingConfigRepository repository(ConfigStore store) =>
       JsonLightingConfigRepository(store);
 
-  static List<Override> overrides(ConfigStore store) {
+  /// [effectsDir] replaces the user's effect library folder; [library]
+  /// replaces what lists it (widget tests, which cannot wait for disk I/O).
+  static List<Override> overrides(
+    ConfigStore store, {
+    Directory? effectsDir,
+    EffectLibrary? library,
+  }) {
     // One library instance shared by the list and the importer, so the cache
     // invalidation after an import reaches both.
-    final library = FileEffectLibrary(defaultEffectsDir());
+    final files = FileEffectLibrary(effectsDir ?? defaultEffectsDir());
     return [
       lightingRepositoryProvider.overrideWithValue(repository(store)),
       fanHardwareModesProvider.overrideWithValue(alv2FanHardwareModes),
-      effectLibraryProvider.overrideWithValue(library),
-      effectImporterProvider.overrideWithValue(FileEffectImporter(library)),
+      effectLibraryProvider.overrideWithValue(library ?? files),
+      effectImporterProvider.overrideWithValue(FileEffectImporter(files)),
       effectRuntimeFactoryProvider.overrideWithValue(
         HtmlEffectRuntimeFactory(),
       ),

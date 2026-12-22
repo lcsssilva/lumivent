@@ -6,6 +6,7 @@ class FanGroupStatus {
     this.rawTemp,
     this.targetRpm,
     this.duty,
+    this.failsafe = false,
   });
   final int group;
 
@@ -22,4 +23,9 @@ class FanGroupStatus {
   /// Duty sent (after ramping); `null` if nothing was sent (no
   /// temperature or hub missing).
   final int? duty;
+
+  /// The source has had no reading for longer than
+  /// `FansEngineModule.sourceLossGrace`, so [duty] is the safe duty, not the
+  /// curve.
+  final bool failsafe;
 }

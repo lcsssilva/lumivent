@@ -24,6 +24,5 @@ export 'domain/diagnostics/loop_sample.dart';
 export 'domain/diagnostics/lighting_loop_data.dart';
 export 'domain/diagnostics/diagnostic_check.dart';
 export 'domain/diagnostics/environment_diagnostics.dart';
-export 'presentation/widgets/diagnostics_card.dart' show DiagnosticsCard;
+export 'presentation/views/diagnostics_view.dart' show DiagnosticsView;
 export 'presentation/widgets/startup_card.dart' show StartupCard;
-export 'system_module.dart';

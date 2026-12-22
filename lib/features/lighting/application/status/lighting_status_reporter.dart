@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart' show mapEquals;
 
 import '../../../../core/engine/engine_event.dart';
@@ -6,6 +8,7 @@ import '../../domain/outputs/light_outputs.dart';
 import '../hardware/device_health_monitor.dart';
 import 'light_output_state.dart';
 import 'light_output_status.dart';
+import 'lighting_delivery_tracker.dart';
 import 'loop_stats.dart';
 import '../messages/lighting_status.dart';
 import '../lighting_trace.dart';
@@ -23,6 +26,7 @@ class LightingStatusReporter {
     required this.now,
     required this.outputs,
     required this.health,
+    required this.delivery,
     required this.lanes,
     required this.leadOf,
   });
@@ -31,6 +35,9 @@ class LightingStatusReporter {
   final DateTime Function() now;
   final LightOutputs? Function() outputs;
   final DeviceHealthMonitor health;
+
+  /// Whether each device had an accepted write for the current configuration.
+  final LightingDeliveryTracker delivery;
   final Map<OutputFamily, OutputLane> Function() lanes;
 
   /// How far ahead a family is drawn (for the trace line).
@@ -95,6 +102,27 @@ class LightingStatusReporter {
     emitStatus();
   }
 
+  /// How long [emitSoon] waits to gather the changes of several devices.
+  static const coalesceDelay = Duration(milliseconds: 100);
+
+  Timer? _soon;
+
+  /// Emits the status shortly: the devices of a family are marked sent one
+  /// after the other, and this publishes them as one change instead of one
+  /// event each.
+  void emitSoon() {
+    _soon ??= Timer(coalesceDelay, () {
+      _soon = null;
+      emitStatus();
+    });
+  }
+
+  /// Drops a pending [emitSoon] (the engine stops).
+  void dispose() {
+    _soon?.cancel();
+    _soon = null;
+  }
+
   /// Emits only when a device status changed or the FPS changed; the FPS goes
   /// out at most once per second ([force] skips that limit).
   void emitStatus({bool force = false}) {
@@ -136,7 +164,12 @@ class LightingStatusReporter {
         LightDeviceId.gpu => (health.gpuReady, LightOutputIssue.gpu),
         _ => (!health.isRamDown(id), LightOutputIssue.ram),
       };
-      if (up) return const LightOutputStatus(LightOutputState.ok);
+      if (up) {
+        return LightOutputStatus(
+          LightOutputState.ok,
+          delivery: delivery.deliveryOf(id),
+        );
+      }
       final blocked = out.blockedReason(id);
       if (id == LightDeviceId.gpu) {
         // The GPU guard has its own explanation (missing adapter, permission,

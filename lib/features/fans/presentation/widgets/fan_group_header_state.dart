@@ -43,21 +43,26 @@ class _FanGroupHeaderState extends State<FanGroupHeader> {
     final s = widget.status;
     final pills = <Widget>[
       if (s != null && s.temp == null)
-        StatusPill(label: f.noTemperature, color: WeColors.warn),
+        StatusPill(
+          label: s.failsafe ? f.noTemperatureSafeSpeed : f.noTemperature,
+          color: context.colors.warn,
+        ),
       if (widget.hubOk == false)
-        StatusPill(label: f.hubUnavailable, color: WeColors.danger),
+        StatusPill(label: f.hubUnavailable, color: context.colors.danger),
     ];
-    Widget stat(String label, String value) => Column(
+    Widget stat(String label, String value, {bool warn = false}) => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           label,
-          style: const TextStyle(color: WeColors.muted, fontSize: 12),
+          style: Theme.of(context).textTheme.bodySmall
+              ?.copyWith(color: context.colors.muted),
         ),
-        const SizedBox(height: 2),
+        const SizedBox(height: WeSizes.tight),
         Text(
           value,
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+          style: Theme.of(context).textTheme.titleLarge
+              ?.copyWith(color: warn ? context.colors.warn : null),
         ),
       ],
     );
@@ -91,13 +96,18 @@ class _FanGroupHeaderState extends State<FanGroupHeader> {
             ButtonSegment(value: FanSize.mm140, label: Text('140 mm')),
           ],
           selected: {widget.group.size},
-          onSelectionChanged: (v) => widget.onSize(v.first),
+          onSelectionChanged: widget.sizeEnabled
+              ? (v) => widget.onSize(v.first)
+              : null,
         ),
         stat(
           f.currentRpm,
-          widget.rpm == null
+          widget.rpmInvalid
+              ? strings.monitoring.invalidReading
+              : widget.rpm == null
               ? '—'
               : '${strings.grouped(widget.rpm!.round())} RPM',
+          warn: widget.rpmInvalid,
         ),
         stat(f.duty, s?.duty == null ? '—' : '${s!.duty} %'),
         stat(

@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lumivent/core/engine/isolate_engine.dart';
+import 'package:lumivent/core/engine/engine_provider.dart';
 import 'package:lumivent/core/ui/theme.dart';
 import 'package:lumivent/features/lighting/application/effects/installed_effects_notifier.dart';
 import 'package:lumivent/features/lighting/application/lighting_notifier.dart';
@@ -96,7 +96,7 @@ void main() {
           container: container,
           child: withPortuguese(
             MaterialApp(
-              theme: buildTheme(),
+              theme: buildTheme(Brightness.dark),
               home: Scaffold(
                 body: SingleChildScrollView(
                   child: Consumer(

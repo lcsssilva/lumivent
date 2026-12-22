@@ -3,7 +3,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/i18n/app_strings_scope.dart';
-import '../../../../core/ui/we_colors.dart';
+import '../../../../core/ui/lumivent_colors.dart';
 import '../../../../core/ui/we_card.dart';
 import '../../domain/config/lighting_config.dart';
 import '../../domain/hardware_mode/gpu_hardware_config.dart';
@@ -12,6 +12,7 @@ import 'panel_slider.dart';
 import 'panel_row.dart';
 import 'panel_dropdown.dart';
 import 'color_swatch_button.dart';
+import '../../../../core/ui/we_sizes.dart';
 
 class GpuHardwarePanel extends StatelessWidget {
   const GpuHardwarePanel({
@@ -106,10 +107,11 @@ class GpuHardwarePanel extends StatelessWidget {
               ),
             ),
           Padding(
-            padding: const EdgeInsets.only(top: 8),
+            padding: const EdgeInsets.only(top: WeSizes.unit),
             child: Text(
               l.gpuNote,
-              style: const TextStyle(color: WeColors.muted, fontSize: 12),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: context.colors.muted),
             ),
           ),
         ],

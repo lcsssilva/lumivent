@@ -80,6 +80,19 @@ class FansStringsEn extends FansStrings {
       'Drag the points · double-click adds (max. $maxPoints) · right-click '
       'removes.';
   @override
+  String get curveKeyboardHint =>
+      'Keyboard: Tab selects a point · arrows move it (Shift: 5) · Insert or + '
+      'adds · Delete removes.';
+  @override
+  String get fixedKeyboardHint =>
+      'Keyboard: use the slider, or focus the chart and press the up and down '
+      'arrows (Shift: 5).';
+  @override
+  String get fixedSpeed => 'Fixed speed';
+  @override
+  String curvePoint(int number, int total, int temperature, int percent) =>
+      'Point $number of $total: $temperature °C, $percent %';
+  @override
   String get groupOptions => 'Group options';
   @override
   String get startStop => 'Start/Stop';
@@ -99,6 +112,8 @@ class FansStringsEn extends FansStrings {
   @override
   String get noTemperature => 'No temperature';
   @override
+  String get noTemperatureSafeSpeed => 'No temperature · safe speed';
+  @override
   String get hubUnavailable => 'Hub unavailable';
   @override
   String get noFan => 'no fan';
@@ -111,5 +126,27 @@ class FansStringsEn extends FansStrings {
   @override
   String get target => 'Target';
   @override
-  String dutyAndRpm(String duty, String rpm) => 'duty $duty % · $rpm rpm';
+  String dutyAndRpm(String duty, String rpm) => 'duty $duty % · $rpm RPM';
+
+  @override
+  String hubBanner(String status) =>
+      'AL V2 hub: $status. Fan speed controls are off until it responds.';
+  @override
+  String get failsafeNotice =>
+      'This group runs at the safe speed: its temperature source stopped '
+      'reporting, so the curve is not being followed.';
+  @override
+  String get readOnlyTitle => 'Other fans and pump (read-only)';
+  @override
+  String get readOnlyHint =>
+      'Lumivent only reads these speeds; it does not control them.';
+  @override
+  String get readOnlyEmpty =>
+      'No pump, motherboard fan, or GPU fan reading yet.';
+  @override
+  String get gpuFanLabel => 'GPU fan';
+  @override
+  String get fanStopped => 'stopped';
+  @override
+  String get noReading => 'no reading';
 }

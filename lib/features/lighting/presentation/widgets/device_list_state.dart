@@ -92,68 +92,98 @@ class _DeviceListState extends State<DeviceList> {
           key: ValueKey(direction < 0 ? 'devices-prev' : 'devices-next'),
           tooltip: tooltip,
           onPressed: enabled ? () => _page(direction) : null,
-          visualDensity: VisualDensity.compact,
-          icon: Icon(icon, size: 20),
+          padding: EdgeInsets.zero,
+          constraints: const BoxConstraints.tightFor(
+            width: WeSizes.unit * 3.5,
+            height: WeSizes.unit * 3.5,
+          ),
+          style: const ButtonStyle(
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          ),
+          icon: Icon(icon, size: WeSizes.iconLarge),
         );
 
-    return WeCard(
-      title: l.devices,
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          arrow(Icons.chevron_left, l.previousDevices, _canBack, -1),
-          arrow(Icons.chevron_right, l.nextDevices, _canNext, 1),
-        ],
-      ),
-      child: ScrollConfiguration(
-        // The carousel must also follow a mouse drag on desktop.
-        behavior: ScrollConfiguration.of(context).copyWith(
-          dragDevices: const {
-            PointerDeviceKind.touch,
-            PointerDeviceKind.mouse,
-            PointerDeviceKind.trackpad,
-            PointerDeviceKind.stylus,
-          },
-          scrollbars: false,
+    // Own header: the card title row would add a taller gap above the items.
+    final header = Row(
+      children: [
+        Expanded(
+          child: Text(
+            l.devices,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
         ),
-        child: NotificationListener<ScrollMetricsNotification>(
-          onNotification: (_) {
-            _sync();
-            return false;
-          },
-          child: Scrollbar(
+        arrow(Icons.chevron_left, l.previousDevices, _canBack, -1),
+        arrow(Icons.chevron_right, l.nextDevices, _canNext, 1),
+      ],
+    );
+
+    final strip = ScrollConfiguration(
+      // The carousel must also follow a mouse drag on desktop.
+      behavior: ScrollConfiguration.of(context).copyWith(
+        dragDevices: const {
+          PointerDeviceKind.touch,
+          PointerDeviceKind.mouse,
+          PointerDeviceKind.trackpad,
+          PointerDeviceKind.stylus,
+        },
+        scrollbars: false,
+      ),
+      child: NotificationListener<ScrollMetricsNotification>(
+        onNotification: (_) {
+          _sync();
+          return false;
+        },
+        child: Scrollbar(
+          controller: _scroll,
+          thumbVisibility: true,
+          thickness: 4,
+          child: SingleChildScrollView(
             controller: _scroll,
-            thumbVisibility: true,
-            thickness: 4,
-            child: SingleChildScrollView(
-              controller: _scroll,
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.only(bottom: _scrollbarRoom),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (final (i, id) in ids.indexed) ...[
-                    if (i > 0) const SizedBox(width: _gap),
-                    SizedBox(
-                      width: _itemWidth,
-                      child: DeviceItem(
-                        id: id,
-                        deviceConfig: ui.config.device(id),
-                        status: ui.deviceStatus(id),
-                        auto: autoHardware.contains(id),
-                        fanGroupNames: ui.fanGroupNames,
-                        selected: ui.selectedDevice == id,
-                        onTap: () => widget.onSelect(id),
-                        onEdit: widget.onEdit,
-                      ),
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.only(bottom: _scrollbarRoom),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final (i, id) in ids.indexed) ...[
+                  if (i > 0) const SizedBox(width: _gap),
+                  SizedBox(
+                    width: _itemWidth,
+                    child: DeviceItem(
+                      id: id,
+                      deviceConfig: ui.config.device(id),
+                      status: ui.deviceStatus(id),
+                      phase: ui.outputPhase(id),
+                      turnedOff: ui.isTurnedOff(id),
+                      auto: autoHardware.contains(id),
+                      fanGroupNames: ui.fanGroupNames,
+                      selected: ui.selectedDevice == id,
+                      onTap: () => widget.onSelect(id),
+                      onEdit: widget.onEdit,
                     ),
-                  ],
+                  ),
                 ],
-              ),
+              ],
             ),
           ),
         ),
+      ),
+    );
+
+    return WeCard(
+      padding: const EdgeInsets.fromLTRB(
+        WeSizes.unit * 2,
+        WeSizes.unit,
+        WeSizes.unit * 2,
+        WeSizes.unit,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          header,
+          const SizedBox(height: WeSizes.unit / 2),
+          strip,
+        ],
       ),
     );
   }

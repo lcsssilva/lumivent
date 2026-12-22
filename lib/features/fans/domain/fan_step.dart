@@ -1,3 +1,5 @@
+import 'fan_curve.dart';
+
 /// Result of one smoothing step.
 class FanStep {
   const FanStep({
@@ -12,6 +14,6 @@ class FanStep {
   /// RPM the curve requests at that temperature.
   final int targetRpm;
 
-  /// Duty to send, already limited by the ramp (1 = start/stop stop state).
+  /// Duty to send, already limited by the ramp ([fanStopDuty] = start/stop stop state).
   final int duty;
 }

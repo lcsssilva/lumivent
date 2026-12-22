@@ -61,7 +61,21 @@ class LightingStringsEn extends LightingStrings {
   @override
   String get waitingStatus => 'Waiting for device status';
   @override
-  String get working => 'Working';
+  String get deliveryPending => 'Applying…';
+  @override
+  String get deliverySent => 'Sent';
+  @override
+  String get deliveryPendingHint =>
+      'The current settings have not been accepted by this device yet.';
+  @override
+  String get deliverySentHint =>
+      'Accepted by the system. This device does not report what it shows, so '
+      'this is not a confirmation that the lights changed.';
+  @override
+  String get turnedOffByConfig => 'Off in the settings';
+  @override
+  String get turnedOffByConfigHint =>
+      'This device is turned off by the settings, not by a failure.';
   @override
   String get unavailable => 'Unavailable';
   @override
@@ -85,9 +99,16 @@ class LightingStringsEn extends LightingStrings {
   @override
   String get effectLibrary => 'Effect library';
   @override
-  String get importEffectsHint => 'Import HTML effects in the Explore tab.';
+  String get importEffectsHint => 'Import HTML effects in the Explore page.';
   @override
-  String canvasSize(int width, int height) => 'Canvas $width×$height';
+  String previewTitle(int width, int height) => 'Preview $width×$height';
+  @override
+  String get canvasKeyboardHint =>
+      'Keyboard: pick a device, focus the preview · arrows move (Shift: 10) · '
+      'Ctrl+arrows resize.';
+  @override
+  String get previewNote =>
+      'What the effect draws; it does not depend on the devices';
   @override
   String get effect => 'Effect';
   @override
@@ -101,7 +122,7 @@ class LightingStringsEn extends LightingStrings {
       'Could not read the library.\nTechnical details: $error';
   @override
   String get effectNotInstalled =>
-      'This effect is not installed. Import it in the Explore tab.';
+      'This effect is not installed. Import it in the Explore page.';
   @override
   String get fixedSpeedNotice => 'Fixed speed on the fans (firmware mode).';
   @override
@@ -139,6 +160,10 @@ class LightingStringsEn extends LightingStrings {
   String get argbOff => 'ARGB off';
   @override
   String get turnOnAllArgb => 'Turn on all ARGB';
+  @override
+  String get fewerFans => 'Fewer fans';
+  @override
+  String get moreFans => 'More fans';
   @override
   String get turnOffAllArgb => 'Turn off all ARGB';
   @override

@@ -106,8 +106,8 @@ foreach(bundled_library ${PLUGIN_BUNDLED_LIBRARIES})
     COMPONENT Runtime)
 endforeach(bundled_library)
 
-# O flutter_js 0.8.7 exporta a lib do QuickJS com o nome de variável errado
-# (flutter_qjs_bundled_libraries), então ela não entra no bundle sozinha.
+# flutter_js 0.8.7 exports the QuickJS lib under the wrong variable name
+# (flutter_qjs_bundled_libraries), so it does not enter the bundle on its own.
 install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/flutter/ephemeral/.plugin_symlinks/flutter_js/linux/shared/libquickjs_c_bridge_plugin.so"
   DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
   COMPONENT Runtime)

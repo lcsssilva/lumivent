@@ -1,3 +1,6 @@
+import 'package:lumivent/features/fans/fans_infrastructure.dart'
+    show FansModule;
+
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -80,6 +83,98 @@ void main() {
     expect(status.groups[1].temp, isNull);
     expect(status.groups[1].rawTemp, isNull);
     expect(status.groups[1].duty, isNull);
+  });
+
+  group('lost temperature source', () {
+    FansConfig gpuOnGroup1([FanPreset preset = FanPreset.standard]) {
+      final cfg = FansConfig.defaults();
+      return cfg.replaced(
+        cfg[1].copyWith(source: FanTempSource.gpuEdge, preset: preset),
+      );
+    }
+
+    test('a group keeps its duty during the grace period', () async {
+      final clock = FakeClock(DateTime(2026));
+      final d = FakeDriver(),
+          t = FakeTemps()..values[FanTempSource.gpuEdge] = 40;
+      final cfg = gpuOnGroup1();
+      final events = <EngineEvent>[];
+      final m = _module(d, t, cfg, clock: clock)..start(events.add);
+      await _settle();
+
+      t.values[FanTempSource.gpuEdge] = null;
+      d.duties.clear();
+      await _tick(m, cfg, clock, const Duration(seconds: 2));
+
+      expect(d.duties.where((e) => e.$1 == 1), isEmpty);
+      final status = events.whereType<FansStatus>().last.groups[1];
+      expect(status.temp, isNull);
+      expect(status.failsafe, isFalse);
+      await m.stop();
+    });
+
+    test('after the grace period the group gets the safe duty', () async {
+      final clock = FakeClock(DateTime(2026));
+      final d = FakeDriver(),
+          t = FakeTemps()..values[FanTempSource.gpuEdge] = 40;
+      final cfg = gpuOnGroup1();
+      final events = <EngineEvent>[];
+      final m = _module(d, t, cfg, clock: clock)..start(events.add);
+      await _settle();
+      final before = d.lastDuty(1);
+      expect(before, lessThan(cfg[1].exitDuty(null)));
+
+      t.values[FanTempSource.gpuEdge] = null;
+      await _tick(m, cfg, clock, const Duration(seconds: 2));
+      await _tick(m, cfg, clock, FansEngineModule.sourceLossGrace);
+
+      expect(d.lastDuty(1), cfg[1].exitDuty(null));
+      final status = events.whereType<FansStatus>().last.groups[1];
+      expect(status.failsafe, isTrue);
+      expect(status.temp, isNull);
+      expect(status.duty, cfg[1].exitDuty(null));
+      await m.stop();
+    });
+
+    test('the safe duty never lowers a faster fan', () async {
+      final clock = FakeClock(DateTime(2026));
+      final d = FakeDriver(),
+          t = FakeTemps()..values[FanTempSource.gpuEdge] = 55;
+      final cfg = gpuOnGroup1(FanPreset.full);
+      final m = _module(d, t, cfg, clock: clock)..start((_) {});
+      await _settle();
+      expect(d.lastDuty(1), 100);
+
+      t.values[FanTempSource.gpuEdge] = null;
+      await _tick(m, cfg, clock, const Duration(seconds: 1));
+      await _tick(m, cfg, clock, FansEngineModule.sourceLossGrace);
+
+      expect(d.lastDuty(1), 100);
+      await m.stop();
+    });
+
+    test('a reading that comes back returns the group to its curve', () async {
+      final clock = FakeClock(DateTime(2026));
+      final d = FakeDriver(),
+          t = FakeTemps()..values[FanTempSource.gpuEdge] = 40;
+      final cfg = gpuOnGroup1();
+      final events = <EngineEvent>[];
+      final m = _module(d, t, cfg, clock: clock)..start(events.add);
+      await _settle();
+
+      t.values[FanTempSource.gpuEdge] = null;
+      await _tick(m, cfg, clock, const Duration(seconds: 1));
+      await _tick(m, cfg, clock, FansEngineModule.sourceLossGrace);
+      expect(events.whereType<FansStatus>().last.groups[1].failsafe, isTrue);
+
+      t.values[FanTempSource.gpuEdge] = 40;
+      await _tick(m, cfg, clock, const Duration(seconds: 1));
+
+      final status = events.whereType<FansStatus>().last.groups[1];
+      expect(status.failsafe, isFalse);
+      expect(status.rawTemp, 40);
+      await m.stop();
+    });
   });
 
   test('SetFansConfig combines consecutive commands into one cycle', () async {
@@ -246,6 +341,86 @@ void main() {
     await m.stop();
     expect(d.duties.first, (0, cfg[0].exitDuty(null)));
     expect(d.duties.first.$2, 75);
+  });
+
+  test(
+    'stop floors the exit duty of a config applied just before it',
+    () async {
+      final d = FakeDriver(),
+          t = FakeTemps()..values[FanTempSource.cpuTctl] = 80;
+      final cfg = FansConfig.defaults();
+      final m = _module(d, t, cfg, configDelay: _slow)..start((_) {});
+      await _settle();
+      d.duties.clear();
+      final off = cfg.replaced(
+        cfg[0].copyWith(preset: FanPreset.fixed, fixedPercent: 0),
+      );
+      m.handle(SetFansConfig(off));
+
+      await m.stop();
+
+      expect(d.duties.first, (0, off[0].exitDuty(80)));
+      expect(d.duties.first.$2, greaterThan(fanStopDuty));
+    },
+  );
+
+  group('stop after losing the temperature', () {
+    final cfg = FansConfig.defaults();
+
+    test('keeps the safe duty once the grace period has passed', () async {
+      final clock = FakeClock(DateTime(2026));
+      final d = FakeDriver(),
+          t = FakeTemps()..values[FanTempSource.cpuTctl] = 30;
+      final m = _module(d, t, cfg, clock: clock)..start((_) {});
+      await _settle();
+      t.values[FanTempSource.cpuTctl] = null;
+      await _tick(m, cfg, clock, const Duration(seconds: 1));
+      await _tick(m, cfg, clock, FansEngineModule.sourceLossGrace);
+      d.duties.clear();
+
+      await m.stop();
+
+      // The 30 °C reading is stale: it must not lower the safe duty.
+      expect(d.duties, [
+        for (var g = 0; g < 4; g++) (g, cfg[g].exitDuty(null)),
+      ]);
+    });
+
+    test('never lowers a duty that was already higher', () async {
+      final clock = FakeClock(DateTime(2026));
+      final d = FakeDriver(),
+          t = FakeTemps()..values[FanTempSource.cpuTctl] = 95;
+      final m = _module(d, t, cfg, clock: clock)..start((_) {});
+      await _settle();
+      // The duty ramps down slowly, so it stays high after the last reading.
+      t.values[FanTempSource.cpuTctl] = 30;
+      await _tick(m, cfg, clock, const Duration(seconds: 1));
+      final last = [for (var g = 0; g < 4; g++) (g, d.lastDuty(g))];
+      expect(last.first.$2, greaterThan(cfg[0].exitDuty(null)));
+      t.values[FanTempSource.cpuTctl] = null;
+      await _tick(m, cfg, clock, const Duration(seconds: 1));
+      await _tick(m, cfg, clock, FansEngineModule.sourceLossGrace);
+      d.duties.clear();
+
+      await m.stop();
+
+      expect(d.duties, last);
+    });
+
+    test('within the grace period still uses the last temperature', () async {
+      final clock = FakeClock(DateTime(2026));
+      final d = FakeDriver(),
+          t = FakeTemps()..values[FanTempSource.cpuTctl] = 30;
+      final m = _module(d, t, cfg, clock: clock)..start((_) {});
+      await _settle();
+      t.values[FanTempSource.cpuTctl] = null;
+      await _tick(m, cfg, clock, const Duration(seconds: 1));
+      d.duties.clear();
+
+      await m.stop();
+
+      expect(d.duties, [for (var g = 0; g < 4; g++) (g, cfg[g].exitDuty(30))]);
+    });
   });
 
   test(

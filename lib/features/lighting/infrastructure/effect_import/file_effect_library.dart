@@ -47,6 +47,9 @@ class FileEffectLibrary implements EffectLibrary {
 
   final Directory dir;
 
+  @override
+  String get location => dir.path;
+
   Map<String, InstalledEffect>? _cache;
 
   File _html(String id) => File('${dir.path}/$id/effect.html');

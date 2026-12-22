@@ -12,7 +12,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/engine/isolate_engine.dart';
+import '../../../../core/engine/engine_provider.dart';
 import '../../../monitoring/monitoring.dart';
 import '../../../preferences/preferences.dart';
 import '../../domain/effects/effect_runtime.dart';

@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../features/devices/devices.dart';
 import '../../../features/preferences/preferences.dart';
 import '../../../features/system/system.dart';
 
@@ -11,8 +10,6 @@ class SettingsUiState {
     required this.trayAvailable,
     required this.autostart,
     required this.autostartLocation,
-    required this.checks,
-    this.devices,
   });
 
   final Preferences preferences;
@@ -25,10 +22,4 @@ class SettingsUiState {
 
   /// Path of the systemd unit.
   final String autostartLocation;
-
-  /// Environment checks followed by the checks of the running engine.
-  final List<DiagnosticCheck> checks;
-
-  /// Last device detection, `null` while the first scan runs.
-  final DeviceSnapshot? devices;
 }

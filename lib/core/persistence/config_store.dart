@@ -51,25 +51,42 @@ class ConfigStore {
 
   File get file => File('${dir.path}/config.json');
 
+  /// Where [open] moved an unreadable file, until it is reported.
+  String? _recoveredBackup;
+
+  /// The backup of a file that could not be read, returned only once so the
+  /// user is told a single time.
+  String? takeRecoveredBackup() {
+    final backup = _recoveredBackup;
+    _recoveredBackup = null;
+    return backup;
+  }
+
   /// Reads the file. A missing file returns empty configuration; a corrupt file
-  /// is renamed to `config.json.bad` (so it is not silently overwritten) and
-  /// also returns empty configuration.
+  /// (not UTF-8, not JSON, or not an object) is renamed to `config.json.bad`,
+  /// or `.bad.<n>` when that exists (so nothing is overwritten), and also
+  /// returns empty configuration.
   static Future<ConfigStore> open(Directory dir) async {
     final f = File('${dir.path}/config.json');
-    var data = <String, Object?>{};
-    if (await f.exists()) {
-      try {
-        final json = jsonDecode(await f.readAsString());
-        if (json is JsonMap) {
-          data = json;
-        } else {
-          await f.rename('${f.path}.bad');
-        }
-      } on FormatException {
-        await f.rename('${f.path}.bad');
-      }
+    if (!await f.exists()) return ConfigStore._(dir, {});
+    final bytes = await f.readAsBytes();
+    try {
+      final json = jsonDecode(utf8.decode(bytes));
+      if (json is JsonMap) return ConfigStore._(dir, json);
+    } on FormatException {
+      // Backed up below.
     }
-    return ConfigStore._(dir, data);
+    final backup = await _freeBackupPath(f.path);
+    await f.rename(backup);
+    return ConfigStore._(dir, {}).._recoveredBackup = backup;
+  }
+
+  static Future<String> _freeBackupPath(String path) async {
+    var backup = '$path.bad';
+    for (var n = 1; await File(backup).exists(); n++) {
+      backup = '$path.bad.$n';
+    }
+    return backup;
   }
 
   /// Module section [name]; empty if missing or not an object.
@@ -83,6 +100,18 @@ class ConfigStore {
     _data[name] = Map.of(value);
     final snapshot = {..._data, 'version': schemaVersion};
     return _enqueue(name, () => _write(snapshot));
+  }
+
+  /// Reports that a module did not save section [name], on the same path as a
+  /// failed write; nothing changes in memory or on disk.
+  Future<void> refuseSave(String name, Object cause) {
+    final failure = ConfigWriteFailure(
+      section: name,
+      cause: cause,
+      stackTrace: StackTrace.current,
+    );
+    _writeFailures.add(failure);
+    return Future.error(failure, failure.stackTrace);
   }
 
   /// The whole configuration as it goes to disk (export). A deep copy.

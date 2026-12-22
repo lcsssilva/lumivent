@@ -46,4 +46,48 @@ void main() {
       expect(hid.opened, ['/dev/hidraw4']);
     });
   });
+
+  group('HardwareDeviceDetector capabilities', () {
+    late Directory sysfs;
+    setUp(() => sysfs = Directory.systemTemp.createTempSync('lumivent-cap-'));
+    tearDown(() => sysfs.deleteSync(recursive: true));
+
+    // Nothing is connected, so every device is unhealthy: the capabilities are
+    // still listed, and none is usable.
+    Map<String, DeviceInfo> scan() => {
+      for (final d in HardwareDeviceDetector(
+        hid: FakeHidApi(const []),
+        sysfsRoot: sysfs.path,
+      ).scan().devices)
+        d.id: d,
+    };
+
+    test('each device lists what its driver performs', () {
+      final devices = scan();
+      expect(devices['alv2']!.capabilities, {
+        DeviceCapability.fanSpeedRead,
+        DeviceCapability.fanControl,
+        DeviceCapability.lighting,
+        DeviceCapability.hardwareEffects,
+      });
+      expect(devices['ite5702']!.capabilities, {
+        DeviceCapability.lighting,
+        DeviceCapability.hardwareEffects,
+      });
+      expect(devices['fury']!.capabilities, {DeviceCapability.lighting});
+      expect(devices['gpu']!.capabilities, {
+        DeviceCapability.lighting,
+        DeviceCapability.hardwareEffects,
+      });
+    });
+
+    test('an unhealthy device supports nothing', () {
+      for (final device in scan().values) {
+        expect(device.status, isNot(DeviceStatus.ok));
+        for (final capability in DeviceCapability.values) {
+          expect(device.supports(capability), isFalse, reason: device.id);
+        }
+      }
+    });
+  });
 }

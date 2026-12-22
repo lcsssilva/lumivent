@@ -328,6 +328,25 @@ extension LightingConfigX on LightingConfig {
     );
   }
 
+  /// Takes the behavior of [other] (what the lights do: effect and its values,
+  /// brightness, hardware modes, per-device mode, color and on/off, ARGB and
+  /// sleep switches) and keeps what describes this installation: fans per
+  /// port, ports with fans, the merge order, and where each device sits on the
+  /// canvas. Used to apply a saved profile.
+  LightingConfig withBehaviorOf(LightingConfig other) => other.copyWith(
+    fanQuantity: fanQuantity,
+    alv2Ports: alv2Ports,
+    alv2MergeOrder: alv2MergeOrder,
+    devices: {
+      for (final id in LightDeviceId.values)
+        id: other.device(id).copyWith(placement: device(id).placement),
+    },
+  );
+
+  /// Whether applying [other] would change nothing: the behavior equals,
+  /// whatever the installation fields hold.
+  bool hasBehaviorOf(LightingConfig other) => withBehaviorOf(other) == this;
+
   /// Sets how many fans hub [group] has.
   LightingConfig withFanQuantity(int group, int quantity) => copyWith(
     fanQuantity: [
