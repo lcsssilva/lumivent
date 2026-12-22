@@ -84,7 +84,7 @@ class DeviceItem extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(
               WeSizes.unit,
-              WeSizes.unit,
+              0,
               WeSizes.unit / 2,
               WeSizes.unit,
             ),
@@ -116,6 +116,9 @@ class DeviceItem extends StatelessWidget {
                         scale: .8,
                         child: Switch(
                           key: ValueKey('device-switch-${id.name}'),
+                          // The default tap target would add a gap above.
+                          materialTapTargetSize:
+                              MaterialTapTargetSize.shrinkWrap,
                           value: deviceConfig.enabled,
                           onChanged: (v) => onEdit(
                             (c) => c.withDevice(
