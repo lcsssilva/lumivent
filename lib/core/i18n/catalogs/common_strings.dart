@@ -17,6 +17,9 @@ abstract class CommonStrings {
   /// A change was not saved because the file holds data of a newer version.
   String get configNewerSchema;
 
+  /// The configuration file could not be read and was moved to [path].
+  String configRecovered(String path);
+
   /// Default name of a fan group (group 0–3).
   String groupName(int group);
 }

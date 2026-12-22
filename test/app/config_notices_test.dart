@@ -34,6 +34,24 @@ void main() {
     return container;
   }
 
+  testWidgets('a recovered configuration is announced with its backup', (
+    tester,
+  ) async {
+    File('${tmp.path}/config.json').writeAsStringSync('not json');
+    final store = (await tester.runAsync(() => ConfigStore.open(tmp)))!;
+
+    await pumpApp(tester, store);
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(
+      find.text(
+        AppStrings.en.common.configRecovered('${tmp.path}/config.json.bad'),
+      ),
+      findsOneWidget,
+    );
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   testWidgets('a save refused over newer data says why', (tester) async {
     final store = (await tester.runAsync(() => ConfigStore.open(tmp)))!;
     await pumpApp(tester, store);

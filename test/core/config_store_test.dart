@@ -189,6 +189,31 @@ void main() {
     expect(File('${tmp.path}/config.json.bad').existsSync(), isTrue);
   });
 
+  test('bytes that are not UTF-8 are backed up like invalid JSON', () async {
+    const bytes = [0x7b, 0xff, 0xfe, 0x7d];
+    File('${tmp.path}/config.json').writeAsBytesSync(bytes);
+
+    final store = await ConfigStore.open(tmp);
+
+    expect(store.section('preferences'), isEmpty);
+    expect(File('${tmp.path}/config.json.bad').readAsBytesSync(), bytes);
+  });
+
+  test('an earlier backup is not overwritten', () async {
+    File('${tmp.path}/config.json.bad').writeAsStringSync('first');
+    File('${tmp.path}/config.json.bad.1').writeAsStringSync('second');
+    File('${tmp.path}/config.json').writeAsStringSync('[3]');
+
+    final store = await ConfigStore.open(tmp);
+
+    expect(File('${tmp.path}/config.json.bad').readAsStringSync(), 'first');
+    expect(File('${tmp.path}/config.json.bad.1').readAsStringSync(), 'second');
+    expect(store.takeRecoveredBackup(), '${tmp.path}/config.json.bad.2');
+    expect(File('${tmp.path}/config.json.bad.2').readAsStringSync(), '[3]');
+    // Told once.
+    expect(store.takeRecoveredBackup(), isNull);
+  });
+
   test('XDG_CONFIG_HOME takes precedence over ~/.config', () {
     expect(
       defaultConfigDir({'HOME': '/home/u'}).path,

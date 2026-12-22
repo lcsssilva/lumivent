@@ -13,7 +13,22 @@ class _ShellViewState extends ConsumerState<ShellView> {
       if (mounted && (primary == null || primary is FocusScopeNode)) {
         _shellFocus.requestFocus();
       }
+      _tellRecoveredConfig();
     });
+  }
+
+  /// Says once that the configuration file was unreadable and where it went.
+  void _tellRecoveredConfig() {
+    if (!mounted) return;
+    final backup = ref.read(configStoreProvider).takeRecoveredBackup();
+    if (backup == null) return;
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      SnackBar(
+        duration: const Duration(seconds: 30),
+        showCloseIcon: true,
+        content: Text(context.strings.common.configRecovered(backup)),
+      ),
+    );
   }
 
   @override
