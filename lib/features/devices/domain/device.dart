@@ -17,7 +17,7 @@ enum DeviceStatus {
   noPermission,
 
   /// The required bus/driver is not active (for example, PIIX4 without
-  /// `acpi_enforce_resources=lax`).
+  /// `acpi_enforce_resources=lax`), or the engine that drives it stopped.
   unavailable,
 
   /// Found, but a safety check prevents access.

@@ -9,7 +9,9 @@ import 'package:lumivent/core/engine/engine_state.dart';
 import 'package:lumivent/core/engine/engine_state_notifier.dart';
 import 'package:lumivent/core/i18n/app_strings.dart';
 import 'package:lumivent/core/persistence/config_store.dart';
+import 'package:lumivent/features/devices/devices.dart';
 import 'package:lumivent/features/fans/fans.dart';
+import 'package:lumivent/features/fans/presentation/view_models/fans_view_model.dart';
 import 'package:lumivent/features/lighting/lighting.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -48,6 +50,53 @@ void main() {
     expect(container.read(engineStateProvider), EngineState.lost);
     expect(container.read(fansStatusProvider), isNull);
     expect(container.read(lightingStatusProvider), isNull);
+  });
+
+  test('devices stop being connected and the hub controls go off', () async {
+    final container = appContainer(
+      await ConfigStore.open(tmp),
+      engine,
+      FakeAutostart(),
+    );
+    addTearDown(container.dispose);
+    engine
+      ..emit(const FansStatus([], hubOk: true))
+      ..emit(
+        DevicesChanged(
+          DeviceSnapshot(
+            devices: const [
+              DeviceInfo(
+                id: 'alv2',
+                kind: DeviceKind.fans,
+                label: DeviceLabel.alv2Fans,
+                model: 'hub',
+                status: DeviceStatus.ok,
+                capabilities: {DeviceCapability.fanControl},
+              ),
+              DeviceInfo(
+                id: 'gpu',
+                kind: DeviceKind.gpu,
+                label: DeviceLabel.graphicsCard,
+                model: 'gpu',
+                status: DeviceStatus.noPermission,
+              ),
+            ],
+            conflicts: const [],
+            scannedAt: DateTime(2026, 12, 21),
+          ),
+        ),
+      );
+    container.listen(fansViewModelProvider, (_, _) {});
+    expect(container.read(fansViewModelProvider).hubControlsEnabled, isTrue);
+
+    engine.emit(const EngineLost());
+    await pumpEventQueue();
+
+    expect(container.read(devicesProvider)!.devices.map((d) => d.status), [
+      DeviceStatus.unavailable,
+      DeviceStatus.noPermission,
+    ]);
+    expect(container.read(fansViewModelProvider).hubControlsEnabled, isFalse);
   });
 
   test('a provider created after the loss knows about it', () async {
