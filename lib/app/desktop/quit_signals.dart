@@ -27,6 +27,7 @@ class QuitSignals {
   Future<void> Function()? _quit;
   Timer? _deadline;
   bool _pending = false;
+  bool _held = false;
 
   /// Whether a signal arrived that [listen] has not received yet.
   bool get pending => _pending;
@@ -39,6 +40,13 @@ class QuitSignals {
     _pending = false;
     _deadline?.cancel();
     unawaited(quit());
+  }
+
+  /// From now on a signal is only recorded in [pending]: it neither exits nor
+  /// quits, so a bounded cleanup runs to its end. Undone only by [dispose].
+  void hold() {
+    _held = true;
+    _deadline?.cancel();
   }
 
   /// Restores the default behavior of the signals.
@@ -54,7 +62,9 @@ class QuitSignals {
   void _onSignal(ProcessSignal signal) {
     stderr.writeln('Lumivent: received $signal, quitting');
     final quit = _quit;
-    if (quit != null) {
+    if (_held) {
+      _pending = true;
+    } else if (quit != null) {
       unawaited(quit());
     } else if (_pending) {
       _exit(0);

@@ -52,6 +52,18 @@ void main() {
     });
   });
 
+  test('a held signal does not end the process during cleanup', () {
+    fakeAsync((async) {
+      final watcher = watch();
+      signals.add(ProcessSignal.sigterm);
+      watcher.hold();
+      signals.add(ProcessSignal.sigint);
+      async.elapse(const Duration(minutes: 1));
+      expect(exits, isEmpty);
+      expect(watcher.pending, isTrue);
+    });
+  });
+
   test('dispose cancels the subscription', () async {
     final watcher = watch()..listen(quit);
     expect(signals.hasListener, isTrue);

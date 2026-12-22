@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -11,6 +12,10 @@ class FakeConfigStore extends Fake implements ConfigStore {
 
   final bool flushHangs;
   int flushes = 0;
+
+  /// Nothing is ever there: it only places the test effect library.
+  @override
+  Directory get dir => Directory('/nonexistent/lumivent-test');
 
   @override
   JsonMap section(String name) => {};

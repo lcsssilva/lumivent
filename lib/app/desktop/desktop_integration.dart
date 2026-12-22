@@ -162,9 +162,9 @@ class DesktopIntegration with WindowListener implements DesktopActions {
 
   /// Undoes [init] without quitting, when startup fails after it: the failure
   /// screen must close normally and must not show this app's tray menu.
+  /// [quitSignals] belong to the caller, which releases them last.
   Future<void> release() async {
     _window.removeListener(this);
-    await quitSignals?.dispose();
     await _stopWatchingTray();
     _tray.dispose();
     _hasTray = false;

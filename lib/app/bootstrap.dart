@@ -129,6 +129,7 @@ Future<void> _start(List<String> args, QuitSignals quitSignals) async {
       engine: engine,
       container: container,
       releaseDesktop: desktop?.release,
+      signals: quitSignals,
     );
     rethrow;
   }
@@ -136,21 +137,32 @@ Future<void> _start(List<String> args, QuitSignals quitSignals) async {
   runApp(UncontrolledProviderScope(container: container, child: const WeApp()));
 }
 
-/// Undoes what startup acquired after the engine spawned, in reverse order:
-/// window/tray hooks, providers (the effect renderer), then the engine, which
-/// stops its modules. A cleanup failure is logged and the next step still runs.
+/// Longest each cleanup step after a failed startup may take. The engine gives
+/// up on its modules after 3 seconds.
+const _engineCleanupTimeout = Duration(seconds: 4);
+const _cleanupTimeout = Duration(seconds: 2);
+
+/// Undoes what startup acquired after the engine spawned. The engine goes
+/// first, so the fans get their exit duty whatever happens to the desktop
+/// (D-Bus may not answer); then providers, then the window and tray hooks.
+/// Every step is bounded, and a failure is logged while the next one still
+/// runs. [signals] are held meanwhile and released by the caller, last.
 @visibleForTesting
 Future<void> releaseAfterStartupFailure({
   required EngineApi engine,
   ProviderContainer? container,
   Future<void> Function()? releaseDesktop,
+  QuitSignals? signals,
 }) async {
+  signals?.hold();
+
   Future<void> cleanupStep(
     String stepName,
-    FutureOr<void> Function() run,
-  ) async {
+    FutureOr<void> Function() run, {
+    Duration timeout = _cleanupTimeout,
+  }) async {
     try {
-      await run();
+      await Future.sync(run).timeout(timeout);
     } on Object catch (error, stack) {
       stderr.writeln(
         'Lumivent startup cleanup ($stepName) failed: $error\n$stack',
@@ -158,7 +170,7 @@ Future<void> releaseAfterStartupFailure({
     }
   }
 
-  if (releaseDesktop != null) await cleanupStep('desktop', releaseDesktop);
+  await cleanupStep('engine', engine.shutdown, timeout: _engineCleanupTimeout);
   if (container != null) await cleanupStep('providers', container.dispose);
-  await cleanupStep('engine', engine.shutdown);
+  if (releaseDesktop != null) await cleanupStep('desktop', releaseDesktop);
 }

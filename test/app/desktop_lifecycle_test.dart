@@ -156,12 +156,13 @@ void main() {
     });
   });
 
-  test('release stops watching signals', () async {
+  test('release leaves the signals to the startup cleanup', () async {
     final (container, desktop) = build();
     addTearDown(container.dispose);
     await desktop.init(startMinimized: false);
     await desktop.release();
-    expect(signals.hasListener, isFalse);
+    // Released last, after the engine, by whoever created them.
+    expect(signals.hasListener, isTrue);
     expect(panel.closed, isTrue);
   });
 
