@@ -1,11 +1,8 @@
 // The desktop controller touches window and tray plugins, so tests here focus
 // on the shutdown step that is platform free: reporting a pending persistence
 // failure without stopping the rest of the shutdown. `release` is covered with
-// an injected close guard (the tray and the window calls are native).
-//
-// The window calls use window_manager's bridge to nativeapi (`legacy.dart`);
-// see `desktop_integration.dart`.
-// ignore_for_file: deprecated_member_use
+// fakes (the tray and the window calls are native). Signals and tray
+// availability are covered in `desktop_lifecycle_test.dart`.
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -14,7 +11,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lumivent/app/desktop/desktop_integration.dart';
 import 'package:lumivent/core/persistence/config_store.dart';
 import 'package:lumivent/core/persistence/config_write_failure.dart';
-import 'package:window_manager/legacy.dart';
+
+import 'fake_desktop_tray.dart';
+import 'fake_desktop_window.dart';
+import 'fake_status_notifier_monitor.dart';
 
 void main() {
   late Directory tmp;
@@ -85,18 +85,19 @@ void main() {
   test('release detaches the window listener and allows closing', () async {
     final container = ProviderContainer();
     addTearDown(container.dispose);
-    final closeGuard = <bool>[];
+    final window = FakeDesktopWindow()..preventClose = true;
     final desktop = DesktopIntegration(
       container,
-      setPreventClose: (preventClose) async => closeGuard.add(preventClose),
+      window: window,
+      tray: FakeDesktopTray(),
+      monitor: FakeStatusNotifierMonitor(),
     );
-    windowManager.addListener(desktop);
-    expect(windowManager.listeners, contains(desktop));
+    window.addListener(desktop);
 
     await desktop.release();
 
-    expect(windowManager.listeners, isNot(contains(desktop)));
+    expect(window.listeners, isEmpty);
     expect(desktop.trayAvailable, isFalse);
-    expect(closeGuard, [false]);
+    expect(window.preventClose, isFalse);
   });
 }

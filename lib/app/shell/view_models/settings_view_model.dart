@@ -14,7 +14,7 @@ class SettingsViewModel extends Notifier<SettingsUiState> {
   @override
   SettingsUiState build() => SettingsUiState(
     preferences: ref.watch(preferencesProvider),
-    trayAvailable: ref.watch(desktopActionsProvider).trayAvailable,
+    trayAvailable: ref.watch(trayAvailableProvider),
     autostart: ref.watch(autostartProvider),
     autostartLocation: ref.watch(autostartServiceProvider).location,
   );

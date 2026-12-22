@@ -33,6 +33,7 @@ import '../features/preferences/preferences.dart';
 import 'we_app.dart';
 import 'desktop/desktop_actions.dart';
 import 'desktop/desktop_integration.dart';
+import 'desktop/quit_signals.dart';
 import 'engine_modules.dart';
 import 'engine_init.dart';
 import 'fan_ports/fan_ports_notifier.dart';
@@ -41,6 +42,21 @@ import 'ui_language_binding.dart';
 
 Future<void> bootstrap(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Watched from the start: a signal during startup is held until the window
+  // and engine can be shut down in order.
+  final quitSignals = QuitSignals();
+  try {
+    await _start(args, quitSignals);
+  } on Object {
+    final stopRequested = quitSignals.pending;
+    await quitSignals.dispose();
+    // Asked to stop while failing to start: do not stay on the failure screen.
+    if (stopRequested) exit(0);
+    rethrow;
+  }
+}
+
+Future<void> _start(List<String> args, QuitSignals quitSignals) async {
   await windowManager.ensureInitialized();
   registerBundledLicenses();
 
@@ -107,7 +123,7 @@ Future<void> bootstrap(List<String> args) async {
     container.listen(fanPortsProvider, (_, _) {});
     // Alerts are evaluated and notified while the window is hidden.
     container.listen(alertsProvider, (_, _) {});
-    desktop = DesktopIntegration(container);
+    desktop = DesktopIntegration(container, quitSignals: quitSignals);
     await desktop.init(startMinimized: args.contains('--minimized'));
   } on Object {
     // The engine already drives the fans and LEDs: release it before the

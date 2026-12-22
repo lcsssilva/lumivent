@@ -28,6 +28,7 @@ ProviderContainer appContainer(
   EngineApi engine,
   FakeAutostart autostart, {
   List<Override> overrides = const [],
+  DesktopActions Function()? desktop,
 }) => ProviderContainer(
   overrides: [
     engineProvider.overrideWithValue(engine),
@@ -40,7 +41,9 @@ ProviderContainer appContainer(
     uiLanguageFromPreferences(),
     autostartServiceProvider.overrideWithValue(autostart),
     environmentDiagnosticsProvider.overrideWithValue(NoDiagnostics()),
-    desktopActionsProvider.overrideWithValue(FakeDesktop()),
+    desktopActionsProvider.overrideWith(
+      (ref) => desktop?.call() ?? FakeDesktop(),
+    ),
     // Caller overrides win, so a test can replace the engine or the backend.
     ...overrides,
   ],

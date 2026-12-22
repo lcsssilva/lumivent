@@ -10,3 +10,9 @@ abstract interface class DesktopActions {
 final desktopActionsProvider = Provider<DesktopActions>(
   (ref) => throw UnimplementedError('desktopActionsProvider'),
 );
+
+/// [DesktopActions.trayAvailable], observable: the desktop integration
+/// invalidates it when a tray appears or goes away.
+final trayAvailableProvider = Provider<bool>(
+  (ref) => ref.watch(desktopActionsProvider).trayAvailable,
+);
