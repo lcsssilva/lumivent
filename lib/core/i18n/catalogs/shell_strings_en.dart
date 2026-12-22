@@ -33,7 +33,7 @@ class ShellStringsEn extends ShellStrings {
   String get history => 'History';
   @override
   String get historySubtitle =>
-      'Minimum, average, and maximum of each sensor over the last hour';
+      'Minimum, average, and maximum of each sensor in the selected period';
   @override
   String get alerts => 'Alerts';
   @override

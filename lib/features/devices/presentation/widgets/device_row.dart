@@ -73,7 +73,7 @@ class DeviceRow extends StatelessWidget {
   }
 
   static IconData _icon(DeviceKind kind) => switch (kind) {
-    DeviceKind.fans => Icons.toys_outlined,
+    DeviceKind.fans => Icons.air_outlined,
     DeviceKind.motherboard => Icons.developer_board_outlined,
     DeviceKind.memory => Icons.memory_outlined,
     DeviceKind.gpu => Icons.videogame_asset_outlined,

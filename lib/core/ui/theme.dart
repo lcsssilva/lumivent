@@ -11,12 +11,17 @@ import 'we_sizes.dart';
 ThemeData buildTheme(Brightness brightness) {
   final c = LumiventColors.of(brightness);
   final dark = brightness == Brightness.dark;
+  // The secondary emphasis of `FilledButton.tonal`: a tint of the accent, so a
+  // repeated action (one per row or card) does not compete with the primary.
+  final tonal = Color.alphaBlend(c.accent.withValues(alpha: .18), c.surface);
   final scheme = dark
       ? ColorScheme.dark(
           primary: c.accent,
-          onPrimary: Colors.white,
+          onPrimary: c.onAccent,
           secondary: c.accentHover,
-          onSecondary: Colors.white,
+          onSecondary: c.onAccent,
+          secondaryContainer: tonal,
+          onSecondaryContainer: c.text,
           surface: c.surface,
           onSurface: c.text,
           onSurfaceVariant: c.muted,
@@ -31,9 +36,11 @@ ThemeData buildTheme(Brightness brightness) {
         )
       : ColorScheme.light(
           primary: c.accent,
-          onPrimary: Colors.white,
+          onPrimary: c.onAccent,
           secondary: c.accentHover,
-          onSecondary: Colors.white,
+          onSecondary: c.onAccent,
+          secondaryContainer: tonal,
+          onSecondaryContainer: c.text,
           surface: c.surface,
           onSurface: c.text,
           onSurfaceVariant: c.muted,
@@ -94,18 +101,39 @@ ThemeData buildTheme(Brightness brightness) {
     }
     return null;
   });
-  // A filled button already is the accent, so its focus is a light overlay.
+  // Filled controls tint away from their label color, so hover, focus, and
+  // press stay visible without losing contrast: lighter under the dark label of
+  // the dark palette, darker under the light label of the light one.
+  final filledTint = dark ? Colors.white : Colors.black;
   final filledOverlay = WidgetStateProperty.resolveWith<Color?>((states) {
     if (states.contains(WidgetState.focused)) {
-      return Colors.white.withValues(alpha: .28);
+      return filledTint.withValues(alpha: .28);
     }
     if (states.contains(WidgetState.pressed)) {
-      return Colors.white.withValues(alpha: .16);
+      return filledTint.withValues(alpha: .16);
     }
     if (states.contains(WidgetState.hovered)) {
-      return Colors.white.withValues(alpha: .10);
+      return filledTint.withValues(alpha: .10);
     }
     return null;
+  });
+  // A selected chip is filled with the accent. Its color covers the states
+  // itself because Material drops the hover ink of a chip with a custom color.
+  final chipColor = WidgetStateProperty.resolveWith<Color?>((states) {
+    final disabled = states.contains(WidgetState.disabled);
+    if (states.contains(WidgetState.selected)) {
+      if (disabled) return c.text.withValues(alpha: .12);
+      final overlay = filledOverlay.resolve(states);
+      return overlay == null ? c.accent : Color.alphaBlend(overlay, c.accent);
+    }
+    if (!disabled && states.contains(WidgetState.hovered)) {
+      return c.text.withValues(alpha: .06);
+    }
+    return null;
+  });
+  final chipLabel = WidgetStateColor.resolveWith((states) {
+    if (states.contains(WidgetState.disabled)) return c.text;
+    return states.contains(WidgetState.selected) ? c.onAccent : c.muted;
   });
   return base.copyWith(
     textTheme: text,
@@ -190,7 +218,15 @@ ThemeData buildTheme(Brightness brightness) {
       fillColor: WidgetStateProperty.resolveWith(
         (s) => s.contains(WidgetState.selected) ? c.accent : Colors.transparent,
       ),
-      checkColor: const WidgetStatePropertyAll(Colors.white),
+      checkColor: WidgetStatePropertyAll(c.onAccent),
+    ),
+    chipTheme: ChipThemeData(
+      color: chipColor,
+      checkmarkColor: c.onAccent,
+      labelStyle: text.bodyLarge?.copyWith(
+        fontWeight: FontWeight.w500,
+        color: chipLabel,
+      ),
     ),
     radioTheme: RadioThemeData(
       fillColor: WidgetStateProperty.resolveWith(

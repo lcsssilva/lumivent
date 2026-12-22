@@ -34,7 +34,7 @@ class ShellStringsPt extends ShellStrings {
   String get history => 'Histórico';
   @override
   String get historySubtitle =>
-      'Mínimo, média e máximo de cada sensor na última hora';
+      'Mínimo, média e máximo de cada sensor no período selecionado';
   @override
   String get alerts => 'Alertas';
   @override

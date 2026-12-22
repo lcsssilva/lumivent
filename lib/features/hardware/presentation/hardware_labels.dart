@@ -30,7 +30,7 @@ IconData componentIcon(HardwareComponentId id) => switch (id) {
   HardwareComponentId.motherboard => Icons.developer_board_outlined,
   HardwareComponentId.memory => Icons.storage_outlined,
   HardwareComponentId.storage => Icons.save_outlined,
-  HardwareComponentId.fanHub => Icons.toys_outlined,
+  HardwareComponentId.fanHub => Icons.air_outlined,
 };
 
 String sensorStatusLabel(AppStrings strings, HardwareSensorStatus status) {

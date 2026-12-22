@@ -19,6 +19,7 @@ class LumiventColors extends ThemeExtension<LumiventColors> {
     required this.muted,
     required this.accent,
     required this.accentHover,
+    required this.onAccent,
     required this.brandEnd,
     required this.ok,
     required this.warn,
@@ -53,6 +54,9 @@ class LumiventColors extends ThemeExtension<LumiventColors> {
   /// Accent on hover and on selected labels.
   final Color accentHover;
 
+  /// Content on a filled [accent] or [accentHover]: labels, icons, checkmarks.
+  final Color onAccent;
+
   /// End of the brand mark gradient. Decorative, not a state color.
   final Color brandEnd;
 
@@ -83,6 +87,7 @@ class LumiventColors extends ThemeExtension<LumiventColors> {
     muted: Color(0xFF8B94A7),
     accent: Color(0xFF5B8CFF),
     accentHover: Color(0xFF7AA2FF),
+    onAccent: Color(0xFF0D0F13),
     brandEnd: Color(0xFF5B3CFF),
     ok: Color(0xFF34D399),
     warn: Color(0xFFFBBF24),
@@ -104,6 +109,7 @@ class LumiventColors extends ThemeExtension<LumiventColors> {
     muted: Color(0xFF59637A),
     accent: Color(0xFF2E5FE0),
     accentHover: Color(0xFF1F4BC4),
+    onAccent: Color(0xFFFFFFFF),
     brandEnd: Color(0xFF4B2FE0),
     ok: Color(0xFF0B7A55),
     warn: Color(0xFF946200),
@@ -127,6 +133,7 @@ class LumiventColors extends ThemeExtension<LumiventColors> {
     Color? muted,
     Color? accent,
     Color? accentHover,
+    Color? onAccent,
     Color? brandEnd,
     Color? ok,
     Color? warn,
@@ -144,6 +151,7 @@ class LumiventColors extends ThemeExtension<LumiventColors> {
     muted: muted ?? this.muted,
     accent: accent ?? this.accent,
     accentHover: accentHover ?? this.accentHover,
+    onAccent: onAccent ?? this.onAccent,
     brandEnd: brandEnd ?? this.brandEnd,
     ok: ok ?? this.ok,
     warn: warn ?? this.warn,
@@ -167,6 +175,7 @@ class LumiventColors extends ThemeExtension<LumiventColors> {
       muted: Color.lerp(muted, other.muted, t)!,
       accent: Color.lerp(accent, other.accent, t)!,
       accentHover: Color.lerp(accentHover, other.accentHover, t)!,
+      onAccent: Color.lerp(onAccent, other.onAccent, t)!,
       brandEnd: Color.lerp(brandEnd, other.brandEnd, t)!,
       ok: Color.lerp(ok, other.ok, t)!,
       warn: Color.lerp(warn, other.warn, t)!,

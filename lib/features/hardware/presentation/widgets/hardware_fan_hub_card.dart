@@ -28,7 +28,7 @@ class HardwareFanHubCard extends StatelessWidget {
     ];
     return MetricCard(
       title: s.alv2Fans,
-      icon: Icons.toys_outlined,
+      icon: Icons.air_outlined,
       footer: groups.isEmpty
           ? NoReading(s.noAlv2Reading)
           : StatGrid(

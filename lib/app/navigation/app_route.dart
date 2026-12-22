@@ -12,7 +12,7 @@ enum AppRoute {
   hardware(Icons.developer_board_outlined, '/hardware'),
   history(Icons.timeline_outlined, '/history'),
   lighting(Icons.auto_awesome_outlined, '/lighting'),
-  cooling(Icons.toys_outlined, '/cooling'),
+  cooling(Icons.air_outlined, '/cooling'),
   profiles(Icons.bookmarks_outlined, '/profiles'),
   alerts(Icons.notifications_outlined, '/alerts'),
   diagnostics(Icons.troubleshoot_outlined, '/diagnostics'),

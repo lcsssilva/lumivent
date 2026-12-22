@@ -28,7 +28,7 @@ class DashboardCoolingCard extends StatelessWidget {
     final colors = context.colors;
     return DashboardCard(
       title: strings.dashboard.cooling,
-      icon: Icons.toys_outlined,
+      icon: Icons.air_outlined,
       dimmed: cooling.stale,
       onOpen: onOpen,
       child: Column(

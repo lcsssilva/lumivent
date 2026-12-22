@@ -79,6 +79,36 @@ void main() {
     expect(middle.canvasBg, LumiventColors.dark.canvasBg);
   });
 
+  test('copyWith replaces only the given roles', () {
+    final changed = LumiventColors.dark.copyWith(
+      bg: LumiventColors.light.bg,
+      accent: LumiventColors.light.accent,
+      onAccent: LumiventColors.light.onAccent,
+    );
+    expect(changed.bg, LumiventColors.light.bg);
+    expect(changed.accent, LumiventColors.light.accent);
+    expect(changed.onAccent, LumiventColors.light.onAccent);
+    expect(changed.surface, LumiventColors.dark.surface);
+    expect(changed.text, LumiventColors.dark.text);
+  });
+
+  test(
+    'lerp ignores another extension type and interpolates both palettes',
+    () {
+      final dark = LumiventColors.dark;
+      final light = LumiventColors.light;
+      expect(dark.lerp(null, .5), dark);
+      final middle = dark.lerp(light, .5);
+      expect(middle.surface, Color.lerp(dark.surface, light.surface, .5));
+      expect(middle.border, Color.lerp(dark.border, light.border, .5));
+      expect(middle.onAccent, Color.lerp(dark.onAccent, light.onAccent, .5));
+      expect(
+        middle.canvasSelection,
+        Color.lerp(dark.canvasSelection, light.canvasSelection, .5),
+      );
+    },
+  );
+
   test('the text theme is the Inter scale in both brightnesses', () {
     const scale = {
       'displaySmall': (40.0, FontWeight.w600),
@@ -124,4 +154,119 @@ void main() {
     expect(theme.popupMenuTheme.textStyle?.fontSize, 13);
     expect(theme.tooltipTheme.textStyle?.fontSize, 12.5);
   });
+  for (final brightness in Brightness.values) {
+    testWidgets('content on filled controls is readable (${brightness.name})', (
+      tester,
+    ) async {
+      final theme = buildTheme(brightness);
+      final surface = LumiventColors.of(brightness).surface;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: theme,
+          home: Scaffold(
+            body: Column(
+              children: [
+                FilledButton(onPressed: () {}, child: const Text('primary')),
+                FilledButton.tonal(
+                  onPressed: () {},
+                  child: const Text('tonal'),
+                ),
+                ChoiceChip(
+                  label: const Text('chip'),
+                  selected: true,
+                  onSelected: (_) {},
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      Color foreground(String label) => tester
+          .widget<RichText>(
+            find.descendant(
+              of: find.text(label),
+              matching: find.byType(RichText),
+            ),
+          )
+          .text
+          .style!
+          .color!;
+      Color buttonFill(String label) => tester
+          .widget<Material>(
+            find
+                .ancestor(of: find.text(label), matching: find.byType(Material))
+                .first,
+          )
+          .color!;
+      final chipFill =
+          (tester
+                      .widget<Ink>(
+                        find.descendant(
+                          of: find.byType(ChoiceChip),
+                          matching: find.byType(Ink),
+                        ),
+                      )
+                      .decoration!
+                  as ShapeDecoration)
+              .color!;
+
+      final scheme = theme.colorScheme;
+      final pairs = {
+        'onPrimary': (scheme.onPrimary, scheme.primary),
+        'onSecondary': (scheme.onSecondary, scheme.secondary),
+        'onSecondaryContainer': (
+          scheme.onSecondaryContainer,
+          scheme.secondaryContainer,
+        ),
+        'filled button': (foreground('primary'), buttonFill('primary')),
+        'tonal button': (foreground('tonal'), buttonFill('tonal')),
+        'selected chip': (foreground('chip'), chipFill),
+        'chip checkmark': (
+          theme.chipTheme.checkmarkColor ?? scheme.onSecondaryContainer,
+          chipFill,
+        ),
+      };
+      for (final MapEntry(key: name, value: (fg, bg)) in pairs.entries) {
+        expect(_contrast(fg, bg), greaterThanOrEqualTo(4.5), reason: name);
+      }
+
+      // A selected chip reacts to hover and focus and keeps its label readable.
+      for (final state in [WidgetState.hovered, WidgetState.focused]) {
+        final tinted = theme.chipTheme.color!.resolve({
+          WidgetState.selected,
+          state,
+        })!;
+        expect(tinted, isNot(chipFill), reason: 'chip ${state.name}');
+        expect(
+          _contrast(foreground('chip'), tinted),
+          greaterThanOrEqualTo(4.5),
+          reason: 'chip ${state.name}',
+        );
+      }
+
+      // Hover, focus, and press stay visible without hiding the label.
+      final overlay = theme.filledButtonTheme.style!.overlayColor!;
+      for (final state in [
+        WidgetState.hovered,
+        WidgetState.focused,
+        WidgetState.pressed,
+      ]) {
+        for (final label in ['primary', 'tonal']) {
+          final fill = buttonFill(label);
+          final tinted = Color.alphaBlend(
+            overlay.resolve({state})!,
+            Color.alphaBlend(fill, surface),
+          );
+          expect(tinted, isNot(fill), reason: '$label ${state.name}');
+          expect(
+            _contrast(foreground(label), tinted),
+            greaterThanOrEqualTo(4.5),
+            reason: '$label ${state.name}',
+          );
+        }
+      }
+    });
+  }
 }
