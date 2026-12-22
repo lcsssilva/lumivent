@@ -6,44 +6,25 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lumivent/app/desktop/desktop_actions.dart';
 import 'package:lumivent/app/navigation/router.dart';
-import 'package:lumivent/app/ui_language_binding.dart';
 import 'package:lumivent/app/we_app.dart';
-import 'package:lumivent/core/engine/engine_api.dart';
-import 'package:lumivent/core/engine/isolate_engine.dart';
 import 'package:lumivent/core/persistence/config_store.dart';
 import 'package:lumivent/features/alerts/alerts.dart';
-import 'package:lumivent/features/alerts/alerts_infrastructure.dart'
-    show AlertsModule;
 import 'package:lumivent/features/fans/fans.dart';
-import 'package:lumivent/features/fans/fans_infrastructure.dart'
-    show FansModule;
 import 'package:lumivent/features/lighting/lighting.dart';
-import 'package:lumivent/features/lighting/application/lighting_notifier.dart'
-    show fanHardwareModesProvider;
 import 'package:lumivent/features/lighting/lighting_infrastructure.dart'
-    show LightingModule, encodeLightingConfig;
-import 'package:lumivent/features/lighting/infrastructure/alv2_fan_hardware_modes.dart';
-import 'package:lumivent/features/lighting/infrastructure/effect_import/file_effect_importer.dart';
-import 'package:lumivent/features/lighting/infrastructure/effect_import/file_effect_library.dart';
-import 'package:lumivent/features/lighting/infrastructure/html_effects/html_effect_runtime_factory.dart';
+    show encodeLightingConfig;
 import 'package:lumivent/features/monitoring/application/sensors_stale_notifier.dart';
 import 'package:lumivent/features/preferences/infrastructure/preferences_codec.dart';
 import 'package:lumivent/features/preferences/preferences.dart';
-import 'package:lumivent/features/preferences/preferences_infrastructure.dart'
-    show PreferencesModule;
 import 'package:lumivent/features/profiles/infrastructure/profiles_codec.dart';
 import 'package:lumivent/features/profiles/profiles.dart';
-import 'package:lumivent/features/profiles/profiles_infrastructure.dart'
-    show ProfilesModule;
 import 'package:lumivent/features/system/system.dart';
 
+import '../app/app_container.dart';
 import '../app/fake_autostart.dart';
-import '../app/fake_desktop.dart';
 import '../features/explore/fake_effect_library.dart';
 import '../features/system/fixed_diagnostics.dart';
-import '../support/recording_desktop_notifier.dart';
 import 'golden_engine.dart';
 
 /// A running app for one golden capture, with fixed clocks, deterministic
@@ -138,41 +119,6 @@ const _environmentChecks = [
   ),
 ];
 
-/// The wiring of `appContainer` without its two sources of machine data:
-/// the effect library of this user and the environment diagnostics. A provider
-/// cannot be overridden twice, so the list is spelled out here.
-ProviderContainer _goldenContainer(
-  ConfigStore store,
-  EngineApi engine, {
-  required Directory effectsDir,
-  required List<Override> overrides,
-}) => ProviderContainer(
-  overrides: [
-    engineProvider.overrideWithValue(engine),
-    configStoreProvider.overrideWithValue(store),
-    ...PreferencesModule.overrides(store),
-    lightingRepositoryProvider.overrideWithValue(
-      LightingModule.repository(store),
-    ),
-    fanHardwareModesProvider.overrideWithValue(alv2FanHardwareModes),
-    effectLibraryProvider.overrideWithValue(FakeEffectLibrary([])),
-    effectImporterProvider.overrideWithValue(
-      FileEffectImporter(FileEffectLibrary(effectsDir)),
-    ),
-    effectRuntimeFactoryProvider.overrideWithValue(HtmlEffectRuntimeFactory()),
-    ...FansModule.overrides(store),
-    ...ProfilesModule.overrides(store),
-    ...AlertsModule.overrides(store, notifier: RecordingDesktopNotifier()),
-    uiLanguageFromPreferences(),
-    autostartServiceProvider.overrideWithValue(FakeAutostart()),
-    environmentDiagnosticsProvider.overrideWithValue(
-      const FixedDiagnostics(_environmentChecks),
-    ),
-    desktopActionsProvider.overrideWithValue(FakeDesktop()),
-    ...overrides,
-  ],
-);
-
 /// Lighting matching [GoldenEngine]: all four hub ports report RPM, so no
 /// port change is detected and no notice covers the screens.
 LightingConfig _goldenLighting({double brightness = 1}) => LightingConfig(
@@ -236,10 +182,13 @@ Future<GoldenApp> startGoldenApp(
   });
   final tmp = setup!.tmp;
   final engine = GoldenEngine();
-  final container = _goldenContainer(
+  // The app wiring, with a fixed effect library and environment checks.
+  final container = appContainer(
     setup.store,
     engine,
-    effectsDir: Directory('${tmp.path}/effects'),
+    FakeAutostart(),
+    effectLibrary: FakeEffectLibrary([]),
+    diagnostics: const FixedDiagnostics(_environmentChecks),
     overrides: [
       sensorClockProvider.overrideWithValue(() => GoldenEngine.now),
       alertsClockProvider.overrideWithValue(() => GoldenEngine.now),

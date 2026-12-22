@@ -4,13 +4,10 @@
 // The window calls use window_manager's bridge to nativeapi (`legacy.dart`);
 // see `desktop_integration.dart`.
 // ignore_for_file: deprecated_member_use
-import '../features/alerts/alerts_infrastructure.dart' show AlertsModule;
-import '../features/system/system_infrastructure.dart' show SystemModule;
+import '../features/fans/fans_infrastructure.dart' show FansModule;
+import '../features/lighting/lighting_infrastructure.dart' show LightingModule;
 import '../features/preferences/preferences_infrastructure.dart'
     show PreferencesModule;
-import '../features/lighting/lighting_infrastructure.dart' show LightingModule;
-import '../features/fans/fans_infrastructure.dart' show FansModule;
-import '../features/profiles/profiles_infrastructure.dart' show ProfilesModule;
 
 import 'dart:async';
 import 'dart:io';
@@ -38,6 +35,7 @@ import 'engine_modules.dart';
 import 'engine_init.dart';
 import 'fan_ports/fan_ports_notifier.dart';
 import 'licenses.dart';
+import 'module_overrides.dart';
 import 'ui_language_binding.dart';
 
 Future<void> bootstrap(List<String> args) async {
@@ -60,12 +58,12 @@ Future<void> _start(List<String> args, QuitSignals quitSignals) async {
   await windowManager.ensureInitialized();
   registerBundledLicenses();
 
-  final store = await ConfigStore.open(defaultConfigDir());
+  final backendMode = backendModeFromEnvironment();
+  final store = await ConfigStore.open(configDirFor(backendMode));
   final lighting = LightingModule.repository(store).load();
   final fans = FansModule.repository(store).load();
   // The LED loop starts at the saved FPS, before the main container exists.
   final fps = PreferencesModule.repository(store).load().effectsFps;
-  final backendMode = backendModeFromEnvironment();
   final EngineApi engine;
   if (backendMode == BackendMode.fake) {
     final scenario = fakeScenarioByName(
@@ -91,19 +89,18 @@ Future<void> _start(List<String> args, QuitSignals quitSignals) async {
         configStoreProvider.overrideWithValue(store),
         engineProvider.overrideWithValue(engine),
         backendModeProvider.overrideWithValue(backendMode),
-        ...PreferencesModule.overrides(store),
-        ...LightingModule.overrides(store),
-        ...FansModule.overrides(store),
-        ...ProfilesModule.overrides(store),
+        ...moduleOverrides(
+          store,
+          mode: backendMode,
+          executable: Platform.resolvedExecutable,
+        ),
         simulatedEngineProvider.overrideWithValue(
           backendMode == BackendMode.fake,
         ),
-        ...AlertsModule.overrides(store),
         // The lighting screen shows the group names set on the fans page.
         fanGroupNamesProvider.overrideWith(
           (ref) => [for (final g in ref.watch(fansProvider).groups) g.name],
         ),
-        ...SystemModule.overrides(executable: Platform.resolvedExecutable),
         desktopActionsProvider.overrideWith((ref) => desktop!),
         uiLanguageFromPreferences(),
       ],
