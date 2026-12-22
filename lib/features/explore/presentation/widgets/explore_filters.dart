@@ -39,7 +39,7 @@ class ExploreFilters extends StatelessWidget {
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         SizedBox(
-          width: 250,
+          width: 272,
           child: TextField(
             key: const Key('explore-search'),
             controller: controller,

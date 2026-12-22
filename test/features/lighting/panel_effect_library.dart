@@ -9,6 +9,9 @@ class PanelEffectLibrary implements EffectLibrary {
   final InstalledEffect effect;
 
   @override
+  String get location => '/effects';
+
+  @override
   Future<List<InstalledEffect>> list() async => [effect];
 
   @override

@@ -49,6 +49,12 @@ void main() {
   InstalledEffect effect(String id) =>
       ui().allEffects.firstWhere((e) => e.id == id);
 
+  test('the state names the library folder, also after a filter change', () {
+    expect(ui().libraryLocation, library.location);
+    viewModel().setQuery('rain');
+    expect(ui().libraryLocation, library.location);
+  });
+
   test('publisher and support filters combine with the query', () {
     viewModel().setPublisher('Outro Autor');
     expect(ui().visibleEffects.map((e) => e.id), ['neon']);

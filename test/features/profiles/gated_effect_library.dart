@@ -9,6 +9,9 @@ class GatedEffectLibrary implements EffectLibrary {
   final answer = Completer<InstalledEffect?>();
 
   @override
+  String get location => '/effects';
+
+  @override
   Future<InstalledEffect?> find(String id) => answer.future;
 
   @override

@@ -5,8 +5,11 @@ import 'dart:typed_data';
 
 import 'installed_effect.dart';
 
-/// Reads and removes effects under `~/.local/share/lumivent/effects`.
+/// Reads and removes the installed effects.
 abstract interface class EffectLibrary {
+  /// Folder where the installed effects are kept, to show to the user.
+  String get location;
+
   /// Effects found on disk (newest import first). Unreadable folders are
   /// skipped.
   Future<List<InstalledEffect>> list();

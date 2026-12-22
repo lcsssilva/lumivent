@@ -17,6 +17,7 @@ class ExploreViewModel extends Notifier<ExploreUiState> {
   ExploreUiState build() => ExploreUiState(
     installed: ref.watch(installedEffectsProvider),
     appliedEffectId: ref.watch(lightingProvider.select((c) => c.effectId)),
+    libraryLocation: ref.watch(effectLibraryProvider).location,
     filter: _filter,
   );
 

@@ -245,7 +245,7 @@ class _ExploreViewState extends ConsumerState<ExploreView>
         centered: true,
         icon: Icons.auto_awesome_outlined,
         title: explore.noEffectsTitle,
-        body: explore.noEffectsBody,
+        body: explore.noEffectsBody(ui.libraryLocation),
       );
     }
     final visibleEffects = ui.visibleEffects;

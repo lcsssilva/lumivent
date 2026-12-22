@@ -9,6 +9,7 @@ class ExploreUiState {
   const ExploreUiState({
     required this.installed,
     required this.appliedEffectId,
+    required this.libraryLocation,
     this.filter = const EffectFilter(),
   });
 
@@ -18,9 +19,13 @@ class ExploreUiState {
   final String appliedEffectId;
   final EffectFilter filter;
 
+  /// Folder where the installed effects are kept.
+  final String libraryLocation;
+
   ExploreUiState withFilter(EffectFilter filter) => ExploreUiState(
     installed: installed,
     appliedEffectId: appliedEffectId,
+    libraryLocation: libraryLocation,
     filter: filter,
   );
 

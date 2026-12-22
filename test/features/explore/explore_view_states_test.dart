@@ -83,11 +83,18 @@ void main() {
     expect(find.text(pt.explore.noEffectsTitle), findsNothing);
   });
 
-  testWidgets('an empty library explains how to get effects', (tester) async {
-    await pump(tester, FakeEffectLibrary([]));
-    expect(find.text(pt.explore.noEffectsTitle), findsOneWidget);
-    expect(find.text(pt.explore.noEffectsBody), findsOneWidget);
-  });
+  for (final strings in [AppStrings.pt, AppStrings.en]) {
+    testWidgets('an empty library shows where effects are kept '
+        '(${strings.explore.noEffectsTitle})', (tester) async {
+      final library = FakeEffectLibrary(
+        [],
+        location: '/data/xdg/lumivent/effects',
+      );
+      await pump(tester, library, strings: strings);
+      expect(find.text(strings.explore.noEffectsTitle), findsOneWidget);
+      expect(find.textContaining(library.location), findsOneWidget);
+    });
+  }
 
   testWidgets('a search without results says nothing matches', (tester) async {
     await pump(tester, oneEffect());

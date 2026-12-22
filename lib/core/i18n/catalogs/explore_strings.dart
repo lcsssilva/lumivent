@@ -26,7 +26,7 @@ abstract class ExploreStrings {
   String get libraryReadFailed;
   String get noMatch;
   String get noEffectsTitle;
-  String get noEffectsBody;
+  String noEffectsBody(String location);
 
   // Cards.
   String get compatible;

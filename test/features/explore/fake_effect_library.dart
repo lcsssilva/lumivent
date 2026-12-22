@@ -4,11 +4,16 @@ import 'package:lumivent/features/lighting/domain/effects/effect_library.dart';
 import 'package:lumivent/features/lighting/domain/effects/installed_effect.dart';
 
 class FakeEffectLibrary implements EffectLibrary {
-  FakeEffectLibrary(this.effects);
+  FakeEffectLibrary(
+    this.effects, {
+    this.location = '~/.local/share/lumivent/effects',
+  });
 
   final List<InstalledEffect> effects;
   final removed = <String>[];
   var thumbnailReads = 0;
+  @override
+  final String location;
 
   @override
   Future<List<InstalledEffect>> list() async => List.of(effects);

@@ -42,10 +42,10 @@ class ExploreStringsEn extends ExploreStrings {
   @override
   String get noEffectsTitle => 'No effects installed';
   @override
-  String get noEffectsBody =>
+  String noEffectsBody(String location) =>
       'Import an .html file, a folder with effect.html, a ZIP, or the Windows '
       'effects cache folder (paid effects are not imported). Effects are kept '
-      'in ~/.local/share/lumivent/effects.';
+      'in $location.';
   @override
   String get appliedBadge => 'Applied';
   @override
