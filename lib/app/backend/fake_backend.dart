@@ -42,6 +42,7 @@ class FakeBackend implements EngineApi {
     this.period = const Duration(seconds: 1),
     this.deliveryDelay = const Duration(milliseconds: 300),
     this.gpuLossDelay,
+    this.reconnectDelay,
   }) {
     _profile = FakeScenarioProfile.of(scenario);
     _source = FakeTelemetrySource(_profile);
@@ -64,6 +65,10 @@ class FakeBackend implements EngineApi {
   /// Overrides the profile's delay before the GPU goes missing (tests use
   /// milliseconds).
   final Duration? gpuLossDelay;
+
+  /// Overrides the profile's delay before a disconnected device comes back
+  /// (tests use milliseconds).
+  final Duration? reconnectDelay;
   final _events = StreamController<EngineEvent>.broadcast();
   final _last = <Type, EngineEvent>{};
   final commands = <EngineCommand>[];
@@ -115,7 +120,7 @@ class FakeBackend implements EngineApi {
     }
     final reconnect = profile.reconnectAfter;
     if (reconnect != null) {
-      _reconnect = Timer(reconnect, () {
+      _reconnect = Timer(reconnectDelay ?? reconnect, () {
         _emit(devicesChangedFrom(_source.devices(DateTime.now())));
         _configure(_profile.recovered);
       });

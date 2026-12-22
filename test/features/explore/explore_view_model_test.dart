@@ -49,6 +49,17 @@ void main() {
   InstalledEffect effect(String id) =>
       ui().allEffects.firstWhere((e) => e.id == id);
 
+  test('publisher and support filters combine with the query', () {
+    viewModel().setPublisher('Outro Autor');
+    expect(ui().visibleEffects.map((e) => e.id), ['neon']);
+    viewModel().setQuery('rain');
+    expect(ui().visibleEffects, isEmpty);
+    viewModel().setPublisher(null);
+    viewModel().setSupport(SupportFilter.compatible);
+    expect(ui().visibleEffects.map((e) => e.id), ['rainbow']);
+    expect(ui().filter.query, 'rain');
+  });
+
   test('filters combine and survive a library reload', () async {
     viewModel().setTag('Basic');
     viewModel().setQuery('rain');

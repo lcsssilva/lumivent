@@ -20,6 +20,7 @@ void main() {
     WidgetTester tester, {
     AppStrings? strings,
     bool simulated = false,
+    bool scanned = true,
   }) async {
     tester.view.physicalSize = const Size(1300, 2400);
     tester.view.devicePixelRatio = 1;
@@ -39,9 +40,19 @@ void main() {
             : AppStringsScope(strings: strings, child: view),
       ),
     );
-    engine.emit(DevicesChanged(diagnosticsSnapshot));
+    if (scanned) engine.emit(DevicesChanged(diagnosticsSnapshot));
     await tester.pump();
   }
+
+  testWidgets('before the first scan the device card is detecting', (
+    tester,
+  ) async {
+    final pt = AppStrings.pt;
+    await pump(tester, scanned: false);
+    expect(find.text(pt.devices.detectingDevices), findsOneWidget);
+    expect(find.text('Kingston Fury DDR5'), findsNothing);
+    expect(find.text(pt.system.engineChecks), findsOneWidget);
+  });
 
   testWidgets('English smoke test: every section is shown', (tester) async {
     final en = AppStrings.en;

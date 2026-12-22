@@ -412,6 +412,53 @@ void main() {
     expect(find.text(pt.fans.noReading), findsWidgets);
   });
 
+  testWidgets('renaming the selected group saves the new name', (tester) async {
+    await pump(tester, events: [reading(), status()]);
+    final field = find.byKey(const ValueKey('group-name'));
+    await tester.enterText(field, '  Exhaust  ');
+    // Moving focus away commits the name once.
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pump();
+
+    expect(container.read(fansProvider)[1].name, 'Exhaust');
+    expect(repo.saves, 1);
+    expect(engine.sent.whereType<SetFansConfig>(), isNotEmpty);
+  });
+
+  testWidgets('an empty name is rejected and the old name restored', (
+    tester,
+  ) async {
+    await pump(tester, events: [reading(), status()]);
+    final field = find.byKey(const ValueKey('group-name'));
+    await tester.enterText(field, 'Exhaust');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pump();
+    expect(container.read(fansProvider)[1].name, 'Exhaust');
+
+    await tester.enterText(field, '   ');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pump();
+
+    expect(container.read(fansProvider)[1].name, 'Exhaust');
+    expect(repo.saves, 1);
+    expect(tester.widget<TextField>(field).controller!.text, 'Exhaust');
+  });
+
+  testWidgets('a failed loop cycle marks the hub in the header', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      events: [
+        reading(),
+        scanOf([deviceOf(DeviceKind.fans)]),
+        status(hubOk: false),
+      ],
+    );
+
+    expect(find.text(pt.fans.hubUnavailable), findsWidgets);
+  });
+
   testWidgets('English smoke test', (tester) async {
     await pump(
       tester,

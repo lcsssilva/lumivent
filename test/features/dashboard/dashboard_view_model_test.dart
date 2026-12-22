@@ -13,6 +13,8 @@ import 'package:lumivent/features/preferences/preferences.dart';
 
 import '../../fake_engine.dart';
 import '../../support/memory_lighting_repository.dart';
+import '../explore/explore_fixtures.dart';
+import '../explore/fake_effect_library.dart';
 import '../fans/memory_fans_repository.dart';
 import '../monitoring/smart_fixture.dart';
 import 'dashboard_fixtures.dart';
@@ -295,6 +297,28 @@ void main() {
   });
 
   group('lighting', () {
+    test('an installed effect is named by its title', () async {
+      engine = FakeEngine();
+      container = dashboardContainer(
+        engine,
+        lighting: MemoryLightingRepository()
+          ..config = LightingConfig(effectId: htmlEffectId('rain')),
+        overrides: [
+          effectLibraryProvider.overrideWithValue(
+            FakeEffectLibrary([installedEffect('rain', 'Matrix Rain')]),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      container.listen(dashboardViewModelProvider, (_, _) {});
+      await container.read(installedEffectsProvider.future);
+
+      final ui = await emit([
+        lightingUpdate({LightDeviceId.chassis: LightOutputState.ok}),
+      ]);
+      expect(ui.lighting.effectTitle, 'Matrix Rain');
+    });
+
     test('reports the effect and counts the outputs by state', () async {
       start(
         lighting: MemoryLightingRepository()

@@ -122,4 +122,65 @@ void main() {
     expect(back.ssds.single.smartError!.kind, SsdErrorKind.device);
     expect(back.ssds.single.smartError!.message, 'x');
   });
+
+  test('a SMART log survives the trip through the transport model', () {
+    const log = NvmeSmartLog(
+      criticalWarning: 1,
+      compositeKelvin: 310,
+      availableSpare: 99,
+      availableSpareThreshold: 10,
+      percentageUsed: 5,
+      dataUnitsRead: 11,
+      dataUnitsWritten: 12,
+      hostReadCommands: 13,
+      hostWriteCommands: 14,
+      controllerBusyMinutes: 15,
+      powerCycles: 16,
+      powerOnHours: 17,
+      unsafeShutdowns: 18,
+      mediaErrors: 19,
+      errorLogEntries: 20,
+      warningTempMinutes: 21,
+      criticalTempMinutes: 22,
+      sensorsKelvin: [311, 0],
+    );
+    final inventory = nvmeInventoryOf(
+      SsdsUpdated([
+        SsdInfo(
+          controller: 'nvme0',
+          model: 'M',
+          serial: 'S',
+          firmware: 'F',
+          capacityBytes: 2000,
+          smart: log,
+        ),
+      ], at),
+    );
+    final transported = inventory.ssds.single;
+    expect(transported.fault, isNull);
+    expect(transported.capacityBytes, 2000);
+
+    final back = ssdsUpdatedFrom(inventory).ssds.single.smart!;
+    List<Object> fields(NvmeSmartLog s) => [
+      s.criticalWarning,
+      s.compositeKelvin,
+      s.availableSpare,
+      s.availableSpareThreshold,
+      s.percentageUsed,
+      s.dataUnitsRead,
+      s.dataUnitsWritten,
+      s.hostReadCommands,
+      s.hostWriteCommands,
+      s.controllerBusyMinutes,
+      s.powerCycles,
+      s.powerOnHours,
+      s.unsafeShutdowns,
+      s.mediaErrors,
+      s.errorLogEntries,
+      s.warningTempMinutes,
+      s.criticalTempMinutes,
+      s.sensorsKelvin,
+    ];
+    expect(fields(back), fields(log));
+  });
 }

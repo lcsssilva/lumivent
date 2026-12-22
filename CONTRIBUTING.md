@@ -60,14 +60,14 @@ From the repository root:
 
 ```sh
 dart run build_runner build
-dart format lib test tool
+dart format lib test tool integration_test
 flutter analyze
 flutter test
 ```
 
 CI runs the generated-code check, the format check, `flutter analyze` and
-`flutter test` on every push and pull request. A pull request with failing
-tests or analyzer warnings is not merged.
+`flutter test` on every push and pull request, plus the integration tests on
+Linux. A pull request with failing tests or analyzer warnings is not merged.
 
 ### Generated code
 
@@ -89,6 +89,33 @@ Never edit `*.freezed.dart` by hand, and do not ignore those files in Git.
   between tests.
 - The bench tools in `tool/` drive real hardware and require the app to be
   closed.
+
+### Integration tests and goldens
+
+`integration_test/` runs the whole app against a simulated backend. It never
+touches hardware, but it builds the Linux app and needs a display:
+
+```sh
+xvfb-run -a flutter test integration_test -d linux
+```
+
+The run replaces the debug bundle with the test build: run
+`flutter build linux --debug` again before you open the app from `build/`.
+
+`test/goldens/` compares screenshots of the main screens in light and dark
+themes at 1280x800 and 1920x1080. These run as part of `flutter test`. After an
+intended visual change, regenerate the images and review them before you
+commit:
+
+```sh
+flutter test --update-goldens test/goldens
+git status --short test/goldens   # open each changed image
+```
+
+Goldens must be generated with the Flutter version used in CI (`FLUTTER_VERSION`
+in `.github/workflows/ci.yml`), because rendering differs between versions. When
+a golden test fails in CI, download the `golden-failures` artifact to see the
+actual images.
 
 ## Code style
 

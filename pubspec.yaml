@@ -49,6 +49,8 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  integration_test:
+    sdk: flutter
 
   # Code generation for the freezed models. freezed 4 is required by Dart
   # 3.13: 3.2 generates invalid `final` constructor parameters for @Default

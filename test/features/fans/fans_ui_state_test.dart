@@ -257,6 +257,10 @@ void main() {
           .readOnlyFans
           .single;
       expect(hot.isFault, isTrue);
+      expect(
+        hot.text(AppStrings.en, TemperatureUnit.celsius),
+        AppStrings.en.monitoring.fanStoppedHot,
+      );
     });
 
     test('lists the pump, headers and GPU fan in that order', () {
