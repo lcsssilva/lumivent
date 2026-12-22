@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/i18n/app_strings_scope.dart';
 import '../../../core/persistence/config_store.dart';
+import '../../../core/persistence/newer_section_schema.dart';
 import '../../fan_ports/fan_ports_notifier.dart';
 import '../../navigation/app_route.dart';
 import '../../navigation/route_shortcuts.dart';

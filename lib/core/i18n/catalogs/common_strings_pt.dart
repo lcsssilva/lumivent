@@ -27,5 +27,8 @@ class CommonStringsPt extends CommonStrings {
   String get configWriteFailed =>
       'Não foi possível salvar suas alterações. Verifique as permissões da pasta de configuração e o espaço disponível.';
   @override
+  String get configNewerSchema =>
+      'Sua alteração não foi salva: estes dados foram gravados por uma versão mais nova do Lumivent e foram mantidos como estavam. Atualize o app para alterá-los.';
+  @override
   String groupName(int group) => 'Grupo $group';
 }

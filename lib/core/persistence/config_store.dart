@@ -85,6 +85,18 @@ class ConfigStore {
     return _enqueue(name, () => _write(snapshot));
   }
 
+  /// Reports that a module did not save section [name], on the same path as a
+  /// failed write; nothing changes in memory or on disk.
+  Future<void> refuseSave(String name, Object cause) {
+    final failure = ConfigWriteFailure(
+      section: name,
+      cause: cause,
+      stackTrace: StackTrace.current,
+    );
+    _writeFailures.add(failure);
+    return Future.error(failure, failure.stackTrace);
+  }
+
   /// The whole configuration as it goes to disk (export). A deep copy.
   JsonMap snapshot() =>
       jsonDecode(jsonEncode({..._data, 'version': schemaVersion})) as JsonMap;

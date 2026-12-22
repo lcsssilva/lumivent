@@ -1,4 +1,5 @@
 import '../../../core/persistence/config_store.dart';
+import '../../../core/persistence/newer_section_schema.dart';
 import '../application/profile.dart';
 import '../application/profiles_repository.dart';
 import 'profiles_codec.dart';
@@ -14,6 +15,14 @@ class JsonProfilesRepository implements ProfilesRepository {
   List<Profile> load() => decodeProfiles(_store.section(section));
 
   @override
-  Future<void> save(List<Profile> profiles) =>
-      _store.saveSection(section, encodeProfiles(profiles));
+  Future<void> save(List<Profile> profiles) {
+    final current = _store.section(section);
+    if (isNewerProfilesSection(current)) {
+      return _store.refuseSave(section, const NewerSectionSchema());
+    }
+    return _store.saveSection(
+      section,
+      encodeProfiles(profiles, unread: unreadProfiles(current)),
+    );
+  }
 }

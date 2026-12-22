@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumivent/core/persistence/config_store.dart';
+import 'package:lumivent/core/persistence/config_write_failure.dart';
+import 'package:lumivent/core/persistence/newer_section_schema.dart';
 import 'package:lumivent/features/fans/fans.dart';
 import 'package:lumivent/features/lighting/lighting.dart';
 import 'package:lumivent/features/profiles/profiles.dart';
@@ -50,5 +52,44 @@ void main() {
     await ProfilesModule.repository(store).save([profile('Night')]);
     await store.flush();
     expect(store.section('alerts'), {'enabled': false});
+  });
+
+  test('a section of a newer schema is never overwritten', () async {
+    final newer = {
+      'version': 2,
+      'profiles': [
+        {'id': 'x', 'name': 'From the future'},
+      ],
+    };
+    await store.saveSection('profiles', newer);
+    final before = store.file.readAsStringSync();
+    final failures = <ConfigWriteFailure>[];
+    store.writeFailures.listen(failures.add);
+
+    await expectLater(
+      ProfilesModule.repository(store).save([profile('Night')]),
+      throwsA(isA<ConfigWriteFailure>()),
+    );
+
+    expect(failures.single.section, 'profiles');
+    expect(failures.single.cause, isA<NewerSectionSchema>());
+    expect(store.section('profiles'), newer);
+    expect(store.file.readAsStringSync(), before);
+  });
+
+  test('entries that could not be read survive a save', () async {
+    const broken = {'id': 'broken', 'name': 'Half written'};
+    await store.saveSection('profiles', {
+      'version': 1,
+      'profiles': [broken, 'not an object'],
+    });
+    final repository = ProfilesModule.repository(store);
+
+    await repository.save([profile('Night')]);
+    await repository.save([profile('Day')]);
+
+    final saved = store.section('profiles')['profiles']! as List;
+    expect(saved.skip(1), [broken, 'not an object']);
+    expect(repository.load().map((p) => p.name), ['Day']);
   });
 }

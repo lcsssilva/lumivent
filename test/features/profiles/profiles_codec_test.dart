@@ -122,7 +122,7 @@ void main() {
     final loaded = decodeProfiles(_viaJson(encodeProfiles(many)));
     expect(loaded, hasLength(maxProfiles));
     expect(loaded.last.id, 'id${maxProfiles - 1}');
-    expect(logged.any((l) => l.contains('rest dropped')), isTrue);
+    expect(logged.where((l) => l.contains('not loaded')), hasLength(3));
   });
 
   test('a section of a newer version is not read', () {

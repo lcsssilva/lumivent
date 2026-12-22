@@ -14,6 +14,9 @@ abstract class CommonStrings {
   String get after;
   String get configWriteFailed;
 
+  /// A change was not saved because the file holds data of a newer version.
+  String get configNewerSchema;
+
   /// Default name of a fan group (group 0–3).
   String groupName(int group);
 }

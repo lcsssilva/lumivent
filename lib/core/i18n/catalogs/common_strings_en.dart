@@ -27,5 +27,8 @@ class CommonStringsEn extends CommonStrings {
   String get configWriteFailed =>
       'Could not save your changes. Check the configuration folder permissions and available disk space.';
   @override
+  String get configNewerSchema =>
+      'Your change was not saved: this data was written by a newer version of Lumivent and was left untouched. Update the app to change it.';
+  @override
   String groupName(int group) => 'Group $group';
 }

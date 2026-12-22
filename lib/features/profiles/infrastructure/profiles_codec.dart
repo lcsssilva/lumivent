@@ -7,9 +7,11 @@
 // Each configuration is encoded by the codec of the feature that owns it, so a
 // field added there is saved here too. Reading is tolerant by profile: one
 // that is broken (not an object, no id, an invalid or repeated name, a missing
-// date, fans or lighting) is dropped and logged while the others survive;
-// profiles beyond the limit are dropped; unknown keys are ignored. A section
-// written by a newer schema is not read, so it is never overwritten.
+// date, fans or lighting) is not loaded and is logged while the others
+// survive; profiles beyond the limit are not loaded; unknown keys are ignored.
+// Entries that were not loaded are written back as they were on the next save.
+// A section written by a newer schema is not read, and the repository refuses
+// to save over it.
 
 import 'package:flutter/foundation.dart';
 
@@ -23,28 +25,51 @@ import '../domain/profile_name.dart';
 /// Schema version written to the section.
 const profilesSchemaVersion = 1;
 
-List<Profile> decodeProfiles(JsonMap json) {
+/// Whether [json] was written by a schema this version does not know.
+bool isNewerProfilesSection(JsonMap json) {
   final version = json['version'];
-  if (version is num && version > profilesSchemaVersion) {
-    debugPrint('Profiles: section of a newer version ($version) ignored');
+  return version is num && version > profilesSchemaVersion;
+}
+
+List<Profile> decodeProfiles(JsonMap json) {
+  if (isNewerProfilesSection(json)) {
+    debugPrint(
+      'Profiles: section of a newer version (${json['version']}) ignored',
+    );
     return const [];
   }
+  final (profiles, unread) = _read(json);
+  for (final (index, _) in unread) {
+    debugPrint(
+      profiles.length >= maxProfiles
+          ? 'Profiles: more than $maxProfiles saved, entry $index not loaded'
+          : 'Profiles: entry $index is not a valid profile, dropped',
+    );
+  }
+  return profiles;
+}
+
+/// The entries of [json] that [decodeProfiles] does not load, as they are.
+List<Object?> unreadProfiles(JsonMap json) => [
+  for (final (_, entry) in _read(json).$2) entry,
+];
+
+(List<Profile>, List<(int, Object?)>) _read(JsonMap json) {
   final raw = json['profiles'];
-  if (raw is! List) return const [];
   final profiles = <Profile>[];
+  final unread = <(int, Object?)>[];
+  if (raw is! List) return (profiles, unread);
   for (final (index, entry) in raw.indexed) {
-    if (profiles.length >= maxProfiles) {
-      debugPrint('Profiles: more than $maxProfiles saved, rest dropped');
-      break;
-    }
-    final profile = _decodeProfile(entry, profiles);
+    final profile = profiles.length >= maxProfiles
+        ? null
+        : _decodeProfile(entry, profiles);
     if (profile == null) {
-      debugPrint('Profiles: entry $index is not a valid profile, dropped');
+      unread.add((index, entry));
     } else {
       profiles.add(profile);
     }
   }
-  return profiles;
+  return (profiles, unread);
 }
 
 Profile? _decodeProfile(Object? raw, List<Profile> accepted) {
@@ -72,7 +97,12 @@ Profile? _decodeProfile(Object? raw, List<Profile> accepted) {
   );
 }
 
-JsonMap encodeProfiles(List<Profile> profiles) => {
+/// [unread] entries are written after the profiles, so a profile wins over one
+/// of them with the same id or name.
+JsonMap encodeProfiles(
+  List<Profile> profiles, {
+  List<Object?> unread = const [],
+}) => {
   'version': profilesSchemaVersion,
   'profiles': [
     for (final p in profiles)
@@ -83,5 +113,6 @@ JsonMap encodeProfiles(List<Profile> profiles) => {
         'fans': encodeFans(p.fans),
         'lighting': encodeLightingConfig(p.lighting),
       },
+    ...unread,
   ],
 };

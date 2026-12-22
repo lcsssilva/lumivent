@@ -29,9 +29,17 @@ class _ShellViewState extends ConsumerState<ShellView> {
     // without waiting for an unrelated frame or being dropped when a later
     // write succeeds first.
     ref.listen(configWriteFailuresProvider, (_, event) {
-      if (event.value == null || !mounted) return;
+      final failure = event.value;
+      if (failure == null || !mounted) return;
+      final common = context.strings.common;
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        SnackBar(content: Text(context.strings.common.configWriteFailed)),
+        SnackBar(
+          content: Text(
+            failure.cause is NewerSectionSchema
+                ? common.configNewerSchema
+                : common.configWriteFailed,
+          ),
+        ),
       );
     });
     ref.listen(fanPortsProvider, (_, change) {
