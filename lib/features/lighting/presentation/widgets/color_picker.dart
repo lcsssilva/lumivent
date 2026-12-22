@@ -3,6 +3,7 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/ui/focus_ring.dart';
 import '../rgb_color.dart';
 
 import 'package:flutter/services.dart';

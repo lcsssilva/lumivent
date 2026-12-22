@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/ui/focus_ring.dart';
 import '../../../../core/i18n/app_strings_scope.dart';
 import '../../../../core/ui/lumivent_colors.dart';
 import '../../../../core/ui/we_sizes.dart';
@@ -29,55 +30,61 @@ class HardwareComponentRow extends StatelessWidget {
     final c = component;
     final problem = c.problemDevice;
     final issue = problem == null ? null : deviceIssue(problem, strings);
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: Semantics(
-        button: true,
-        hint: strings.hardware.opensDetails,
-        child: InkWell(
-          onTap: onOpen,
-          child: Padding(
-            padding: const EdgeInsets.all(WeSizes.unit * 2.5),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(componentIcon(c.id), color: colors.muted, size: 24),
-                const SizedBox(width: WeSizes.unit * 2),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        componentName(strings, c.id),
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                      if (c.model != null) ...[
-                        const SizedBox(height: WeSizes.tight),
+    return FocusRing(
+      radius: BorderRadius.circular(WeSizes.radius),
+      builder: (focusNode) => Card(
+        clipBehavior: Clip.antiAlias,
+        child: Semantics(
+          button: true,
+          hint: strings.hardware.opensDetails,
+          child: InkWell(
+            focusNode: focusNode,
+            onTap: onOpen,
+            child: Padding(
+              padding: const EdgeInsets.all(WeSizes.unit * 2.5),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(componentIcon(c.id), color: colors.muted, size: 24),
+                  const SizedBox(width: WeSizes.unit * 2),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
                         Text(
-                          c.model!,
-                          style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(color: colors.muted),
+                          componentName(strings, c.id),
+                          style: Theme.of(context).textTheme.titleMedium,
                         ),
-                      ],
-                      const SizedBox(height: WeSizes.unit * 1.5),
-                      HardwareStatusPills(c),
-                      const SizedBox(height: WeSizes.unit * 1.5),
-                      HardwareCapabilitySummary(c.capabilities),
-                      if (issue != null)
-                        Padding(
-                          padding: const EdgeInsets.only(top: WeSizes.unit / 2),
-                          child: Text(
-                            issue,
+                        if (c.model != null) ...[
+                          const SizedBox(height: WeSizes.tight),
+                          Text(
+                            c.model!,
                             style: Theme.of(context).textTheme.bodySmall
-                                ?.copyWith(color: colors.warn),
+                                ?.copyWith(color: colors.muted),
                           ),
-                        ),
-                    ],
+                        ],
+                        const SizedBox(height: WeSizes.unit * 1.5),
+                        HardwareStatusPills(c),
+                        const SizedBox(height: WeSizes.unit * 1.5),
+                        HardwareCapabilitySummary(c.capabilities),
+                        if (issue != null)
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              top: WeSizes.unit / 2,
+                            ),
+                            child: Text(
+                              issue,
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(color: colors.warn),
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
-                ),
-                const SizedBox(width: WeSizes.unit),
-                Icon(Icons.chevron_right, color: colors.muted),
-              ],
+                  const SizedBox(width: WeSizes.unit),
+                  Icon(Icons.chevron_right, color: colors.muted),
+                ],
+              ),
             ),
           ),
         ),

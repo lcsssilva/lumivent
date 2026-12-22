@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/ui/focus_ring.dart';
 import '../../../../core/ui/lumivent_colors.dart';
 import '../../../../core/ui/we_sizes.dart';
 import '../../domain/fan_group.dart';
@@ -29,40 +30,44 @@ class FanSourcePicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DropdownButton<FanTempSource>(
-      value: selected,
-      underline: const SizedBox.shrink(),
-      borderRadius: BorderRadius.circular(WeSizes.radius),
-      items: [
-        for (final o in options)
-          DropdownMenuItem(
-            value: o.source,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(o.label),
-                const SizedBox(width: WeSizes.unit * 1.5),
-                Opacity(
-                  opacity: stale && !o.warn ? .5 : 1,
-                  child: Text(
-                    o.value,
-                    key: ValueKey('source-value-${o.source.name}'),
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: o.warn
-                          ? context.colors.warn
-                          : context.colors.muted,
+    return FocusRing(
+      radius: BorderRadius.circular(WeSizes.radius),
+      builder: (focusNode) => DropdownButton<FanTempSource>(
+        focusNode: focusNode,
+        value: selected,
+        underline: const SizedBox.shrink(),
+        borderRadius: BorderRadius.circular(WeSizes.radius),
+        items: [
+          for (final o in options)
+            DropdownMenuItem(
+              value: o.source,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(o.label),
+                  const SizedBox(width: WeSizes.unit * 1.5),
+                  Opacity(
+                    opacity: stale && !o.warn ? .5 : 1,
+                    child: Text(
+                      o.value,
+                      key: ValueKey('source-value-${o.source.name}'),
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: o.warn
+                            ? context.colors.warn
+                            : context.colors.muted,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-      ],
-      onChanged: onChanged == null
-          ? null
-          : (s) {
-              if (s != null) onChanged!(s);
-            },
+        ],
+        onChanged: onChanged == null
+            ? null
+            : (s) {
+                if (s != null) onChanged!(s);
+              },
+      ),
     );
   }
 }

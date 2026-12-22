@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumivent/core/ui/lumivent_colors.dart';
+import 'package:lumivent/core/ui/status_pill.dart';
 import 'package:lumivent/core/ui/theme.dart';
 
 /// WCAG relative luminance of a color. Flutter's `Color` channels are 0..1.
@@ -68,9 +69,127 @@ void main() {
           greaterThanOrEqualTo(4.5),
           reason: '$name on the window background',
         );
+        expect(
+          _contrast(color, colors.surface2),
+          greaterThanOrEqualTo(4.5),
+          reason: '$name on the raised surface',
+        );
       }
     }
   });
+
+  test('pills stay readable on every surface they are used on', () {
+    for (final colors in [LumiventColors.dark, LumiventColors.light]) {
+      final surfaces = {
+        'bg': colors.bg,
+        'surface': colors.surface,
+        'surface2': colors.surface2,
+      };
+      final pills = {
+        'muted': colors.muted,
+        'accent': colors.accent,
+        'ok': colors.ok,
+        'warn': colors.warn,
+        'danger': colors.danger,
+      };
+      for (final MapEntry(key: name, value: color) in pills.entries) {
+        for (final MapEntry(key: surface, value: under) in surfaces.entries) {
+          expect(
+            _contrast(color, under),
+            greaterThanOrEqualTo(4.5),
+            reason: '$name text on $surface',
+          );
+          expect(
+            _contrast(
+              color,
+              Color.alphaBlend(
+                color.withValues(alpha: StatusPill.tintAlpha),
+                under,
+              ),
+            ),
+            greaterThanOrEqualTo(4.5),
+            reason: '$name pill on $surface',
+          );
+        }
+        // Pills over an effect thumbnail, whatever the image shows.
+        for (final image in [Colors.black, Colors.white]) {
+          expect(
+            _contrast(
+              color,
+              Color.alphaBlend(
+                colors.bg.withValues(alpha: StatusPill.overImageAlpha),
+                image,
+              ),
+            ),
+            greaterThanOrEqualTo(4.5),
+            reason: '$name pill over an image',
+          );
+        }
+      }
+      // The alert count badge on the selected sidebar item.
+      expect(
+        _contrast(
+          colors.danger,
+          Color.alphaBlend(
+            colors.danger.withValues(alpha: .15),
+            colors.surface2,
+          ),
+        ),
+        greaterThanOrEqualTo(4.5),
+        reason: 'alert badge',
+      );
+    }
+  });
+
+  for (final brightness in Brightness.values) {
+    test('keyboard focus draws a 2 px outline (${brightness.name})', () {
+      final theme = buildTheme(brightness);
+      final colors = LumiventColors.of(brightness);
+      const focused = {WidgetState.focused};
+      void expectRing(BorderSide? side, String reason) {
+        expect(side?.width, 2, reason: reason);
+        for (final under in [colors.bg, colors.surface, colors.surface2]) {
+          expect(
+            _contrast(side!.color, under),
+            greaterThanOrEqualTo(3),
+            reason: reason,
+          );
+        }
+      }
+
+      final buttons = {
+        'filled': theme.filledButtonTheme.style,
+        'outlined': theme.outlinedButtonTheme.style,
+        'text': theme.textButtonTheme.style,
+        'icon': theme.iconButtonTheme.style,
+        'segmented': theme.segmentedButtonTheme.style,
+      };
+      for (final MapEntry(key: name, value: style) in buttons.entries) {
+        expectRing(style?.side?.resolve(focused), name);
+      }
+      for (final selected in [false, true]) {
+        final states = {...focused, if (selected) WidgetState.selected};
+        expectRing(
+          WidgetStateProperty.resolveAs(theme.chipTheme.side, states),
+          'chip',
+        );
+        expect(theme.switchTheme.trackOutlineWidth!.resolve(states), 2);
+        final outline = theme.switchTheme.trackOutlineColor!.resolve(states)!;
+        expect(
+          _contrast(outline, colors.surface),
+          greaterThanOrEqualTo(3),
+          reason: 'switch',
+        );
+      }
+      // A segment is told apart from its neighbors, not only the whole group.
+      expect(
+        theme.segmentedButtonTheme.style!.textStyle!
+            .resolve(focused)!
+            .decoration,
+        TextDecoration.underline,
+      );
+    });
+  }
 
   test('lerp moves every role between the two palettes', () {
     final middle = LumiventColors.dark.lerp(LumiventColors.light, .5);

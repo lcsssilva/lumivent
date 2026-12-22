@@ -131,19 +131,23 @@ class _ColorPickerState extends State<ColorPicker> {
           runSpacing: 6,
           children: [
             for (final q in quickColors)
-              InkWell(
-                borderRadius: BorderRadius.circular(6),
-                onTap: () {
-                  setState(() => _load(q));
-                  widget.onChanged(q);
-                },
-                child: Container(
-                  width: 24,
-                  height: 24,
-                  decoration: BoxDecoration(
-                    color: toColor(q),
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: context.colors.border),
+              FocusRing(
+                radius: BorderRadius.circular(6),
+                builder: (focusNode) => InkWell(
+                  focusNode: focusNode,
+                  borderRadius: BorderRadius.circular(6),
+                  onTap: () {
+                    setState(() => _load(q));
+                    widget.onChanged(q);
+                  },
+                  child: Container(
+                    width: 24,
+                    height: 24,
+                    decoration: BoxDecoration(
+                      color: toColor(q),
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(color: context.colors.border),
+                    ),
                   ),
                 ),
               ),

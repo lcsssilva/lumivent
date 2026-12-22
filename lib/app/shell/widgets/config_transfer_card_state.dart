@@ -2,10 +2,13 @@ part of 'config_transfer_card.dart';
 
 class _ConfigTransferCardState extends State<ConfigTransferCard>
     with AsyncActionMixin<ConfigTransferCard> {
-  void _tell(String message) {
+  void _tell(String message, {bool error = false}) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(context).showSnackBar(
+      error
+          ? errorSnackBar(context, message)
+          : SnackBar(content: Text(message)),
+    );
   }
 
   Future<void> _run(Future<void> Function() job) => run(() async {
@@ -16,7 +19,10 @@ class _ConfigTransferCardState extends State<ConfigTransferCard>
       // The shell notifies every configuration write failure; this card would
       // only show the same problem a second time.
     } on Object catch (e) {
-      _tell(e is FormatException ? e.message : strings.shell.failed('$e'));
+      _tell(
+        e is FormatException ? e.message : strings.shell.failed('$e'),
+        error: true,
+      );
     }
   });
 

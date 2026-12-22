@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/ui/focus_ring.dart';
 import '../../../../core/ui/status_tone.dart';
 import '../../../../core/i18n/app_strings_scope.dart';
 import '../../../../core/ui/lumivent_colors.dart';
@@ -52,62 +53,67 @@ class FanGroupTile extends StatelessWidget {
             color: selected ? context.colors.accent : context.colors.border,
           ),
         ),
-        child: InkWell(
-          key: ValueKey('group-${config.group}'),
-          borderRadius: shape,
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(WeSizes.unit * 2),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        label,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontWeight: FontWeight.w600),
-                      ),
-                    ),
-                    if (failsafe) ...[
-                      Tooltip(
-                        message: strings.fans.noTemperatureSafeSpeed,
-                        child: Icon(
-                          StatusTone.warn.icon,
-                          key: ValueKey('group-failsafe-${config.group}'),
-                          size: WeSizes.iconSmall,
-                          color: StatusTone.warn.color(context.colors),
+        child: FocusRing(
+          radius: shape,
+          color: selected ? context.colors.text : null,
+          builder: (focusNode) => InkWell(
+            focusNode: focusNode,
+            key: ValueKey('group-${config.group}'),
+            borderRadius: shape,
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.all(WeSizes.unit * 2),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          label,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontWeight: FontWeight.w600),
                         ),
                       ),
-                      const SizedBox(width: WeSizes.unit / 2),
+                      if (failsafe) ...[
+                        Tooltip(
+                          message: strings.fans.noTemperatureSafeSpeed,
+                          child: Icon(
+                            StatusTone.warn.icon,
+                            key: ValueKey('group-failsafe-${config.group}'),
+                            size: WeSizes.iconSmall,
+                            color: StatusTone.warn.color(context.colors),
+                          ),
+                        ),
+                        const SizedBox(width: WeSizes.unit / 2),
+                      ],
+                      Text(
+                        '${config.size.diameterMm} mm',
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(color: context.colors.muted),
+                      ),
                     ],
-                    Text(
-                      '${config.size.diameterMm} mm',
-                      style: Theme.of(context).textTheme.bodySmall
-                          ?.copyWith(color: context.colors.muted),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: WeSizes.unit / 2),
-                Opacity(
-                  opacity: stale ? .5 : 1,
-                  child: Text(
-                    invalid
-                        ? strings.monitoring.invalidReading
-                        : hasFan
-                        ? '${strings.grouped((rpm ?? 0).round())} RPM'
-                        : strings.fans.noFan,
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      color: invalid
-                          ? context.colors.warn
+                  ),
+                  const SizedBox(height: WeSizes.unit / 2),
+                  Opacity(
+                    opacity: stale ? .5 : 1,
+                    child: Text(
+                      invalid
+                          ? strings.monitoring.invalidReading
                           : hasFan
-                          ? context.colors.text
-                          : context.colors.muted,
+                          ? '${strings.grouped((rpm ?? 0).round())} RPM'
+                          : strings.fans.noFan,
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        color: invalid
+                            ? context.colors.warn
+                            : hasFan
+                            ? context.colors.text
+                            : context.colors.muted,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

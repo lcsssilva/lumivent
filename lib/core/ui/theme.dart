@@ -117,6 +117,21 @@ ThemeData buildTheme(Brightness brightness) {
     }
     return null;
   });
+  // The 2 px outline of keyboard focus. A control filled with the accent is
+  // ringed in the text color, outside its edge, because an accent line would
+  // disappear into the fill.
+  final ring = BorderSide(color: c.accent, width: 2);
+  final filledRing = BorderSide(
+    color: c.text,
+    width: 2,
+    strokeAlign: BorderSide.strokeAlignOutside,
+  );
+  WidgetStateProperty<BorderSide?> focusSide(
+    BorderSide focused, [
+    BorderSide? rest,
+  ]) => WidgetStateProperty.resolveWith(
+    (states) => states.contains(WidgetState.focused) ? focused : rest,
+  );
   // A selected chip is filled with the accent. Its color covers the states
   // itself because Material drops the hover ink of a chip with a custom color.
   final chipColor = WidgetStateProperty.resolveWith<Color?>((states) {
@@ -208,8 +223,17 @@ ThemeData buildTheme(Brightness brightness) {
       trackColor: WidgetStateProperty.resolveWith(
         (s) => s.contains(WidgetState.selected) ? c.accent : c.surface2,
       ),
-      trackOutlineColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.selected) ? c.accent : c.border,
+      // A focused switch that is on has an accent track: its outline is the
+      // text color.
+      trackOutlineColor: WidgetStateProperty.resolveWith((s) {
+        final selected = s.contains(WidgetState.selected);
+        if (s.contains(WidgetState.focused)) {
+          return selected ? c.text : c.accent;
+        }
+        return selected ? c.accent : c.border;
+      }),
+      trackOutlineWidth: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.focused) ? 2 : null,
       ),
     ),
     checkboxTheme: CheckboxThemeData(
@@ -223,6 +247,15 @@ ThemeData buildTheme(Brightness brightness) {
     chipTheme: ChipThemeData(
       color: chipColor,
       checkmarkColor: c.onAccent,
+      // Never null: Material cannot interpolate two themes whose state sides
+      // resolve to nothing. The resting sides are the Material 3 ones.
+      side: WidgetStateBorderSide.resolveWith((states) {
+        final selected = states.contains(WidgetState.selected);
+        if (states.contains(WidgetState.focused)) {
+          return selected ? filledRing : ring;
+        }
+        return BorderSide(color: selected ? Colors.transparent : c.border);
+      }),
       labelStyle: text.bodyLarge?.copyWith(
         fontWeight: FontWeight.w500,
         color: chipLabel,
@@ -248,6 +281,7 @@ ThemeData buildTheme(Brightness brightness) {
     iconButtonTheme: IconButtonThemeData(
       style: ButtonStyle(
         overlayColor: buttonOverlay,
+        side: focusSide(ring),
         foregroundColor: WidgetStateProperty.resolveWith(
           (s) => s.contains(WidgetState.disabled)
               ? c.muted.withValues(alpha: .5)
@@ -266,7 +300,17 @@ ThemeData buildTheme(Brightness brightness) {
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: ButtonStyle(
         overlayColor: buttonOverlay,
-        side: WidgetStatePropertyAll(BorderSide(color: c.border)),
+        // Material draws one outline for the whole group, so the focused
+        // segment is also underlined.
+        side: focusSide(ring, BorderSide(color: c.border)),
+        textStyle: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.focused)
+              ? text.labelLarge?.copyWith(
+                  decoration: TextDecoration.underline,
+                  decorationThickness: 2,
+                )
+              : text.labelLarge,
+        ),
         backgroundColor: WidgetStateProperty.resolveWith(
           (s) => s.contains(WidgetState.selected)
               ? c.accent.withValues(alpha: .18)
@@ -279,20 +323,23 @@ ThemeData buildTheme(Brightness brightness) {
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(shape: popupShape)
-          .copyWith(overlayColor: filledOverlay),
+          .copyWith(overlayColor: filledOverlay, side: focusSide(filledRing)),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
-      style: OutlinedButton.styleFrom(
-        foregroundColor: c.text,
-        side: BorderSide(color: c.border),
-        shape: popupShape,
-      ).copyWith(overlayColor: buttonOverlay),
+      style:
+          OutlinedButton.styleFrom(
+            foregroundColor: c.text,
+            shape: popupShape,
+          ).copyWith(
+            overlayColor: buttonOverlay,
+            side: focusSide(ring, BorderSide(color: c.border)),
+          ),
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
         foregroundColor: c.accentHover,
         shape: popupShape,
-      ).copyWith(overlayColor: buttonOverlay),
+      ).copyWith(overlayColor: buttonOverlay, side: focusSide(ring)),
     ),
   );
 }

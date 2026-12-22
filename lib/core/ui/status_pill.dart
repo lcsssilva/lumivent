@@ -11,6 +11,13 @@ class StatusPill extends StatelessWidget {
     required this.color,
     this.background,
   });
+
+  /// Strength of the tint of [color] behind the label.
+  static const tintAlpha = .12;
+
+  /// Strength of the window color behind a pill drawn over an image.
+  static const overImageAlpha = .92;
+
   final String label;
   final Color color;
 
@@ -24,7 +31,7 @@ class StatusPill extends StatelessWidget {
       vertical: WeSizes.unit / 2,
     ),
     decoration: BoxDecoration(
-      color: background ?? color.withValues(alpha: .12),
+      color: background ?? color.withValues(alpha: tintAlpha),
       borderRadius: BorderRadius.circular(999),
     ),
     child: Row(

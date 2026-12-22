@@ -66,7 +66,9 @@ class EffectCard extends StatelessWidget {
                       EffectSupport.unsupported => explore.unsupported,
                     },
                     color: badgeColor,
-                    background: context.colors.bg.withValues(alpha: .82),
+                    background: context.colors.bg.withValues(
+                      alpha: StatusPill.overImageAlpha,
+                    ),
                   ),
                 ),
                 if (applied)
@@ -76,7 +78,9 @@ class EffectCard extends StatelessWidget {
                     child: StatusPill(
                       label: explore.appliedBadge,
                       color: context.colors.accent,
-                      background: context.colors.bg.withValues(alpha: .82),
+                      background: context.colors.bg.withValues(
+                        alpha: StatusPill.overImageAlpha,
+                      ),
                     ),
                   ),
               ],

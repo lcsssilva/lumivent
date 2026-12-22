@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/i18n/app_strings_scope.dart';
+import '../../../core/ui/error_snack_bar.dart';
 import '../../../core/persistence/config_store.dart';
 import '../../../core/persistence/newer_section_schema.dart';
 import '../../fan_ports/fan_ports_notifier.dart';

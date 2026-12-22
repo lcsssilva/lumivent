@@ -48,12 +48,11 @@ class _ShellViewState extends ConsumerState<ShellView> {
       if (failure == null || !mounted) return;
       final common = context.strings.common;
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        SnackBar(
-          content: Text(
-            failure.cause is NewerSectionSchema
-                ? common.configNewerSchema
-                : common.configWriteFailed,
-          ),
+        errorSnackBar(
+          context,
+          failure.cause is NewerSectionSchema
+              ? common.configNewerSchema
+              : common.configWriteFailed,
         ),
       );
     });

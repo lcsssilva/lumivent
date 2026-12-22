@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/ui/focus_ring.dart';
 import '../../../../core/ui/lumivent_colors.dart';
 import '../../domain/rgb.dart';
 import 'color_picker.dart';
@@ -20,16 +21,20 @@ class ColorSwatchButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Tooltip(
     message: color.toHex(),
-    child: InkWell(
-      borderRadius: BorderRadius.circular(8),
-      onTap: () => showColorPickerDialog(context, color, onChanged),
-      child: Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          color: toColor(color),
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: context.colors.border),
+    child: FocusRing(
+      radius: BorderRadius.circular(8),
+      builder: (focusNode) => InkWell(
+        focusNode: focusNode,
+        borderRadius: BorderRadius.circular(8),
+        onTap: () => showColorPickerDialog(context, color, onChanged),
+        child: Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(
+            color: toColor(color),
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: context.colors.border),
+          ),
         ),
       ),
     ),

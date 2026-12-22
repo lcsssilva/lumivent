@@ -18,11 +18,9 @@ class _ExploreViewState extends ConsumerState<ExploreView>
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(
-          content: Text(message),
-          backgroundColor: error ? context.colors.danger : null,
-          duration: Duration(seconds: error ? 6 : 4),
-        ),
+        error
+            ? errorSnackBar(context, message)
+            : SnackBar(content: Text(message)),
       );
   }
 

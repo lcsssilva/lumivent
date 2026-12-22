@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/ui/focus_ring.dart';
 import '../../../../core/i18n/app_strings.dart';
 import '../../../../core/i18n/app_strings_scope.dart';
 import '../../../../core/ui/status_dot.dart';
@@ -78,135 +79,141 @@ class DeviceItem extends StatelessWidget {
           ),
           borderRadius: BorderRadius.circular(10),
         ),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(10),
-          onTap: supported ? onTap : null,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              WeSizes.unit,
-              0,
-              WeSizes.unit / 2,
-              WeSizes.unit,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Tooltip(
-                      message: tip,
-                      child: Padding(
-                        padding: const EdgeInsets.all(WeSizes.unit / 2),
-                        child: StatusDot(
-                          dot,
-                          key: ValueKey('status-${id.name}'),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: WeSizes.unit / 2),
-                    Expanded(
-                      child: Text(
-                        deviceLabel(strings, id, fanGroupNames),
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontWeight: FontWeight.w500),
-                      ),
-                    ),
-                    if (supported)
-                      Transform.scale(
-                        scale: .8,
-                        child: Switch(
-                          key: ValueKey('device-switch-${id.name}'),
-                          // The default tap target would add a gap above.
-                          materialTapTargetSize:
-                              MaterialTapTargetSize.shrinkWrap,
-                          value: deviceConfig.enabled,
-                          onChanged: (v) => onEdit(
-                            (c) => c.withDevice(
-                              id,
-                              deviceConfig.copyWith(enabled: v),
-                            ),
+        child: FocusRing(
+          radius: BorderRadius.circular(10),
+          color: selected ? context.colors.text : null,
+          builder: (focusNode) => InkWell(
+            focusNode: focusNode,
+            borderRadius: BorderRadius.circular(10),
+            onTap: supported ? onTap : null,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                WeSizes.unit,
+                0,
+                WeSizes.unit / 2,
+                WeSizes.unit,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Tooltip(
+                        message: tip,
+                        child: Padding(
+                          padding: const EdgeInsets.all(WeSizes.unit / 2),
+                          child: StatusDot(
+                            dot,
+                            key: ValueKey('status-${id.name}'),
                           ),
                         ),
                       ),
-                  ],
-                ),
-                if (!supported)
-                  Padding(
-                    padding: const EdgeInsets.only(left: WeSizes.unit * 3),
-                    child: Text(
-                      l.unsupported,
-                      style: Theme.of(context).textTheme.bodySmall
-                          ?.copyWith(color: context.colors.muted),
-                    ),
-                  )
-                else ...[
-                  if (outputPhaseLabel(strings, phase) case final label?)
+                      const SizedBox(width: WeSizes.unit / 2),
+                      Expanded(
+                        child: Text(
+                          deviceLabel(strings, id, fanGroupNames),
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontWeight: FontWeight.w500),
+                        ),
+                      ),
+                      if (supported)
+                        Transform.scale(
+                          scale: .8,
+                          child: Switch(
+                            key: ValueKey('device-switch-${id.name}'),
+                            // The default tap target would add a gap above.
+                            materialTapTargetSize:
+                                MaterialTapTargetSize.shrinkWrap,
+                            value: deviceConfig.enabled,
+                            onChanged: (v) => onEdit(
+                              (c) => c.withDevice(
+                                id,
+                                deviceConfig.copyWith(enabled: v),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  if (!supported)
                     Padding(
-                      padding: const EdgeInsets.only(
-                        left: WeSizes.unit * 3,
-                        bottom: WeSizes.tight,
-                      ),
-                      child: _phaseLine(
-                        context,
-                        key: ValueKey('phase-${id.name}'),
-                        // The dot already carries the issue text of an
-                        // unavailable device.
-                        tooltip: phase == DeviceOutputPhase.unavailable
-                            ? null
-                            : tip,
-                        icon: outputPhaseIcon(phase),
-                        label: label,
-                        color: dot,
-                      ),
-                    ),
-                  if (turnedOff)
-                    Padding(
-                      padding: const EdgeInsets.only(
-                        left: WeSizes.unit * 3,
-                        bottom: WeSizes.tight,
-                      ),
-                      child: _phaseLine(
-                        context,
-                        key: ValueKey('off-${id.name}'),
-                        tooltip: l.turnedOffByConfigHint,
-                        icon: Icons.power_settings_new,
-                        label: l.turnedOffByConfig,
-                        color: context.colors.muted,
-                      ),
-                    ),
-                  if (auto)
-                    Padding(
-                      padding: const EdgeInsets.only(
-                        left: WeSizes.unit * 3,
-                        bottom: WeSizes.tight,
-                      ),
+                      padding: const EdgeInsets.only(left: WeSizes.unit * 3),
                       child: Text(
-                        l.autoHardware,
-                        key: const Key('auto-badge'),
+                        l.unsupported,
                         style: Theme.of(context).textTheme.bodySmall
                             ?.copyWith(color: context.colors.muted),
                       ),
+                    )
+                  else ...[
+                    if (outputPhaseLabel(strings, phase) case final label?)
+                      Padding(
+                        padding: const EdgeInsets.only(
+                          left: WeSizes.unit * 3,
+                          bottom: WeSizes.tight,
+                        ),
+                        child: _phaseLine(
+                          context,
+                          key: ValueKey('phase-${id.name}'),
+                          // The dot already carries the issue text of an
+                          // unavailable device.
+                          tooltip: phase == DeviceOutputPhase.unavailable
+                              ? null
+                              : tip,
+                          icon: outputPhaseIcon(phase),
+                          label: label,
+                          color: dot,
+                        ),
+                      ),
+                    if (turnedOff)
+                      Padding(
+                        padding: const EdgeInsets.only(
+                          left: WeSizes.unit * 3,
+                          bottom: WeSizes.tight,
+                        ),
+                        child: _phaseLine(
+                          context,
+                          key: ValueKey('off-${id.name}'),
+                          tooltip: l.turnedOffByConfigHint,
+                          icon: Icons.power_settings_new,
+                          label: l.turnedOffByConfig,
+                          color: context.colors.muted,
+                        ),
+                      ),
+                    if (auto)
+                      Padding(
+                        padding: const EdgeInsets.only(
+                          left: WeSizes.unit * 3,
+                          bottom: WeSizes.tight,
+                        ),
+                        child: Text(
+                          l.autoHardware,
+                          key: const Key('auto-badge'),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: context.colors.muted),
+                        ),
+                      ),
+                    const SizedBox(height: WeSizes.tight),
+                    // Full-width dropdown: the strip is narrow, so the mode must
+                    // have the whole item width instead of sharing a row.
+                    PanelDropdown<LightMode>(
+                      key: ValueKey('device-mode-${id.name}'),
+                      value: deviceConfig.mode,
+                      items: [
+                        for (final m in LightMode.values)
+                          if (id.accepts(m)) m,
+                      ],
+                      labelOf: (m) => modeLabel(strings, m),
+                      onChanged: (m) {
+                        onEdit(
+                          (c) =>
+                              c.withDevice(id, deviceConfig.copyWith(mode: m)),
+                        );
+                        onTap();
+                      },
                     ),
-                  const SizedBox(height: WeSizes.tight),
-                  // Full-width dropdown: the strip is narrow, so the mode must
-                  // have the whole item width instead of sharing a row.
-                  PanelDropdown<LightMode>(
-                    key: ValueKey('device-mode-${id.name}'),
-                    value: deviceConfig.mode,
-                    items: [
-                      for (final m in LightMode.values)
-                        if (id.accepts(m)) m,
-                    ],
-                    labelOf: (m) => modeLabel(strings, m),
-                    onChanged: (m) {
-                      onEdit(
-                        (c) => c.withDevice(id, deviceConfig.copyWith(mode: m)),
-                      );
-                      onTap();
-                    },
-                  ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),
