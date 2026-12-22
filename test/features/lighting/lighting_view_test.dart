@@ -242,7 +242,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('device-alv2Group2')));
     await tester.pump(const Duration(milliseconds: 100));
 
-    expect(find.text('Ventoinha inteira'), findsOneWidget);
+    expect(find.text('Fan inteira'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('hw-mode')));
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Rainbow Morph'), findsWidgets);
@@ -495,7 +495,7 @@ void main() {
     expect(cfg().alv2Hardware[1].scope, Alv2Scope.innerOuter);
     expect(cfg().alv2Hardware[1].mode, 'StaticColor_Inner');
 
-    await tester.tap(find.text('Ventoinha inteira'));
+    await tester.tap(find.text('Fan inteira'));
     await tester.pump(const Duration(milliseconds: 100));
     expect(cfg().alv2Hardware[1].scope, Alv2Scope.whole);
     expect(cfg().alv2Hardware[1].mode, 'StaticColor');

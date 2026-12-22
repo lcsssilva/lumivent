@@ -123,11 +123,11 @@ class FansStringsPt extends FansStrings {
   @override
   String get currentRpm => 'RPM atual';
   @override
-  String get duty => 'Duty';
+  String get duty => 'Potência';
   @override
   String get target => 'Alvo';
   @override
-  String dutyAndRpm(String duty, String rpm) => 'duty $duty % · $rpm rpm';
+  String dutyAndRpm(String duty, String rpm) => 'potência $duty % · $rpm RPM';
 
   @override
   String hubBanner(String status) =>

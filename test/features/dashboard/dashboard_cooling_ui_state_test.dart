@@ -75,11 +75,11 @@ void main() {
 
       expect(
         _group().rpmText(AppStrings.en, TemperatureUnit.celsius),
-        '1,200 rpm',
+        '1,200 RPM',
       );
       expect(
         _group().rpmText(AppStrings.pt, TemperatureUnit.celsius),
-        '1.200 rpm',
+        '1.200 RPM',
       );
     });
 
@@ -118,7 +118,7 @@ void main() {
     });
 
     test('the pump reads stopped, absent, or invalid distinctly', () {
-      expect(_cooling().pumpText(AppStrings.en), '2,700 rpm');
+      expect(_cooling().pumpText(AppStrings.en), '2,700 RPM');
       expect(_cooling().pumpTone, StatusTone.ok);
 
       final stopped = _cooling(pump: const DashboardReadingUiState(0));
@@ -135,7 +135,7 @@ void main() {
     });
 
     test('the GPU fan separates zero-fan, hot stop, and no reading', () {
-      expect(_cooling().gpuFanText(AppStrings.en), '1,500 rpm');
+      expect(_cooling().gpuFanText(AppStrings.en), '1,500 RPM');
       expect(_cooling().gpuFanTone, StatusTone.ok);
 
       final zero = _cooling(

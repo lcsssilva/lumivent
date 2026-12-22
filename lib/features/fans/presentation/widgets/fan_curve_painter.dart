@@ -103,7 +103,7 @@ class FanCurvePainter extends CustomPainter {
         Offset(r.right + 6, y),
       );
     }
-    _text(canvas, 'rpm', Offset(r.right + 6, r.top - 16), color: colors.muted);
+    _text(canvas, 'RPM', Offset(r.right + 6, r.top - 16), color: colors.muted);
 
     canvas.save();
     canvas.clipRect(r.inflate(2));

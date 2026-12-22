@@ -42,7 +42,7 @@ String formatMetric(
     MetricUnit.percent => '${v.round()} %',
     MetricUnit.megahertz =>
       v >= 1000 ? '${strings.decimal(v / 1000, 2)} GHz' : '${v.round()} MHz',
-    MetricUnit.rpm => '${strings.grouped(v.round())} rpm',
+    MetricUnit.rpm => '${strings.grouped(v.round())} RPM',
     MetricUnit.watts => '${v.round()} W',
     MetricUnit.bytes => formatGiB(v, strings),
   };

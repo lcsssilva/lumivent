@@ -40,7 +40,7 @@ class DashboardStringsEn extends DashboardStrings {
   String dutyValue(int percent) => '$percent % duty';
   @override
   String get noFanGroups =>
-      'No fan group has reported a speed. Check the hub in Fans.';
+      'No fan group has reported a speed. Check the hub in Cooling.';
   @override
   String get effect => 'Effect';
   @override

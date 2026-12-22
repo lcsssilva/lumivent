@@ -52,7 +52,7 @@ class HistoryStringsPt extends HistoryStrings {
   @override
   String get gpuMemory => 'Temperatura da memória';
   @override
-  String get gpuFan => 'Ventoinha';
+  String get gpuFan => 'Fan';
   @override
   String get gpuPower => 'Consumo';
   @override

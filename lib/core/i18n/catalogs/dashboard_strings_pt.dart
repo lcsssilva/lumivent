@@ -38,10 +38,10 @@ class DashboardStringsPt extends DashboardStrings {
   @override
   String get safeSpeed => 'Velocidade segura';
   @override
-  String dutyValue(int percent) => '$percent % de duty';
+  String dutyValue(int percent) => '$percent % de potência';
   @override
   String get noFanGroups =>
-      'Nenhum grupo de fans informou a velocidade. Veja o hub em Fans.';
+      'Nenhum grupo de fans informou a velocidade. Veja o hub em Refrigeração.';
   @override
   String get effect => 'Efeito';
   @override

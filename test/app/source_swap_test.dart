@@ -397,7 +397,7 @@ void main() {
             findsNothing,
           );
           expect(find.textContaining(RegExp(r'^\d+ °C$')), findsWidgets);
-          expect(find.textContaining(' rpm'), findsWidgets);
+          expect(find.textContaining(' RPM'), findsWidgets);
 
           // Unmount before the providers are disposed.
           await tester.pumpWidget(const SizedBox());

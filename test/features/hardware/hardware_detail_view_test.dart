@@ -230,7 +230,7 @@ void main() {
 
     expect(find.text('Grupo 1'), findsOneWidget);
     expect(find.text('Grupo 0'), findsNothing, reason: 'group 0 is empty');
-    expect(find.text('1.005 rpm'), findsOneWidget);
+    expect(find.text('1.005 RPM'), findsOneWidget);
     expect(
       find.text('${pt.hardware.device}: ${pt.devices.notFound}'),
       findsOneWidget,

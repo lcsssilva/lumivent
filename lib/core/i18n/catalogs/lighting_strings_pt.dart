@@ -100,7 +100,7 @@ class LightingStringsPt extends LightingStrings {
   @override
   String get effectLibrary => 'Biblioteca de efeitos';
   @override
-  String get importEffectsHint => 'Importe efeitos HTML na aba Explore.';
+  String get importEffectsHint => 'Importe efeitos HTML na página Explorar.';
   @override
   String previewTitle(int width, int height) => 'Prévia $width×$height';
   @override
@@ -123,7 +123,7 @@ class LightingStringsPt extends LightingStrings {
       'Não foi possível ler a biblioteca.\nDetalhes técnicos: $error';
   @override
   String get effectNotInstalled =>
-      'Este efeito não está instalado. Importe-o na aba Explore.';
+      'Este efeito não está instalado. Importe-o na página Explorar.';
   @override
   String get fixedSpeedNotice => 'Velocidade fixa nas fans (modo do firmware).';
   @override
@@ -172,7 +172,7 @@ class LightingStringsPt extends LightingStrings {
   @override
   String get identify => 'Identificar';
   @override
-  String get wholeFan => 'Ventoinha inteira';
+  String get wholeFan => 'Fan inteira';
   @override
   String get innerOuter => 'Interno + externo';
   @override
@@ -181,7 +181,7 @@ class LightingStringsPt extends LightingStrings {
   String get mergeActive =>
       'Merge ativo: o modo de grupo é substituído pelo modo merge.';
   @override
-  String get fansInGroup => 'Ventoinhas no grupo';
+  String get fansInGroup => 'Fans no grupo';
   @override
   String get mergeBetweenGroups => 'Merge entre grupos';
   @override

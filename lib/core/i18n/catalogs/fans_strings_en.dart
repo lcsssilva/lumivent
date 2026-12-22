@@ -126,7 +126,7 @@ class FansStringsEn extends FansStrings {
   @override
   String get target => 'Target';
   @override
-  String dutyAndRpm(String duty, String rpm) => 'duty $duty % · $rpm rpm';
+  String dutyAndRpm(String duty, String rpm) => 'duty $duty % · $rpm RPM';
 
   @override
   String hubBanner(String status) =>

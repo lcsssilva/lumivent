@@ -198,7 +198,7 @@ void main() {
       expect(stopped.text(AppStrings.en, TemperatureUnit.celsius), 'stopped');
       expect(stopped.isFault, isTrue);
       final running = _ui(reading: {_pumpId: 2400}).readOnlyFans.single;
-      expect(running.text(AppStrings.en, TemperatureUnit.celsius), '2,400 rpm');
+      expect(running.text(AppStrings.en, TemperatureUnit.celsius), '2,400 RPM');
       expect(running.isFault, isFalse);
     });
 

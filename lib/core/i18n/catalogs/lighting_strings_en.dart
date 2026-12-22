@@ -99,7 +99,7 @@ class LightingStringsEn extends LightingStrings {
   @override
   String get effectLibrary => 'Effect library';
   @override
-  String get importEffectsHint => 'Import HTML effects in the Explore tab.';
+  String get importEffectsHint => 'Import HTML effects in the Explore page.';
   @override
   String previewTitle(int width, int height) => 'Preview $width×$height';
   @override
@@ -122,7 +122,7 @@ class LightingStringsEn extends LightingStrings {
       'Could not read the library.\nTechnical details: $error';
   @override
   String get effectNotInstalled =>
-      'This effect is not installed. Import it in the Explore tab.';
+      'This effect is not installed. Import it in the Explore page.';
   @override
   String get fixedSpeedNotice => 'Fixed speed on the fans (firmware mode).';
   @override
