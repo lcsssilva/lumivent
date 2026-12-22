@@ -5,6 +5,7 @@ import '../../../monitoring/monitoring.dart';
 import '../../../preferences/preferences.dart';
 import '../../application/fan_group_status.dart';
 import '../../application/fan_temp_metric.dart';
+import '../../application/hub_port_presence.dart';
 import '../../application/messages/fans_status.dart';
 import '../../domain/fan_group.dart';
 import '../../domain/fan_group_config.dart';
@@ -66,8 +67,7 @@ class FansUiState {
 
   /// Whether each hub group has ever reported a positive RPM.
   List<bool> get groupsWithFan => [
-    for (var g = 0; g < fanGroupCount; g++)
-      history.everPositive(Metrics.alv2Rpm(g)),
+    for (var g = 0; g < fanGroupCount; g++) hubPortHasFan(history, g),
   ];
 
   /// The user's choice, else the first group with a fan, else group 1.

@@ -22,7 +22,7 @@ Future<void> showSmartDetails(
       '0x${smart.criticalWarning.toRadixString(16).padLeft(2, '0').toUpperCase()}'
           '${smart.warnings.isEmpty ? '' : ' (${smart.warnings.map(s.smartWarning).join(', ')})'}',
     ),
-    (s.compositeTemperature, kelvin(smart.compositeKelvin)),
+    (s.compositeTemperature, formatTemp(smart.compositeCelsius, unit)),
     (s.availableSpare, '${smart.availableSpare} %'),
     (s.spareThreshold, '${smart.availableSpareThreshold} %'),
     (s.percentageUsed, '${smart.percentageUsed} %'),

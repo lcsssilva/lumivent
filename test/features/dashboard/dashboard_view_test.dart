@@ -192,6 +192,7 @@ void main() {
     await pump(
       tester,
       events: [
+        sensorsUpdate({Metrics.cpuTctl: 52, 'alv2.g1': 1100}),
         sensorsUpdate({Metrics.cpuTctl: 52, 'alv2.g1': 0}),
       ],
     );

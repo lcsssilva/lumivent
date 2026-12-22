@@ -224,17 +224,29 @@ void main() {
       },
     );
 
-    test(
-      'a group that stopped (0 rpm) is listed; port 0 only if it turned',
-      () async {
-        start();
-        final ui = await emit([
-          sensorsUpdate({...healthyReading, 'alv2.g0': 0, 'alv2.g3': 0}),
-        ]);
-        expect(ui.cooling.groups.map((g) => g.group), [1, 2, 3]);
-        expect(ui.cooling.groups.last.stopped, isTrue);
-      },
-    );
+    test('a port that never turned is not a fan', () async {
+      start();
+      final ui = await emit([
+        sensorsUpdate({
+          ...healthyReading,
+          'alv2.g0': 0,
+          'alv2.g1': 0,
+          'alv2.g2': 0,
+          'alv2.g3': 0,
+        }),
+      ]);
+      expect(ui.cooling.groups, isEmpty);
+    });
+
+    test('a group that turned and then stopped stays listed', () async {
+      start();
+      await emit([sensorsUpdate(healthyReading)]);
+      final ui = await emit([
+        sensorsUpdate({...healthyReading, 'alv2.g2': 0, 'alv2.g3': 0}),
+      ]);
+      expect(ui.cooling.groups.map((g) => g.group), [1, 2]);
+      expect(ui.cooling.groups.last.stopped, isTrue);
+    });
 
     test('a group that stops reading keeps its row with no reading', () async {
       start();
@@ -401,6 +413,22 @@ void main() {
       // nvme0 has a live 41 °C; nvme1 falls back to its SMART composite 40.85.
       expect(ui.storage.hottestCelsius, 41);
       expect(ui.storage.worstHealth, SsdHealth.caution);
+    });
+
+    test('a SMART log without temperature is not -273 degrees', () async {
+      start();
+      final ui = await emit([
+        SsdsUpdated([
+          SsdInfo(
+            controller: 'nvme0',
+            model: 'A',
+            serial: '1',
+            firmware: 'f',
+            smart: smartLog(compositeKelvin: 0),
+          ),
+        ], DateTime(2026)),
+      ]);
+      expect(ui.storage.hottestCelsius, isNull);
     });
 
     test('drives without SMART have no health', () async {

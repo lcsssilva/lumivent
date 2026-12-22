@@ -4,7 +4,7 @@ import '../../../alerts/alerts.dart' show alertsProvider;
 import '../../../devices/devices.dart'
     show DeviceStatus, devicesProvider, lostDevicesProvider;
 import '../../../fans/fans.dart'
-    show fanGroupCount, fansProvider, fansStatusProvider;
+    show fanGroupCount, fansProvider, fansStatusProvider, hubPortHasFan;
 import '../../../lighting/lighting.dart'
     show
         LightOutputState,
@@ -130,9 +130,7 @@ DashboardCoolingUiState _cooling(
     unit: unit,
     groups: [
       for (var g = 0; g < fanGroupCount; g++)
-        // Port 0 is usually empty: show it only when it has turned.
-        if (g > 0 && history.seen(Metrics.alv2Rpm(g)) ||
-            history.everPositive(Metrics.alv2Rpm(g)))
+        if (hubPortHasFan(history, g))
           DashboardCoolingGroupUiState(
             group: g,
             name: config[g].name,

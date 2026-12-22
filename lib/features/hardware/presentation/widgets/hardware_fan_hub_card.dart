@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/i18n/app_strings_scope.dart';
+import '../../../fans/fans.dart' show fanGroupCount, hubPortHasFan;
 import '../../../monitoring/monitoring.dart' show MetricUnit, Metrics;
 import '../view_models/hardware_readings_ui_state.dart';
 import 'metric_card.dart';
@@ -19,12 +20,9 @@ class HardwareFanHubCard extends StatelessWidget {
     final v = readings;
     final strings = context.strings;
     final s = strings.monitoring;
-    // Group 0 is usually empty: show it only when it has RPM.
     final groups = [
-      for (var g = 0; g < 4; g++)
-        if (g > 0 && v.history.seen(Metrics.alv2Rpm(g)) ||
-            v.history.everPositive(Metrics.alv2Rpm(g)))
-          g,
+      for (var g = 0; g < fanGroupCount; g++)
+        if (hubPortHasFan(v.history, g)) g,
     ];
     return MetricCard(
       title: s.alv2Fans,

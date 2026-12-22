@@ -8,6 +8,7 @@ export 'application/fans_status_notifier.dart'
     show FansStatusNotifier, fansStatusProvider;
 export 'application/fans_engine_module.dart' show FansEngineModule;
 export 'application/fan_group_status.dart' show FanGroupStatus;
+export 'application/hub_port_presence.dart' show hubPortHasFan;
 export 'application/messages/fans_status.dart' show FansStatus;
 export 'application/messages/set_fans_config.dart' show SetFansConfig;
 export 'domain/fan_curve.dart';

@@ -61,5 +61,9 @@ void main() {
       expect(s.bytesWritten, 512000000);
       expect(smartLog().compositeCelsius, closeTo(40.85, 1e-9));
     });
+
+    test('a composite temperature of 0 K means no reading', () {
+      expect(smartLog(compositeKelvin: 0).compositeCelsius, isNull);
+    });
   });
 }

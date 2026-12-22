@@ -81,6 +81,48 @@ void main() {
     );
   });
 
+  testWidgets('a hub port that never turned is not listed', (tester) async {
+    await pump(
+      tester,
+      'fan-hub',
+      events: [
+        sensorsUpdate({...healthyReading, 'alv2.g3': 0}),
+      ],
+    );
+
+    expect(find.text(pt.common.groupName(1)), findsOneWidget);
+    expect(find.text(pt.common.groupName(3)), findsNothing);
+  });
+
+  testWidgets('a SMART log without temperature shows no reading', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      'storage',
+      events: [
+        SsdsUpdated([
+          SsdInfo(
+            controller: 'nvme0',
+            model: 'Drive',
+            serial: '1',
+            firmware: 'f',
+            smart: smartLog(compositeKelvin: 0),
+          ),
+        ], DateTime(2026)),
+      ],
+    );
+
+    expect(find.text('Drive'), findsWidgets);
+    expect(find.textContaining('-273'), findsNothing);
+    expect(find.textContaining('−273'), findsNothing);
+
+    await tester.tap(find.text(pt.common.details));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('-273'), findsNothing);
+    expect(find.textContaining('−273'), findsNothing);
+  });
+
   testWidgets('gpu: junction headline, zero-fan, device and output', (
     tester,
   ) async {
