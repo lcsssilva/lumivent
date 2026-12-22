@@ -54,24 +54,45 @@ class Sidebar extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const SidebarBrand(),
-          // Scrolls instead of overflowing when the window is short.
+          // The destinations come first: in a short window the device summary
+          // is what scrolls out of view, not a page.
           Expanded(
-            child: ListView(
-              padding: EdgeInsets.zero,
-              children: [
-                for (final r in _main)
-                  SidebarNavItem(
-                    route: r,
-                    selected: r == route,
-                    badgeCount: r == AppRoute.alerts && activeAlerts > 0
-                        ? activeAlerts
-                        : null,
-                    onTap: () => go(r),
+            child: LayoutBuilder(
+              builder: (context, box) => SingleChildScrollView(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: box.maxHeight),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (final r in _main)
+                            SidebarNavItem(
+                              route: r,
+                              selected: r == route,
+                              badgeCount:
+                                  r == AppRoute.alerts && activeAlerts > 0
+                                  ? activeAlerts
+                                  : null,
+                              onTap: () => go(r),
+                            ),
+                        ],
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.only(top: WeSizes.unit * 1.5),
+                        child: DeviceSummary(
+                          snapshot: devices,
+                          lostDevices: lostDevices,
+                        ),
+                      ),
+                    ],
                   ),
-              ],
+                ),
+              ),
             ),
           ),
-          DeviceSummary(snapshot: devices, lostDevices: lostDevices),
           const Divider(height: 24),
           SidebarNavItem(
             route: AppRoute.settings,

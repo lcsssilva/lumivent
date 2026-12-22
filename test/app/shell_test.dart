@@ -9,6 +9,8 @@ import 'package:lumivent/app/we_app.dart';
 import 'package:lumivent/app/bootstrap_failure_app.dart';
 import 'package:lumivent/app/navigation/app_route.dart';
 import 'package:lumivent/app/navigation/router.dart';
+import 'package:lumivent/app/shell/widgets/sidebar.dart';
+import 'package:lumivent/app/shell/widgets/sidebar_nav_item.dart';
 import 'package:lumivent/app/shell/widgets/top_bar.dart';
 import 'package:lumivent/app/ui_language_binding.dart';
 import 'package:lumivent/core/i18n/app_strings.dart';
@@ -324,6 +326,49 @@ void main() {
       });
     }
   }
+
+  testWidgets('the smallest window shows every destination whole', (
+    tester,
+  ) async {
+    await pumpApp(tester, size: const Size(1040, 648));
+    engine.emit(
+      DevicesChanged(
+        DeviceSnapshot(
+          devices: [
+            for (final kind in DeviceKind.values)
+              DeviceInfo(
+                id: kind.name,
+                kind: kind,
+                label: DeviceLabel.graphicsCard,
+                model: kind.name,
+                status: DeviceStatus.ok,
+              ),
+          ],
+          conflicts: const [],
+          scannedAt: DateTime(2026, 12, 21),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final sidebar = find.byType(Sidebar);
+    final pages = tester.getRect(
+      find.descendant(of: sidebar, matching: find.byType(Scrollable)).first,
+    );
+    final items = find.descendant(
+      of: sidebar,
+      matching: find.byType(SidebarNavItem),
+    );
+    expect(items, findsNWidgets(10));
+    // The last one, Settings, sits below the scrolling part.
+    for (var i = 0; i < 9; i++) {
+      expect(
+        tester.getRect(items.at(i)).bottom,
+        lessThanOrEqualTo(pages.bottom),
+      );
+    }
+    expect(tester.getRect(items.last).bottom, lessThanOrEqualTo(648));
+  });
 
   testWidgets('English catalog renders every route', (tester) async {
     container
