@@ -9,7 +9,7 @@ can edit by hand.
 |---|---|
 | `~/.config/lumivent/config.json` | preferences, lighting, fans, alerts and profiles |
 | `~/.config/lumivent/config.json.before-import` | backup taken before an import |
-| `~/.config/lumivent/config.json.bad` | a corrupted file, preserved |
+| `~/.config/lumivent/config.json.bad`, `.bad.<n>` | unreadable files, preserved |
 | `~/.local/share/lumivent/effects/<id>/` | imported effects |
 | `~/.config/systemd/user/lumivent.service` | autostart unit, when enabled |
 
@@ -21,8 +21,9 @@ does not delete them.
 - **Atomic writes**: the app writes a temporary file and renames it.
 - **Tolerant reads**: a missing key, a wrong type or an unknown value falls back
   to the default, so older or hand-edited files still open.
-- **Corruption**: invalid JSON is renamed to `config.json.bad` (never silently
-  overwritten) and the app starts with defaults.
+- **Corruption**: a file that is not UTF-8, not JSON, or not an object is renamed
+  to `config.json.bad` (or `.bad.<n>`, so no backup is overwritten); the app
+  starts with defaults and says where the backup is.
 - **Import**: replaces the preferences, lighting, fans, alerts and profiles
   sections in a
   single write, after copying the current file to
@@ -68,12 +69,15 @@ ISO 8601 date, and the whole `fans` and `lighting` configuration, written in
 the same shape as those sections. The section carries `"version": 1`.
 
 Reading is tolerant by profile: one that is not an object, or lacks an `id`, a
-valid `name`, a `savedAt` date, `fans` or `lighting`, is dropped (and logged)
+valid `name`, a `savedAt` date, `fans` or `lighting`, is not loaded (and logged)
 while the others load; repeated ids or names keep the first; profiles beyond
-the 20th are dropped; unknown keys are ignored. A section from a newer schema
-version is not read. Which profile is "active" is never stored: the page marks
+the 20th are not loaded; unknown keys are ignored. Entries that were not loaded
+stay in the file. A section from a newer schema version is not read, and nothing
+is saved over it. Which profile is "active" is never stored: the page marks
 a profile as matching when its fan and lighting behavior equals the current
 one.
+
+A profile whose installed effect was removed is applied with the default effect.
 
 Applying a profile changes the behavior only. These fields keep the values the
 installation has now: group name and size of every fan group, fans per hub
@@ -92,5 +96,5 @@ switches) comes from the profile.
 | `LUMIVENT_LIGHTING_TRACE=1` | prints timings and latencies of the lighting loop |
 | `LUMIVENT_NVME_SMART` | alternative path to the SMART helper |
 | `LUMIVENT_HTML_EFFECT_WORKER=isolate` | runs HTML effects in an isolate instead of a separate worker process (debugging) |
-| `LUMIVENT_BACKEND=fake` | replaces the hardware backend with deterministic simulated data; the top bar shows a "Simulated data" badge and no device is opened |
+| `LUMIVENT_BACKEND=fake` | replaces the hardware backend with deterministic simulated data; the top bar shows a "Simulated data" badge and no device is opened. Configuration and imported effects live in `~/.config/lumivent-simulated/`, and the autostart switch changes nothing |
 | `LUMIVENT_SCENARIO` | with `LUMIVENT_BACKEND=fake`, selects the scenario: `allConnected`, `noDevices`, `gpuUnavailable`, `coolerDisconnected`, `fanStopped`, `sensorWithoutReading`, `invalidReading`, `telemetryStalled`, `alertsFiring`, `pumpStopped`, `hubFanStopped`, `fanFailsafe`, `ssdWearing`, `ssdFailing`, `deviceLost`, `backendUnavailable`, `rgbCommandFailure`, `fanCommandFailure`, `recoveryAfterReconnect` |
