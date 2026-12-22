@@ -126,6 +126,47 @@ void main() {
     expect(alert.subjectName, isNull, reason: 'unnamed group falls back');
   });
 
+  Future<void> hub(double rpm, int? duty) async {
+    engine
+      ..emit(
+        SensorsUpdated(
+          SensorSample.checked(clock.t, {Metrics.alv2Rpm(1): rpm}),
+        ),
+      )
+      ..emit(FansStatus([FanGroupStatus(group: 1, duty: duty)], hubOk: true));
+    await settle();
+  }
+
+  test('a group stopped on purpose by start/stop raises no alert', () async {
+    start();
+    await hub(1100, 40);
+    for (var i = 0; i < 3; i++) {
+      clock.advance(const Duration(seconds: 6));
+      await hub(0, fanStopDuty);
+    }
+    expect(active(), isEmpty);
+  });
+
+  test(
+    'a sensor-loss grace neither raises nor clears the stopped fan',
+    () async {
+      start();
+      await hub(1100, 80);
+      for (var i = 0; i < 3; i++) {
+        clock.advance(const Duration(seconds: 6));
+        await hub(0, 80);
+      }
+      expect(active().single.key.kind, AlertKind.fanStopped);
+
+      // Without a temperature the loop reports no duty.
+      for (var i = 0; i < 3; i++) {
+        clock.advance(const Duration(seconds: 6));
+        await hub(0, null);
+      }
+      expect(active().single.key.kind, AlertKind.fanStopped);
+    },
+  );
+
   test('devices lost after connecting map to their component area', () async {
     start();
     DeviceSnapshot snapshot(DeviceStatus status) => DeviceSnapshot(

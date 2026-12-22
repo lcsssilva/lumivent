@@ -156,6 +156,7 @@ void main() {
     final backend = start(FakeScenario.fanStopped);
     final fans = backend.lastEvent<FansStatus>()!;
     expect(fans.groups.every((g) => g.targetRpm == 0), isTrue);
+    expect(fans.groups.every((g) => g.duty == fanStopDuty), isTrue);
     final sample = backend.lastEvent<SensorsUpdated>()!.sample;
     expect(sample[Metrics.gpuFan], 0);
   });

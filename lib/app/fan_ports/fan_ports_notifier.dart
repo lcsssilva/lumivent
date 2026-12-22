@@ -33,7 +33,7 @@ class FanPortsNotifier extends Notifier<FanPortChange?> {
       ],
       driven: {
         for (final g in ref.read(fansStatusProvider)?.groups ?? const [])
-          if ((g.duty ?? 0) > 1) g.group,
+          if ((g.duty ?? 0) > fanStopDuty) g.group,
       },
     );
     if (change == null) return;

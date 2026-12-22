@@ -38,7 +38,7 @@ enum FakeScenario {
 
   /// Hub fans turn for five samples, then group 2 reads 0 rpm while the hub
   /// is still commanded to run it, so the stopped-fan alert fires. Unlike
-  /// [fanStopped], the fan status keeps a duty above zero.
+  /// [fanStopped], the fan status keeps a duty above the stop duty.
   hubFanStopped,
 
   /// Hub group 1 lost its temperature source and runs the safe duty, so the

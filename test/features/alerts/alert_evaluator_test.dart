@@ -256,7 +256,7 @@ void main() {
 
     test('a deliberately stopped or unknown group is not an alert', () {
       final e = AlertEvaluator();
-      // Duty 0: start/stop feature stopped the group on purpose.
+      // Stop duty: the start/stop feature stopped the group on purpose.
       final deliberate = _eval(
         e,
         _t0,

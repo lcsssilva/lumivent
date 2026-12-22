@@ -57,7 +57,7 @@ class FanSmoother {
   }
 
   int _ramp(int target, DateTime now, FanResponse r) {
-    final want = target <= 1 ? 0.0 : target.toDouble();
+    final want = target <= fanStopDuty ? 0.0 : target.toDouble();
     final prev = _level, prevAt = _at;
     _at = now;
     var level = want;
@@ -69,7 +69,7 @@ class FanSmoother {
       level = prev + (want - prev).clamp(-r.rampDown * dt, r.rampUp * dt);
     }
     _level = level;
-    if (level <= 0) return 1;
+    if (level <= 0) return fanStopDuty;
     return level.round().clamp(10, 100);
   }
 }

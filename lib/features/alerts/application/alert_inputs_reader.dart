@@ -3,7 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../devices/devices.dart'
     show DeviceInfo, DeviceKind, DeviceStatus, devicesProvider;
 import '../../fans/fans.dart'
-    show FanGroupStatus, fanGroupCount, fansProvider, fansStatusProvider;
+    show
+        FanGroupStatus,
+        fanGroupCount,
+        fanStopDuty,
+        fansProvider,
+        fansStatusProvider;
 import '../../monitoring/monitoring.dart'
     show
         GpuFanState,
@@ -68,11 +73,11 @@ AlertInputs readAlertInputs(Ref ref, DateTime now) {
             name: fans[g].name,
             rpm: sample?[Metrics.alv2Rpm(g)],
             hasTurned: history.everPositive(Metrics.alv2Rpm(g)),
-            // Without a duty the loop sent nothing, so nothing is expected to
-            // turn; a hub that refused the packets proves nothing either way.
-            commanded: status == null || !status.hubOk || statusOf(g) == null
+            // Without a duty (sensor-loss grace) nothing is known, and a hub
+            // that refused the packets proves nothing either way.
+            commanded: status == null || !status.hubOk
                 ? null
-                : (statusOf(g)!.duty ?? 0) > 0,
+                : _commanded(statusOf(g)?.duty),
             failsafe: statusOf(g)?.failsafe,
           ),
     ],
@@ -93,16 +98,15 @@ AlertInputs readAlertInputs(Ref ref, DateTime now) {
   );
 }
 
+/// Whether [duty] asks the fan to turn; `null` when the loop sent none.
+bool? _commanded(int? duty) => duty == null ? null : duty > fanStopDuty;
+
 SsdAlertInput _ssd(SsdInfo ssd, double? hwmonCelsius, bool smartFresh) {
   final smart = smartFresh ? ssd.smart : null;
   return SsdAlertInput(
     controller: ssd.controller,
     name: ssd.model.isEmpty ? ssd.controller : ssd.model,
-    celsius:
-        hwmonCelsius ??
-        (smart != null && smart.compositeKelvin > 0
-            ? smart.compositeCelsius
-            : null),
+    celsius: hwmonCelsius ?? smart?.compositeCelsius,
     health: switch (smart?.health) {
       null => null,
       SsdHealth.good => SsdAlertHealth.good,

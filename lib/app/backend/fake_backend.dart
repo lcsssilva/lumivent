@@ -216,7 +216,11 @@ class FakeBackend implements EngineApi {
                 targetRpm: readable
                     ? (_profile.fanStopped ? 0 : 1000 + group * 100)
                     : null,
-                duty: readable && !_profile.fanStopped ? 70 + group * 5 : null,
+                duty: !readable
+                    ? null
+                    : _profile.fanStopped
+                    ? fanStopDuty
+                    : 70 + group * 5,
               ),
         ],
         hubOk: !_fanCommandFailed,

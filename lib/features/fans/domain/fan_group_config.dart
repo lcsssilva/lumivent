@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'fan_curve.dart';
 import 'fan_point.dart';
 import 'fan_presets.dart';
@@ -75,17 +77,22 @@ class FanGroupConfig {
   }
 
   /// Duty left on the hub when the app exits (the hub cannot run a curve by
-  /// itself): this group's own curve at [temp], ignoring start/stop so the fan
-  /// never stays stopped without the app. Without a temperature, uses Standard
-  /// at 70 °C.
+  /// itself, and has no watchdog): this group's own curve at [temp], ignoring
+  /// start/stop, but never below the factory Quiet curve at [temp], so a Fixed
+  /// 0 % or a curve with 0 % points never leaves a fan stopped with nobody in
+  /// control. Without a temperature, uses Standard at 70 °C. While the app
+  /// runs, [duty] applies the user's curve as is.
   int exitDuty(double? temp) {
-    final curve = temp == null
-        ? toRpmPhases(FanPresets.standard, size, startStop: false)
-        : preset == FanPreset.fixed
-        ? phases
-        : toRpmPhases(points, size, startStop: false);
-    return dutyFor(calculateSpeed(curve, temp ?? 70), size);
+    if (temp == null) return _dutyAt(FanPresets.standard, 70);
+    final own = preset == FanPreset.fixed ? duty(temp) : _dutyAt(points, temp);
+    return math.max(own, _dutyAt(FanPresets.quiet, temp));
   }
+
+  /// Duty of [curve] at [temp] for this fan size, without start/stop.
+  int _dutyAt(List<FanPoint> curve, double temp) => dutyFor(
+    calculateSpeed(toRpmPhases(curve, size, startStop: false), temp),
+    size,
+  );
 
   /// Copies the curve (preset, points, start/stop, source, and response) from
   /// [other], keeping group, name, and size.

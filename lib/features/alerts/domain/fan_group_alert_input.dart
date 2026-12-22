@@ -20,8 +20,9 @@ class FanGroupAlertInput {
   /// The group read a positive speed earlier (history of the sensors).
   final bool hasTurned;
 
-  /// The fan loop sends a duty above zero; `false` for a group deliberately
-  /// stopped (start/stop) and `null` when the loop reported nothing.
+  /// The fan loop asks the fan to turn (duty above the stop duty); `false` for
+  /// a group deliberately stopped (start/stop) and `null` when the loop sent
+  /// no duty.
   final bool? commanded;
 
   /// The group runs on the safe speed; `null` when the loop reported nothing.

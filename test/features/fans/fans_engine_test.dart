@@ -344,6 +344,86 @@ void main() {
   });
 
   test(
+    'stop floors the exit duty of a config applied just before it',
+    () async {
+      final d = FakeDriver(),
+          t = FakeTemps()..values[FanTempSource.cpuTctl] = 80;
+      final cfg = FansConfig.defaults();
+      final m = _module(d, t, cfg, configDelay: _slow)..start((_) {});
+      await _settle();
+      d.duties.clear();
+      final off = cfg.replaced(
+        cfg[0].copyWith(preset: FanPreset.fixed, fixedPercent: 0),
+      );
+      m.handle(SetFansConfig(off));
+
+      await m.stop();
+
+      expect(d.duties.first, (0, off[0].exitDuty(80)));
+      expect(d.duties.first.$2, greaterThan(fanStopDuty));
+    },
+  );
+
+  group('stop after losing the temperature', () {
+    final cfg = FansConfig.defaults();
+
+    test('keeps the safe duty once the grace period has passed', () async {
+      final clock = FakeClock(DateTime(2026));
+      final d = FakeDriver(),
+          t = FakeTemps()..values[FanTempSource.cpuTctl] = 30;
+      final m = _module(d, t, cfg, clock: clock)..start((_) {});
+      await _settle();
+      t.values[FanTempSource.cpuTctl] = null;
+      await _tick(m, cfg, clock, const Duration(seconds: 1));
+      await _tick(m, cfg, clock, FansEngineModule.sourceLossGrace);
+      d.duties.clear();
+
+      await m.stop();
+
+      // The 30 °C reading is stale: it must not lower the safe duty.
+      expect(d.duties, [
+        for (var g = 0; g < 4; g++) (g, cfg[g].exitDuty(null)),
+      ]);
+    });
+
+    test('never lowers a duty that was already higher', () async {
+      final clock = FakeClock(DateTime(2026));
+      final d = FakeDriver(),
+          t = FakeTemps()..values[FanTempSource.cpuTctl] = 95;
+      final m = _module(d, t, cfg, clock: clock)..start((_) {});
+      await _settle();
+      // The duty ramps down slowly, so it stays high after the last reading.
+      t.values[FanTempSource.cpuTctl] = 30;
+      await _tick(m, cfg, clock, const Duration(seconds: 1));
+      final last = [for (var g = 0; g < 4; g++) (g, d.lastDuty(g))];
+      expect(last.first.$2, greaterThan(cfg[0].exitDuty(null)));
+      t.values[FanTempSource.cpuTctl] = null;
+      await _tick(m, cfg, clock, const Duration(seconds: 1));
+      await _tick(m, cfg, clock, FansEngineModule.sourceLossGrace);
+      d.duties.clear();
+
+      await m.stop();
+
+      expect(d.duties, last);
+    });
+
+    test('within the grace period still uses the last temperature', () async {
+      final clock = FakeClock(DateTime(2026));
+      final d = FakeDriver(),
+          t = FakeTemps()..values[FanTempSource.cpuTctl] = 30;
+      final m = _module(d, t, cfg, clock: clock)..start((_) {});
+      await _settle();
+      t.values[FanTempSource.cpuTctl] = null;
+      await _tick(m, cfg, clock, const Duration(seconds: 1));
+      d.duties.clear();
+
+      await m.stop();
+
+      expect(d.duties, [for (var g = 0; g < 4; g++) (g, cfg[g].exitDuty(30))]);
+    });
+  });
+
+  test(
     'cycles never overlap while the hub is slow, and a config is not lost',
     () async {
       final d = FakeDriver()..latency = const Duration(milliseconds: 60);
