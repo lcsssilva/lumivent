@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lumivent/core/engine/isolate_engine.dart';
+import 'package:lumivent/core/engine/engine_provider.dart';
 import 'package:lumivent/features/alerts/alerts.dart';
 import 'package:lumivent/features/devices/devices.dart';
 import 'package:lumivent/features/fans/fans.dart';

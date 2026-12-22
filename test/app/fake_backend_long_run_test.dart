@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumivent/app/backend/fake_backend.dart';
 import 'package:lumivent/app/backend/fake_scenario.dart';
-import 'package:lumivent/core/engine/isolate_engine.dart';
+import 'package:lumivent/core/engine/engine_provider.dart';
 import 'package:lumivent/features/monitoring/monitoring.dart';
 
 void main() {

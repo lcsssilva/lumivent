@@ -12,7 +12,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:window_manager/legacy.dart';
 
-import '../../core/engine/isolate_engine.dart';
+import '../../core/engine/engine_provider.dart';
 import '../../core/i18n/app_strings.dart';
 import '../../core/i18n/strings_provider.dart';
 import '../../core/persistence/config_store.dart';

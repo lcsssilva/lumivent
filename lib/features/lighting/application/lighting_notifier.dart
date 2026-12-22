@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/engine/isolate_engine.dart';
+import '../../../core/engine/engine_provider.dart';
 import '../domain/hardware_mode/fan_hardware_mode.dart';
 import '../domain/config/lighting_config.dart';
 import '../domain/config/lighting_config_repository.dart';

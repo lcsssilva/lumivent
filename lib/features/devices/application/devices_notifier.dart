@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/engine/isolate_engine.dart';
+import '../../../core/engine/engine_provider.dart';
 import '../domain/device_snapshot.dart';
 import 'messages/rescan_devices.dart';
 import 'messages/devices_changed.dart';

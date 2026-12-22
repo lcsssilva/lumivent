@@ -30,6 +30,7 @@
 //     infrastructure/ and module files, lib/app/, and lib/main.dart.
 // 13. core/platform/ (HidApi, SmBus, RawI2cBus) is imported only from feature
 //     infrastructure/, lib/app/, and core/platform/ itself.
+// 14. Features do not import core/engine/isolate_engine.dart or core/backend/.
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -168,6 +169,13 @@ void main() {
             self != 'main.dart') {
           fail('12: infrastructure API only from app/ or main.dart');
         }
+      }
+      // Rule 14: features talk to the engine through its API and provider, never
+      // to the isolate implementation or the backend contract behind it.
+      if (selfFeature != null &&
+          (imp == 'core/engine/isolate_engine.dart' ||
+              imp.startsWith('core/backend/'))) {
+        fail('14: features use engine_provider.dart, not the implementation');
       }
       // Rule 13: core/platform/ transports are used by infrastructure only.
       if (imp.startsWith('core/platform/') &&

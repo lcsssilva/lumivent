@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/engine/isolate_engine.dart';
+import '../../../core/engine/engine_provider.dart';
 import '../domain/sensor_trend.dart';
 import 'messages/request_sensor_trend.dart';
 import 'messages/sensor_trend_replay.dart';

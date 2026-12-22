@@ -8,7 +8,7 @@ import 'package:lumivent/app/backend/fake_telemetry_source.dart';
 import 'package:lumivent/app/backend/reading_mapping.dart';
 import 'package:lumivent/app/backend/ssd_mapping.dart';
 import 'package:lumivent/core/backend/telemetry_snapshot.dart';
-import 'package:lumivent/core/engine/isolate_engine.dart';
+import 'package:lumivent/core/engine/engine_provider.dart';
 import 'package:lumivent/features/alerts/alerts.dart';
 import 'package:lumivent/features/fans/fans.dart';
 import 'package:lumivent/features/monitoring/application/sensors_stale_notifier.dart';

@@ -15,7 +15,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:lumivent/app/desktop/desktop_actions.dart';
 import 'package:lumivent/app/ui_language_binding.dart';
 import 'package:lumivent/core/engine/engine_api.dart';
-import 'package:lumivent/core/engine/isolate_engine.dart';
+import 'package:lumivent/core/engine/engine_provider.dart';
 import 'package:lumivent/core/persistence/config_store.dart';
 import 'package:lumivent/features/lighting/domain/effects/effect_library.dart';
 import 'package:lumivent/features/system/system.dart';

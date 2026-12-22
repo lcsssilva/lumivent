@@ -11,7 +11,7 @@ import 'package:lumivent/features/alerts/alerts.dart';
 import 'package:lumivent/core/engine/engine_api.dart';
 import 'package:lumivent/core/engine/engine_command.dart';
 import 'package:lumivent/core/engine/engine_event.dart';
-import 'package:lumivent/core/engine/isolate_engine.dart';
+import 'package:lumivent/core/engine/engine_provider.dart';
 import 'package:lumivent/core/i18n/app_strings.dart';
 import 'package:lumivent/core/persistence/config_store.dart';
 import 'package:lumivent/features/dashboard/presentation/view_models/dashboard_view_model.dart';

@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/engine/isolate_engine.dart';
+import '../../../core/engine/engine_provider.dart';
 import 'messages/request_sensor_history.dart';
 import 'messages/sensors_updated.dart';
 import 'messages/sensor_history_replay.dart';

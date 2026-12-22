@@ -17,6 +17,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:window_manager/legacy.dart';
 
 import '../core/engine/isolate_engine.dart';
+import '../core/engine/engine_provider.dart';
 import '../core/engine/simulated_engine.dart';
 import '../core/engine/engine_api.dart';
 import '../core/persistence/config_store.dart';

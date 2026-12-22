@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/engine/isolate_engine.dart';
+import '../../../../core/engine/engine_provider.dart';
 import '../messages/lighting_status.dart';
 
 /// Last per-device output status from the engine (`null` until the first one).
