@@ -12,9 +12,23 @@ can edit by hand.
 | `~/.config/lumivent/config.json.bad`, `.bad.<n>` | unreadable files, preserved |
 | `~/.local/share/lumivent/effects/<id>/` | imported effects |
 | `~/.config/systemd/user/lumivent.service` | autostart unit, when enabled |
+| `~/.config/lumivent-simulated/` | the same files for [simulated mode](#simulated-mode) |
 
 Paths follow `XDG_CONFIG_HOME` and `XDG_DATA_HOME`. Uninstalling the package
 does not delete them.
+
+## Simulated mode
+
+With `LUMIVENT_BACKEND=fake` (see [Environment variables](#environment-variables)),
+Lumivent shows simulated data instead of reading the hardware, and nothing in it
+touches the real setup:
+
+- its configuration is `~/.config/lumivent-simulated/config.json` (the same
+  layout and backups as the real one), so your own `config.json` is never read
+  or written;
+- imported effects go to `~/.config/lumivent-simulated/effects/`;
+- the autostart switch only changes the state shown in the app; no systemd unit
+  is created or changed.
 
 ## How the configuration file is handled
 
@@ -44,6 +58,7 @@ The `preferences` section:
 | `temperatureUnit` | `"celsius"` \| `"fahrenheit"` | `"celsius"` | unit shown in the interface |
 | `effectsFps` | `15` \| `30` \| `60` | `30` | frame rate of the lighting loop |
 | `language` | `"en"` \| `"pt"` | `"en"` | interface language; missing or invalid values fall back to English |
+| `themeMode` | `"system"` \| `"light"` \| `"dark"` | `"system"` | interface theme; `system` follows the desktop. Missing or invalid values fall back to `system` |
 
 ## Alerts
 

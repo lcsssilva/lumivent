@@ -17,7 +17,7 @@ from a terminal to see engine errors on `stderr`.
 | no memory temperature | `sudo modprobe spd5118`; if the kernel lacks the driver, the warning is expected |
 | no SSD SMART data | `getcap /usr/lib/lumivent/lumivent-nvme-smart` must list both capabilities; reinstall the package or run `setcap` as in [Manual installation](installation.md#manual-installation-development-no-package) |
 | fans do not change speed | close competing programs; check that the temperature source has a reading (switch to CPU to test); check preset, start/stop and fan size |
-| fans stop when the app closes | expected: the hub keeps the last duty. Keep the app in the tray or enable autostart |
+| fans stay at one speed after the app closes | expected: each group keeps the duty its curve gave at the last temperature, never below the Quiet curve. Keep the app in the tray or enable autostart to keep the curves running |
 | RGB does not change | the device may be in Hardware mode (firmware in control), ARGB may be turned off, brightness may be zero, or "use hardware effects" may have handed the device to the firmware |
 | a fan group stays dark or is missing from Lighting | its chain is on another hub port: **Hardware → Hub de fans** shows the RPM per group. The settings follow the fans once the new port spins for a few seconds (a notification confirms it); if more than one port went silent, check the settings of the new group |
 | GPU RGB refused | the subsystem ID is not `0x2429` (unsupported board, do not force it), `amdgpu` is not loaded, or the I²C rule is missing |

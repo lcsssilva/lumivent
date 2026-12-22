@@ -8,6 +8,7 @@ Portuguese labels where they differ.
 
 - [Features](#features)
 - [The window](#the-window)
+- [Dashboard](#dashboard)
 - [First run](#first-run)
 - [Hardware](#hardware)
 - [History](#history-histórico)
@@ -78,6 +79,9 @@ Portuguese labels where they differ.
 - Closing the window hides it to the tray (configurable).
 - Autostart through a `systemd --user` unit bound to `graphical-session.target`.
 - Export/import of preferences, lighting, fans, alerts and profiles as JSON.
+- Simulated mode (`LUMIVENT_BACKEND=fake`) runs the interface on simulated data,
+  without touching the hardware or your configuration; see
+  [Simulated mode](configuration.md#simulated-mode).
 - Diagnostics page (with a copyable report) for udev, `it87`, PIIX4, `spd5118`, the NVMe helper and conflicts
   with OpenRGB, liquidctl, CoolerControl and ckb-next.
 
@@ -90,10 +94,22 @@ Portuguese labels where they differ.
 - **Top bar**: CPU (`Tctl`) and GPU (edge) temperatures, the **ARGB** button
   (turns every LED on or off at once) and a shortcut to **Configurações**
   (Settings).
-- **Tray**: with **Manter na bandeja ao fechar** (keep in tray on close)
-  enabled, closing the window only hides it. The tray menu has show/hide
-  window, **Desligar todos os ARGB** (turn off all ARGB) and **Sair** (quit).
-  Fan curves and effects keep running while the window is hidden.
+- **Tray**: with **Manter na bandeja ao fechar** (Keep in the system tray when
+  closing) enabled, closing the window only hides it. The tray menu has
+  show/hide window, **Desligar todos os ARGB** (Turn off all ARGB) and **Sair**
+  (Quit). Fan curves and effects keep running while the window is hidden.
+- **Theme**: **Configurações → Preferências → Tema** (Settings → Preferences →
+  Theme) chooses **System** (default; follows the desktop), **Light** or
+  **Dark**. The change applies at once to every page.
+
+**Keyboard shortcuts**
+
+- **Ctrl+1** to **Ctrl+9** open the first nine pages in sidebar order:
+  Dashboard, Hardware, History, Lighting, Cooling, Profiles, Alerts,
+  Diagnostics and Explore.
+- **Ctrl+,** opens Settings.
+- **Alt+Left** goes from a detail page back to its list.
+- The sidebar tooltips show the shortcut of each page.
 
 Device states shown throughout the app:
 
@@ -106,6 +122,14 @@ Device states shown throughout the app:
 | Bloqueado (blocked) | refused by a safety check (e.g. a different GPU subsystem ID) |
 | Sem suporte (unsupported) | model or firmware not supported |
 | Erro (error) | unexpected failure; the device card shows the details |
+
+## Dashboard
+
+The Dashboard is the page the app opens on. It has a status strip with
+**Sensors** and **Devices**, then one card per part of the machine: **CPU**,
+**GPU**, **Memory**, **Storage**, **Cooling**, **Lighting** and **Alerts**.
+Clicking a card opens its page: the first four open that component on the
+Hardware page, the others open Cooling, Lighting and Alerts.
 
 ## First run
 
@@ -120,8 +144,8 @@ Device states shown throughout the app:
    [Fans per group](#fans-per-group).
 4. In **Refrigeração** (Cooling), pick a curve for each group. Lighting lists only the hub
    ports where fans spin — see [Hub ports](#hub-ports).
-5. In **Configurações → Inicialização** (Startup), enable **Iniciar com o
-   sistema** (start with the system) if you want the app always running.
+5. In **Configurações → Inicialização** (Settings → Startup), enable **Iniciar
+   com o sistema** (Start at login) if you want the app always running.
 
 ## Hardware
 
@@ -166,8 +190,8 @@ written is shown in Lighting):
 
 ## History (Histórico)
 
-The History page shows how each sensor behaved over the last 5 minutes,
-15 minutes, or hour (choose the **Período**, period, at the top). Sensors are
+The History page shows how each sensor behaved over the last 5 min, 15 min or
+1 h (choose the **Period**, at the top). Sensors are
 grouped by component like in Hardware. For each one it shows the current
 value and the minimum, average, and maximum of the period, with a chart: the
 shaded band goes from the minimum to the maximum of each 10 seconds, and the
@@ -191,12 +215,13 @@ stay on while the app has not yet checked the hub, and whenever the hub answers
 or the last scan says it can set the speed, so an outdated scan never locks a
 working hub. The group name is a plain setting and stays editable.
 
-**Old readings.** When the sensors stop updating, a note says so and the live
-temperatures and RPM are dimmed; the saved curve and options are not.
+**Old readings.** When the sensors stop updating, a note says so and the last
+temperatures and RPM stay readable, marked with a clock icon.
 
 **Pick a group.** Each tile at the top shows the group name, fan size and
 current RPM ("sem fan" when the group has never spun). Click a tile to edit it.
-The group header has:
+The hub groups are numbered 0 to 3; a group without a name is called
+`Group 0` to `Group 3`. The group header has:
 
 - **Nome do grupo** (group name), up to 24 characters; it is also used in
   Lighting;
@@ -218,7 +243,7 @@ An RPM that the sensor reported with an implausible value is shown as
 | Preset | Behavior |
 |---|---|
 | Quiet, Standard, High, Full | factory curves; editing a point turns the curve into **Personalizado** (custom) |
-| Fixo (fixed) | a single speed; drag the point up or down |
+| Fixo (fixed) | a single speed; drag the point up or down, or use the **Fixed speed** slider below the chart (the arrow keys change it by 1 %) |
 | Usuário 1–4 (user 1–4) | four curves of your own, saved per group; edits stay in that slot |
 | Personalizado (custom) | a curve edited from a factory preset |
 
@@ -226,6 +251,12 @@ In the editor: drag a point to change temperature and speed, **double-click**
 to add a point (up to 8) and **right-click** to remove one. The thin line shows
 the last minute (temperature × RPM) and the marker shows the current
 temperature and duty.
+
+**Keyboard.** Tab moves focus into the chart and selects its first point. Tab
+and Shift+Tab select the next and previous point, and the arrow keys move the
+selected point by 1 (Shift: 5). Insert or + adds a point and Delete or
+Backspace removes it. In Fixed mode, the arrow keys up and down move the speed
+(Shift: 5). Combinations with Ctrl, Alt or Meta are left to the app shortcuts.
 
 **Group options (Opções do grupo).**
 
@@ -247,11 +278,12 @@ temperature and duty.
   When the average differs from the instant reading, the header shows both
   ("CPU Tctl 61 °C (agora 68 °C)").
 
-**Aplicar curva a todos** (apply curve to all) copies preset, points,
+**Aplicar curva "…" a todos** (Apply curve "…" to all) copies preset, points,
 start/stop, source and response from the current group to the others.
 
 When the app exits, each group receives the duty from its own curve at the last
-temperature and stays there until the app runs again.
+temperature, never below the Quiet curve, and stays there until the app runs
+again.
 
 **Outras fans e bomba (somente leitura)** (other fans and pump, read-only).
 Lists what Lumivent only reads: the AIO pump on `CPU_FAN` (only on the
@@ -267,10 +299,11 @@ at 0 RPM with a cool GPU is "parado (zero-fan)", which is normal.
 **Global controls.**
 
 - **Brilho** (brightness) scales every device.
-- **Apagar ao suspender ou desligar** (turn off on suspend or shutdown) turns
+- **Apagar ao suspender ou desligar** (Turn off when suspending or shutting
+  down) turns
   the LEDs off before the system sleeps or powers off, and back on at resume.
-- **Usar os efeitos do próprio hardware quando possível** (use the hardware's
-  own effects when possible): when the canvas effect has a firmware equivalent
+- **Usar os efeitos do próprio hardware quando possível** (Use the hardware
+  effects when possible): when the canvas effect has a firmware equivalent
   (fans and motherboard), the device animates it by itself, with smoother
   motion, and is tagged "Hardware (auto)". The phase between devices may not
   match exactly. Without it, fans receive about 2 frames per second so their RPM
@@ -278,7 +311,8 @@ at 0 RPM with a cool GPU is "parado (zero-fan)", which is normal.
 - **ARGB** in the top bar turns every LED off; a yellow banner stays visible
   until you press **Ligar** (turn on).
 
-**Devices and modes.** The **Dispositivos** strip lists the fan groups 1–3,
+**Devices and modes.** The **Dispositivos** strip lists the fan groups 0–3
+(shown as `Fans · Group 0` to `Fans · Group 3` until you name them in Cooling),
 **Gabinete** (case), **Placa-mãe** (motherboard), **Memória 1/2** (memory) and
 **Placa de vídeo** (GPU). Each entry has an on/off switch and a mode:
 
@@ -286,7 +320,7 @@ at 0 RPM with a cool GPU is "parado (zero-fan)", which is normal.
 |---|---|---|
 | Canvas | the global effect, sampled at each LED position | all devices |
 | Hardware | the device's firmware modes | fans, motherboard, GPU |
-| Cor fixa (fixed color) | one color from the picker | all devices |
+| Cor fixa (Solid color) | one color from the picker | all devices |
 
 The right-hand panel changes with the selected device's mode.
 
@@ -315,15 +349,20 @@ fixed-color mode. Drag a device to move it and drag its corner to resize it.
 The GPU has no addressable LEDs: its rectangle is the area whose average color
 it shows. Devices in Hardware mode or turned off are not drawn.
 
+**Keyboard.** Select a device in the strip or on the canvas, then move focus to
+the preview (click it or press Tab). The arrow keys move the selected device by
+one canvas pixel (Shift: 10), and Ctrl with an arrow key resizes it from its
+bottom-right corner. Alt and Meta combinations are left to the app shortcuts.
+
 Below the canvas, **Biblioteca de efeitos** (effect library) lists the built-in
 effects and the HTML effects imported in [Explore](#explore). The **Efeito**
 (effect) panel shows the controls of the selected effect; for HTML effects it
 also shows the real frame rate and frame time.
 
-**Hardware mode on fans.** Choose **Ventoinha inteira** (whole fan) or
-**Interno + externo** (inner + outer rings), then mode, speed, brightness,
-direction and colors. **Identificar** (identify) blinks the group so you can
-tell which port is which. **Merge entre grupos** (merge across groups) runs one
+**Hardware mode on fans.** Choose **Fan inteira** (Whole fan) or
+**Interno + externo** (Inner + outer), then mode, speed, brightness,
+direction and colors. **Identificar** (Identify) blinks the group so you can
+tell which port is which. **Merge entre grupos** (Merge between groups) runs one
 effect across all groups in sequence; use **Ordem do merge** (merge order) to
 follow the physical path of your fans.
 
@@ -343,8 +382,8 @@ for a moved chain.
 
 ### Fans per group
 
-The **Ventoinhas no grupo** (fans in group, 0–6) control lives in the Hardware
-panel of each fan group. The count applies to every mode: it defines how many
+The **Fans in the group** (0–6) control lives in the Hardware panel of each
+fan group in Lighting. The count applies to every mode: it defines how many
 LEDs the group has on the canvas. To change it for a group in Canvas mode,
 switch the group to Hardware, adjust the count and switch back.
 
@@ -362,7 +401,8 @@ When the app exits, the LEDs stay as they were.
 
 A profile is a named snapshot of the fan curves and the lighting settings. The
 **Perfis** page lists them with the date each was saved and marks the ones that
-match the current settings (**Igual às configurações atuais**). Nothing is
+match the current settings (**Igual às configurações atuais**, Matches current
+settings). Nothing is
 stored as "the active profile": change a fan curve or a color afterwards and no
 profile matches any more.
 
@@ -393,6 +433,10 @@ canvas. If the app moves your fan settings to another hub port (see
 [Cooling](#cooling-refrigeração)), the saved profiles move with them, so an
 older profile does not put a curve on the wrong fans. If saving the applied
 settings fails, the usual "could not save" notification appears.
+
+Profiles are part of the configuration file: **Configurações → Configuração →
+Exportar…** (Settings → Configuration → Export…) writes them to the JSON file,
+and **Importar…** (Import…) restores them with the rest of the configuration.
 
 ## Alerts (Alertas)
 
@@ -439,7 +483,7 @@ notification service is ignored after one log line.
   **Limite de temperatura do SSD**: each limit steps in whole degrees of your
   temperature unit. Defaults: 95 °C CPU (60–110 °C), 105 °C GPU (70–125 °C),
   75 °C SSD (50–90 °C). Each limit has its own on/off switch.
-- **Alertas de ventoinhas e bomba** (fan and pump alerts), **Alertas de
+- **Alertas de fans e bomba** (Fan and pump alerts), **Alertas de
   dispositivos** (device alerts) and **Alertas de saúde do SSD** (SSD health
   alerts): group switches matching the table above.
 
@@ -461,7 +505,8 @@ The local library of imported HTML/Canvas effects.
 | **Importar do Windows…** (import from Windows) | the effects folder (or its `cache` folder) of a Windows installation already on this machine |
 
 A message summarizes what was imported. Paid effects are never imported. Files
-go to `~/.local/share/lumivent/effects/`.
+go to `~/.local/share/lumivent/effects/` (in simulated mode,
+`~/.config/lumivent-simulated/effects/`).
 
 Search by name, author or tag, and filter by compatibility (**Compatíveis**,
 **Parciais**, **Não suportados** — compatible, partial, unsupported), category
@@ -487,17 +532,20 @@ app's QuickJS runtime.
 
 | Card | Contents |
 |---|---|
-| Inicialização (startup) | **Iniciar com o sistema**: a `systemd --user` unit that starts minimized in the tray. If the unit points to another executable, turn it off and on again |
-| Preferências (preferences) | language (**English** / **Português**, applies immediately), keep in tray on close, temperature unit (°C/°F) and effect frame rate (15, 30 or 60 fps) |
-| Configuração (configuration) | **Exportar…** / **Importar…** (export/import) preferences, lighting, fans and alerts as JSON — see [Configuration and data](configuration.md) |
+| Inicialização (Startup) | **Iniciar com o sistema** (Start at login): a `systemd --user` unit that starts minimized in the tray. If the unit points to another executable, turn it off and on again |
+| Preferências (Preferences) | language (**English** / **Português**, applies immediately), **Theme** (**System**, the default, follows the desktop; **Light**; **Dark**), **Keep in the system tray when closing**, temperature unit (°C/°F) and effect frames per second (15, 30 or 60) |
+| Configuração (Configuration) | **Exportar…** / **Importar…** (Export… / Import…) preferences, lighting, fans, alerts and profiles as JSON — see [Configuration and data](configuration.md) |
 | Sobre (about) | version, license and **Licenças…** (licenses of every bundled dependency) |
 
 ## Accessibility
 
-- Controls are standard Flutter widgets: **Tab** to move, **Space/Enter** to
-  activate, tooltips on hover.
+- Controls are standard widgets: **Tab** to move, **Space/Enter** to
+  activate, tooltips on hover. The [keyboard shortcuts](#the-window) open
+  every page.
 - Device state never relies on color alone: cards and tooltips also show the
   state as text.
-- The curve editor and the canvas need a mouse (drag, double-click,
-  right-click). Factory presets and saved user curves can be selected without
-  dragging points.
+- The fan curve, the Fixed speed slider and the LED canvas can be edited from
+  the keyboard (see [Cooling](#cooling-refrigeração) and
+  [Lighting](#lighting-iluminação)). Dragging, double-click and right-click do
+  the same with a mouse. Factory presets and saved user curves can be selected
+  without dragging points.

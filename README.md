@@ -52,8 +52,8 @@ Other models may partially work but are not tested. Known limitations:
   BIOS.
 - GPU RGB is enabled only on boards with subsystem ID `0x2429`; others are
   refused for safety.
-- The AL V2 hub does not run curves on its own; with the app closed, the fans
-  stay at the last duty sent.
+- The AL V2 hub does not run curves on its own; when the app closes, each fan
+  group keeps the duty its curve gave at the last temperature.
 - The SmartMonitor X28 AIO display is out of scope.
 
 How each device is identified and which permissions it needs are described in
@@ -82,7 +82,7 @@ Then open **Lumivent** from the menu and follow
 | Guide | Covers |
 |---|---|
 | [Installation](guide/installation.md) | release package, building with `makepkg`, installed files, uninstalling, manual installation, kernel parameter and device permissions |
-| [User guide](guide/user-guide.md) | features and every page of the app: hardware, fans, lighting, effects and settings |
+| [User guide](guide/user-guide.md) | features and every page of the app: dashboard, hardware, history, cooling, lighting, profiles, alerts, diagnostics, explore and settings, with the keyboard shortcuts |
 | [Configuration and data](guide/configuration.md) | file locations, `config.json` handling, preference keys and environment variables |
 | [Troubleshooting](guide/troubleshooting.md) | common problems, import errors, diagnostic traces and what to include in a bug report |
 | [Contributing](CONTRIBUTING.md) | development environment, tests, code style and pull requests |
