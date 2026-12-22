@@ -34,6 +34,35 @@ void main() {
       expect(h.everPositive('x'), isTrue);
     });
 
+    SensorSample rpm(double value) =>
+        SensorSample(DateTime(2026), {'x': value});
+
+    test('a metric that read above zero is remembered after it drops out', () {
+      var h = const SensorHistory(capacity: 3).added(rpm(900));
+      for (var i = 0; i < 5; i++) {
+        h = h.added(rpm(0));
+      }
+      expect(h.series('x'), [0, 0, 0]);
+      expect(h.everPositive('x'), isTrue);
+      expect(h.everPositive('y'), isFalse);
+    });
+
+    test('the samples cut by capacity still count', () {
+      final h = SensorHistory.from([rpm(900), rpm(0), rpm(0)], capacity: 2);
+      expect(h.series('x'), [0, 0]);
+      expect(h.everPositive('x'), isTrue);
+    });
+
+    test('a replay keeps what was already known', () {
+      final before = const SensorHistory(capacity: 2).added(rpm(900));
+      for (final h in [before, before.added(rpm(0)).added(rpm(0))]) {
+        final replayed = h.replayed([rpm(0)]);
+        expect(replayed.series('x'), [0]);
+        expect(replayed.capacity, 2);
+        expect(replayed.everPositive('x'), isTrue);
+      }
+    });
+
     test('default is 300 readings (5 minutes at 1 second)', () {
       expect(const SensorHistory().capacity, 300);
     });

@@ -40,6 +40,29 @@ void main() {
       );
     });
 
+    test('a fan stopped for longer than the history stays listed', () {
+      var history = const SensorHistory().added(
+        SensorSample(DateTime(2026), {Metrics.alv2Rpm(2): 900}),
+      );
+      for (var i = 0; i < 400; i++) {
+        history = history.added(
+          SensorSample(DateTime(2026), {
+            Metrics.alv2Rpm(2): 0,
+            Metrics.alv2Rpm(3): 0,
+          }),
+        );
+      }
+      final ui = FansUiState(
+        config: FansConfig.defaults(),
+        history: history,
+        status: null,
+        temperatureUnit: TemperatureUnit.celsius,
+      );
+      expect(ui.groupsWithFan, [false, false, true, false]);
+      expect(ui.groupRpm(2), 0);
+      expect(ui.selectedIndex, 2);
+    });
+
     test('shows the raw temperature only when it differs by .5 °C', () {
       FansUiState withTemps(double filtered, double raw) => _ui(
         status: FansStatus([

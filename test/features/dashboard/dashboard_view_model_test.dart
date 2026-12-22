@@ -248,6 +248,22 @@ void main() {
       expect(ui.cooling.groups.last.stopped, isTrue);
     });
 
+    test('a group stopped for longer than the history stays listed', () async {
+      start();
+      final ui = await emit([
+        sensorsUpdate({...healthyReading, 'alv2.g3': 0}),
+        for (var i = 0; i < 400; i++)
+          sensorsUpdate({
+            ...healthyReading,
+            'alv2.g1': 0,
+            'alv2.g2': 0,
+            'alv2.g3': 0,
+          }),
+      ]);
+      expect(ui.cooling.groups.map((g) => g.group), [1, 2]);
+      expect(ui.cooling.groups.every((g) => g.stopped), isTrue);
+    });
+
     test('a group that stops reading keeps its row with no reading', () async {
       start();
       await emit([sensorsUpdate(healthyReading)]);
