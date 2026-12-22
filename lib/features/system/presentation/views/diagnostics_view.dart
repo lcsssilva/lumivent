@@ -53,6 +53,9 @@ class DiagnosticsView extends ConsumerWidget {
                 DiagnosticsCard(
                   title: strings.system.permissionsAndDrivers,
                   checks: ui.environmentChecks,
+                  emptyText: ui.checkingEnvironment
+                      ? strings.system.checking
+                      : strings.system.checksFailed,
                 ),
                 gap,
                 DiagnosticsCard(

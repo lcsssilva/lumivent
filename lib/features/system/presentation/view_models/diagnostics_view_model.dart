@@ -12,14 +12,18 @@ import 'diagnostics_ui_state.dart';
 /// telemetry freshness, devices, and the environment and engine checks.
 class DiagnosticsViewModel extends Notifier<DiagnosticsUiState> {
   @override
-  DiagnosticsUiState build() => DiagnosticsUiState(
-    simulated: ref.watch(simulatedEngineProvider),
-    stale: ref.watch(sensorsStaleProvider),
-    devices: ref.watch(devicesProvider),
-    lostDevices: ref.watch(lostDevicesProvider),
-    environmentChecks: ref.watch(diagnosticsProvider),
-    engineChecks: ref.watch(runtimeChecksProvider),
-  );
+  DiagnosticsUiState build() {
+    final environment = ref.watch(diagnosticsProvider);
+    return DiagnosticsUiState(
+      simulated: ref.watch(simulatedEngineProvider),
+      stale: ref.watch(sensorsStaleProvider),
+      devices: ref.watch(devicesProvider),
+      lostDevices: ref.watch(lostDevicesProvider),
+      environmentChecks: environment.value ?? const [],
+      checkingEnvironment: environment.isLoading,
+      engineChecks: ref.watch(runtimeChecksProvider),
+    );
+  }
 
   /// Asks the engine for a new device detection.
   void rescanDevices() => ref.read(devicesProvider.notifier).rescan();

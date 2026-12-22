@@ -103,4 +103,11 @@ class SystemStringsPt extends SystemStrings {
   String autostartFailed(String command, String stderr) =>
       'Não foi possível atualizar a inicialização.\n'
       'Detalhes técnicos: $command: $stderr';
+  @override
+  String get checking => 'Verificando…';
+  @override
+  String get checksFailed =>
+      'Não foi possível fazer as verificações. Detecte os dispositivos novamente para tentar de novo.';
+  @override
+  String get checkTimedOut => 'A verificação não respondeu a tempo.';
 }

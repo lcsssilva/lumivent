@@ -8,8 +8,11 @@ final environmentDiagnosticsProvider = Provider<EnvironmentDiagnostics>(
   (ref) => throw UnimplementedError('environmentDiagnosticsProvider'),
 );
 
-final diagnosticsProvider = Provider<List<DiagnosticCheck>>((ref) {
+/// Environment checks. While a new run is in progress the value is still the
+/// previous result.
+final diagnosticsProvider = FutureProvider<List<DiagnosticCheck>>((ref) {
   // Recomputed along with each device scan.
   ref.watch(devicesProvider);
   return ref.watch(environmentDiagnosticsProvider).run();
-});
+  // A failed run is shown as such; the next scan runs it again.
+}, retry: (_, _) => null);

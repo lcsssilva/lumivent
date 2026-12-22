@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -17,14 +18,14 @@ void main() {
     '${root.path}/$path',
   )..createSync(recursive: true)).writeAsStringSync(content);
 
-  test('diagnostics with everything installed and nothing installed', () {
+  test('diagnostics with everything installed and nothing installed', () async {
     expect(
-      runDiagnostics(
+      (await runDiagnostics(
         sysfsRoot: root.path,
         etcRoot: root.path,
         usrRoot: '${root.path}/usr',
         nvmeHelper: () => nvmeHelperCheck(),
-      ).map((c) => c.state),
+      )).map((c) => c.state),
       [
         CheckState.warn,
         CheckState.warn,
@@ -39,13 +40,13 @@ void main() {
     write('class/hwmon/hwmon4/name', 'it8792\n');
     write('class/hwmon/hwmon5/name', 'spd5118\n');
     write('class/i2c-dev/i2c-10/name', furyBusName);
-    final checks = runDiagnostics(
+    final checks = await runDiagnostics(
       sysfsRoot: root.path,
       etcRoot: root.path,
       usrRoot: '${root.path}/usr',
       nvmeHelper: () => nvmeHelperCheck(
         helper: '/usr/lib/lumivent/lumivent-nvme-smart',
-        getcap: (p) => '$p cap_dac_read_search,cap_sys_admin=ep\n',
+        getcap: (p) async => '$p cap_dac_read_search,cap_sys_admin=ep\n',
       ),
     );
     expect(checks.map((c) => c.state), everyElement(CheckState.ok));
@@ -54,17 +55,43 @@ void main() {
 
   test('udev rules are also found in the legacy /etc location', () {
     write('udev/rules.d/99-lumivent.rules', '');
-    expect(udevRulesInstalled(etcRoot: root.path, usrRoot: root.path), isTrue);
+    return expectLater(
+      udevRulesInstalled(etcRoot: root.path, usrRoot: root.path),
+      completion(isTrue),
+    );
   });
 
-  test('NVMe helper without capabilities is a warning', () {
-    final c = nvmeHelperCheck(
+  test('NVMe helper without capabilities is a warning', () async {
+    final c = await nvmeHelperCheck(
       helper: '/x/lumivent-nvme-smart',
-      getcap: (_) => '',
+      getcap: (_) async => '',
     );
     expect(c.state, CheckState.warn);
     final data = c.data as NvmeHelperData;
     expect(data.path, '/x/lumivent-nvme-smart');
     expect(data.hasCaps, isFalse);
+  });
+
+  test('a getcap that does not answer is not reported as no caps', () async {
+    final c = await nvmeHelperCheck(
+      helper: '/x/lumivent-nvme-smart',
+      getcap: (_) => Completer<String>().future,
+      timeout: const Duration(milliseconds: 20),
+    );
+    expect(c.state, CheckState.pending);
+  });
+
+  test('a hwmon entry that vanishes before the read is skipped', () async {
+    write('class/hwmon/hwmon1/name', 'gone');
+    write('class/hwmon/hwmon2/name', 'it8689\n');
+
+    final names = await hwmonNames(
+      sysfsRoot: root.path,
+      read: (file) => file.path.contains('hwmon1')
+          ? Future.error(PathNotFoundException(file.path, const OSError()))
+          : file.readAsString(),
+    );
+
+    expect(names, {'it8689'});
   });
 }

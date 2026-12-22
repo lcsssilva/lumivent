@@ -10,12 +10,20 @@ import '../../domain/diagnostics/diagnostic_check.dart';
 import '../../../../core/ui/we_sizes.dart';
 
 class DiagnosticsCard extends StatelessWidget {
-  const DiagnosticsCard({super.key, required this.title, required this.checks});
+  const DiagnosticsCard({
+    super.key,
+    required this.title,
+    required this.checks,
+    this.emptyText,
+  });
 
   final String title;
 
   /// Checks listed in the card.
   final List<DiagnosticCheck> checks;
+
+  /// Shown instead of the list while there is nothing to list.
+  final String? emptyText;
 
   static StatusTone _tone(CheckState state) => switch (state) {
     CheckState.ok => StatusTone.ok,
@@ -30,6 +38,7 @@ class DiagnosticsCard extends StatelessWidget {
       title: title,
       child: Column(
         children: [
+          if (checks.isEmpty && emptyText != null) Text(emptyText!),
           for (final c in checks)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: WeSizes.unit / 2),

@@ -52,6 +52,7 @@ String diagnosticsReport(DiagnosticsUiState ui, AppStrings strings) {
     system.permissionsAndDrivers,
     ui.environmentChecks,
     strings,
+    emptyText: ui.checkingEnvironment ? system.checking : system.checksFailed,
   );
   _writeChecks(out, system.engineChecks, ui.engineChecks, strings);
   return out.toString();
@@ -61,11 +62,13 @@ void _writeChecks(
   StringBuffer out,
   String title,
   List<DiagnosticCheck> checks,
-  AppStrings strings,
-) {
+  AppStrings strings, {
+  String? emptyText,
+}) {
   out
     ..writeln()
     ..writeln(title);
+  if (checks.isEmpty && emptyText != null) out.writeln(emptyText);
   for (final check in checks) {
     final detail = diagnosticDetail(check, strings);
     out.writeln(

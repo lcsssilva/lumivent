@@ -44,6 +44,8 @@ String diagnosticDetail(DiagnosticCheck check, AppStrings strings) {
       MemoryTemperatureData(:final driver?) => s.memoryTemperatureOk(driver),
       _ => s.memoryTemperatureMissing,
     },
+    DiagnosticId.nvmeHelper when check.state == CheckState.pending =>
+      s.checkTimedOut,
     DiagnosticId.nvmeHelper => switch (data) {
       NvmeHelperData(:final path?, hasCaps: true) => s.nvmeHelperOk(path),
       NvmeHelperData(:final path?) => s.nvmeHelperNoCaps(path),

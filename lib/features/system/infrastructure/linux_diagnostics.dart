@@ -1,5 +1,9 @@
-// Environment checks (phase 0) shown in Settings.
+// Environment checks (phase 0) shown in Settings. They run on the UI isolate,
+// so every file and process access is asynchronous and bounded.
+import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 
 import '../../../core/platform/smbus.dart';
 import '../../devices/devices_infrastructure.dart' show furyBusName;
@@ -14,29 +18,50 @@ import '../domain/diagnostics/nvme_helper_data.dart';
 import '../domain/diagnostics/diagnostic_check.dart';
 import '../domain/diagnostics/environment_diagnostics.dart';
 
+/// Longest `getcap` may take.
+const getcapTimeout = Duration(seconds: 2);
+
+/// Longest the whole run may take.
+const diagnosticsTimeout = Duration(seconds: 5);
+
 class LinuxDiagnostics implements EnvironmentDiagnostics {
   const LinuxDiagnostics();
 
   @override
-  List<DiagnosticCheck> run() => runDiagnostics();
+  Future<List<DiagnosticCheck>> run() =>
+      runDiagnostics().timeout(diagnosticsTimeout);
 }
 
-/// Names of the hwmon chips present (`/sys/class/hwmon/*/name`).
-Set<String> hwmonNames({String sysfsRoot = '/sys'}) {
+/// Names of the hwmon chips present (`/sys/class/hwmon/*/name`). A chip that
+/// goes away while being read is left out.
+Future<Set<String>> hwmonNames({
+  String sysfsRoot = '/sys',
+  Future<String> Function(File file)? read,
+}) async {
   final dir = Directory('$sysfsRoot/class/hwmon');
-  if (!dir.existsSync()) return const {};
-  return {
-    for (final e in dir.listSync())
-      if (File('${e.path}/name').existsSync())
-        File('${e.path}/name').readAsStringSync().trim(),
-  };
+  final names = <String>{};
+  try {
+    await for (final e in dir.list()) {
+      final file = File('${e.path}/name');
+      try {
+        names.add((await (read?.call(file) ?? file.readAsString())).trim());
+      } on FileSystemException {
+        // No name, or unplugged between the listing and the read.
+      }
+    }
+  } on FileSystemException {
+    // No hwmon class at all.
+  }
+  return names;
 }
 
-/// Is the SMART helper installed with `cap_sys_admin`?
-DiagnosticCheck nvmeHelperCheck({
+/// Is the SMART helper installed with `cap_sys_admin`? Pending when `getcap`
+/// does not answer within [timeout].
+Future<DiagnosticCheck> nvmeHelperCheck({
   String? helper,
-  String Function(String path)? getcap,
-}) {
+  Future<String> Function(String path)? getcap,
+  Duration timeout = getcapTimeout,
+}) async {
   if (helper == null) {
     return const DiagnosticCheck(
       DiagnosticId.nvmeHelper,
@@ -44,8 +69,17 @@ DiagnosticCheck nvmeHelperCheck({
       NvmeHelperData(hasCaps: false),
     );
   }
-  getcap ??= _getcap;
-  final hasCaps = getcap(helper).contains('cap_sys_admin');
+  final String caps;
+  try {
+    caps = await (getcap?.call(helper) ?? _getcap(helper)).timeout(timeout);
+  } on TimeoutException {
+    return DiagnosticCheck(
+      DiagnosticId.nvmeHelper,
+      CheckState.pending,
+      NvmeHelperData(path: helper, hasCaps: false),
+    );
+  }
+  final hasCaps = caps.contains('cap_sys_admin');
   return DiagnosticCheck(
     DiagnosticId.nvmeHelper,
     hasCaps ? CheckState.ok : CheckState.warn,
@@ -53,33 +87,43 @@ DiagnosticCheck nvmeHelperCheck({
   );
 }
 
-String _getcap(String path) {
+/// Output of `getcap`, which is killed if it outlives [getcapTimeout].
+Future<String> _getcap(String path) async {
+  final Process process;
   try {
-    return Process.runSync('getcap', [path]).stdout as String;
+    process = await Process.start('getcap', [path]);
   } on ProcessException {
     return '';
+  }
+  final killer = Timer(getcapTimeout, process.kill);
+  unawaited(process.stderr.drain<void>());
+  try {
+    return await process.stdout.transform(utf8.decoder).join();
+  } finally {
+    killer.cancel();
   }
 }
 
 /// Is the udev rule installed by the package (`/usr/lib/udev/rules.d`) or by
 /// the legacy manual setup (`/etc/udev/rules.d`)?
-bool udevRulesInstalled({String etcRoot = '/etc', String usrRoot = '/usr'}) {
+Future<bool> udevRulesInstalled({
+  String etcRoot = '/etc',
+  String usrRoot = '/usr',
+}) async {
   const name = udevRulesFileName;
-  return [
-    '$etcRoot/udev/rules.d/$name',
-    '$usrRoot/lib/udev/rules.d/$name',
-  ].any((path) => File(path).existsSync());
+  return await File('$etcRoot/udev/rules.d/$name').exists() ||
+      await File('$usrRoot/lib/udev/rules.d/$name').exists();
 }
 
-List<DiagnosticCheck> runDiagnostics({
+Future<List<DiagnosticCheck>> runDiagnostics({
   String sysfsRoot = '/sys',
   String etcRoot = '/etc',
   String usrRoot = '/usr',
-  DiagnosticCheck Function()? nvmeHelper,
-}) {
-  final hwmon = hwmonNames(sysfsRoot: sysfsRoot);
-  final udev = udevRulesInstalled(etcRoot: etcRoot, usrRoot: usrRoot);
-  final bus = findI2cBusByName(furyBusName, sysfsRoot: sysfsRoot);
+  Future<DiagnosticCheck> Function()? nvmeHelper,
+}) async {
+  final hwmon = await hwmonNames(sysfsRoot: sysfsRoot);
+  final udev = await udevRulesInstalled(etcRoot: etcRoot, usrRoot: usrRoot);
+  final bus = await _memoryBus(sysfsRoot);
   final superIo = ['it8689', 'it8792'].where(hwmon.contains).toList();
   final spd = hwmon.contains('spd5118');
   return [
@@ -103,6 +147,19 @@ List<DiagnosticCheck> runDiagnostics({
       spd ? CheckState.ok : CheckState.warn,
       MemoryTemperatureData(driver: spd ? 'spd5118' : null),
     ),
-    (nvmeHelper ?? () => nvmeHelperCheck(helper: findNvmeSmartHelper()))(),
+    await (nvmeHelper ??
+        () => nvmeHelperCheck(helper: findNvmeSmartHelper()))(),
   ];
+}
+
+/// The synchronous bus search of the transport layer, run off the UI isolate.
+/// A bus that disappears during it counts as absent.
+Future<String?> _memoryBus(String sysfsRoot) async {
+  try {
+    return await Isolate.run(
+      () => findI2cBusByName(furyBusName, sysfsRoot: sysfsRoot),
+    );
+  } on FileSystemException {
+    return null;
+  }
 }

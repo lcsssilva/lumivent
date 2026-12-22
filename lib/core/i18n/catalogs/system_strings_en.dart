@@ -103,4 +103,11 @@ class SystemStringsEn extends SystemStrings {
   String autostartFailed(String command, String stderr) =>
       'Could not update the startup setting.\n'
       'Technical details: $command: $stderr';
+  @override
+  String get checking => 'Checking…';
+  @override
+  String get checksFailed =>
+      'The checks could not run. Detect the devices again to retry.';
+  @override
+  String get checkTimedOut => 'The check did not answer in time.';
 }

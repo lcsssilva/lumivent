@@ -54,6 +54,11 @@ abstract class SystemStrings {
   String loopFpsMs(String fps, String ms);
   String loopValue(String family, String value);
 
+  // Environment checks in progress or without an answer.
+  String get checking;
+  String get checksFailed;
+  String get checkTimedOut;
+
   // Autostart.
   String autostartFailed(String command, String stderr);
 }
