@@ -20,6 +20,7 @@ import '../widgets/dashboard_storage_card.dart';
 ///
 /// Every card sits in its own [Consumer] and watches only its part of the
 /// dashboard state, so a reading rebuilds the cards it changes and no others.
+/// The cards of a row are stretched to the tallest one of that row.
 class DashboardView extends StatelessWidget {
   const DashboardView({super.key, required this.onOpen});
 
@@ -38,6 +39,77 @@ class DashboardView extends StatelessWidget {
             : 1;
         final width = (box.maxWidth - 2 * pad - gap * (cols - 1)) / cols;
         Widget cell(Widget child) => SizedBox(width: width, child: child);
+        final cards = <Widget>[
+          Consumer(
+            builder: (context, ref, _) => DashboardCpuCard(
+              cpu: ref.watch(dashboardViewModelProvider.select((s) => s.cpu)),
+              onOpen: () => onOpen(DashboardSection.cpu),
+            ),
+          ),
+          Consumer(
+            builder: (context, ref, _) => DashboardGpuCard(
+              gpu: ref.watch(dashboardViewModelProvider.select((s) => s.gpu)),
+              onOpen: () => onOpen(DashboardSection.gpu),
+            ),
+          ),
+          Consumer(
+            builder: (context, ref, _) => DashboardMemoryCard(
+              memory: ref.watch(
+                dashboardViewModelProvider.select((s) => s.memory),
+              ),
+              onOpen: () => onOpen(DashboardSection.memory),
+            ),
+          ),
+          Consumer(
+            builder: (context, ref, _) => DashboardCoolingCard(
+              cooling: ref.watch(
+                dashboardViewModelProvider.select((s) => s.cooling),
+              ),
+              onOpen: () => onOpen(DashboardSection.cooling),
+            ),
+          ),
+          Consumer(
+            builder: (context, ref, _) => DashboardLightingCard(
+              lighting: ref.watch(
+                dashboardViewModelProvider.select((s) => s.lighting),
+              ),
+              onOpen: () => onOpen(DashboardSection.lighting),
+            ),
+          ),
+          Consumer(
+            builder: (context, ref, _) => DashboardStorageCard(
+              storage: ref.watch(
+                dashboardViewModelProvider.select((s) => s.storage),
+              ),
+              onOpen: () => onOpen(DashboardSection.storage),
+            ),
+          ),
+          Consumer(
+            builder: (context, ref, _) => DashboardAlertsCard(
+              alerts: ref.watch(
+                dashboardViewModelProvider.select((s) => s.alerts),
+              ),
+              onOpen: () => onOpen(DashboardSection.alerts),
+            ),
+          ),
+        ];
+        // One row per [cols] cards. A row of several cards is an
+        // IntrinsicHeight so its cards share the tallest height; the last row
+        // may hold fewer cards and keeps the cell width.
+        final rows = <Widget>[
+          for (var start = 0; start < cards.length; start += cols)
+            cols == 1
+                ? cell(cards[start])
+                : IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: _spaced([
+                        for (final card in cards.skip(start).take(cols))
+                          cell(card),
+                      ], const SizedBox(width: gap)),
+                    ),
+                  ),
+        ];
         // Fill the area: the shell's AnimatedSwitcher would otherwise center
         // the page.
         return SizedBox.expand(
@@ -69,84 +141,7 @@ class DashboardView extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: gap),
-                Wrap(
-                  spacing: gap,
-                  runSpacing: gap,
-                  children: [
-                    cell(
-                      Consumer(
-                        builder: (context, ref, _) => DashboardCpuCard(
-                          cpu: ref.watch(
-                            dashboardViewModelProvider.select((s) => s.cpu),
-                          ),
-                          onOpen: () => onOpen(DashboardSection.cpu),
-                        ),
-                      ),
-                    ),
-                    cell(
-                      Consumer(
-                        builder: (context, ref, _) => DashboardGpuCard(
-                          gpu: ref.watch(
-                            dashboardViewModelProvider.select((s) => s.gpu),
-                          ),
-                          onOpen: () => onOpen(DashboardSection.gpu),
-                        ),
-                      ),
-                    ),
-                    cell(
-                      Consumer(
-                        builder: (context, ref, _) => DashboardMemoryCard(
-                          memory: ref.watch(
-                            dashboardViewModelProvider.select((s) => s.memory),
-                          ),
-                          onOpen: () => onOpen(DashboardSection.memory),
-                        ),
-                      ),
-                    ),
-                    cell(
-                      Consumer(
-                        builder: (context, ref, _) => DashboardCoolingCard(
-                          cooling: ref.watch(
-                            dashboardViewModelProvider.select((s) => s.cooling),
-                          ),
-                          onOpen: () => onOpen(DashboardSection.cooling),
-                        ),
-                      ),
-                    ),
-                    cell(
-                      Consumer(
-                        builder: (context, ref, _) => DashboardLightingCard(
-                          lighting: ref.watch(
-                            dashboardViewModelProvider.select(
-                              (s) => s.lighting,
-                            ),
-                          ),
-                          onOpen: () => onOpen(DashboardSection.lighting),
-                        ),
-                      ),
-                    ),
-                    cell(
-                      Consumer(
-                        builder: (context, ref, _) => DashboardStorageCard(
-                          storage: ref.watch(
-                            dashboardViewModelProvider.select((s) => s.storage),
-                          ),
-                          onOpen: () => onOpen(DashboardSection.storage),
-                        ),
-                      ),
-                    ),
-                    cell(
-                      Consumer(
-                        builder: (context, ref, _) => DashboardAlertsCard(
-                          alerts: ref.watch(
-                            dashboardViewModelProvider.select((s) => s.alerts),
-                          ),
-                          onOpen: () => onOpen(DashboardSection.alerts),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+                ..._spaced(rows, const SizedBox(height: gap)),
               ],
             ),
           ),
@@ -155,3 +150,8 @@ class DashboardView extends StatelessWidget {
     );
   }
 }
+
+/// [items] with [separator] between each pair, in order.
+List<Widget> _spaced(List<Widget> items, Widget separator) => [
+  for (final (i, item) in items.indexed) ...[if (i > 0) separator, item],
+];
