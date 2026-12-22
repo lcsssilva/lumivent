@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/engine/engine_state.dart';
+import '../../../core/engine/engine_state_notifier.dart';
 import '../../../features/alerts/alerts.dart' show alertsProvider;
 import '../../../features/devices/devices.dart';
 import '../../../features/lighting/lighting.dart';
@@ -25,6 +27,7 @@ class ShellViewModel extends Notifier<ShellUiState> {
     devices: ref.watch(devicesProvider),
     lostDevices: ref.watch(lostDevicesProvider),
     activeAlerts: ref.watch(alertsProvider.select((s) => s.active.length)),
+    engineLost: ref.watch(engineStateProvider) == EngineState.lost,
   );
 
   /// Opens a destination through the router, so the address and the page agree.

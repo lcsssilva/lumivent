@@ -71,6 +71,9 @@ abstract class ShellStrings {
   String get openConfigurationFolder;
   String openFolderFailed(String error);
 
+  /// Persistent notice after the hardware engine died.
+  String get engineStopped;
+
   // Fans found on another AL V2 hub port (`FanPortChange`).
   String fanPortMoved(int from, int to);
   String fanPortAdded(int port);

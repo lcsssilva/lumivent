@@ -128,6 +128,10 @@ class ShellStringsPt extends ShellStrings {
   String openFolderFailed(String error) =>
       'Não foi possível abrir a pasta. Detalhes técnicos: $error';
   @override
+  String get engineStopped =>
+      'O motor de hardware parou. Ventoinhas e iluminação não estão mais '
+      'sendo controladas: feche o Lumivent e abra de novo.';
+  @override
   String fanPortMoved(int from, int to) =>
       'As fans da porta $from do hub agora estão na porta $to; as '
       'configurações de iluminação e velocidade foram junto.';

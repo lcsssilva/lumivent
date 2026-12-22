@@ -127,6 +127,10 @@ class ShellStringsEn extends ShellStrings {
   String openFolderFailed(String error) =>
       'Could not open the folder. Technical details: $error';
   @override
+  String get engineStopped =>
+      'The hardware engine stopped. Fans and lighting are no longer being '
+      'controlled: quit Lumivent and open it again.';
+  @override
   String fanPortMoved(int from, int to) =>
       'The fans of hub port $from are now on port $to; their lighting and '
       'speed settings moved with them.';

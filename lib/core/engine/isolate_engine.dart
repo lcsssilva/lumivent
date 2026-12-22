@@ -11,6 +11,7 @@ import 'dart:isolate';
 
 import 'engine_command.dart';
 import 'engine_event.dart';
+import 'engine_lost.dart';
 import 'shutdown_engine.dart';
 import 'engine_stopped.dart';
 import 'engine_module.dart';
@@ -59,6 +60,9 @@ class IsolateEngine implements EngineApi {
       );
     } else if (!_shuttingDown) {
       stderr.writeln('engine: the isolate exited unexpectedly');
+      const lost = EngineLost();
+      _last[EngineLost] = lost;
+      _events.add(lost);
     }
   }
 

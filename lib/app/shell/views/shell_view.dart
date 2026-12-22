@@ -10,6 +10,7 @@ import '../../navigation/app_route.dart';
 import '../../navigation/route_shortcuts.dart';
 import '../view_models/shell_ui_state.dart';
 import '../view_models/shell_view_model.dart';
+import '../widgets/engine_lost_banner.dart';
 import '../widgets/sidebar.dart';
 import '../widgets/top_bar.dart';
 

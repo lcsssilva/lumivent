@@ -14,6 +14,7 @@ class ShellUiState {
     this.devices,
     this.lostDevices = const {},
     this.activeAlerts = 0,
+    this.engineLost = false,
   });
 
   final TemperatureUnit temperatureUnit;
@@ -38,4 +39,7 @@ class ShellUiState {
 
   /// Active alerts shown as the badge next to the Alerts destination.
   final int activeAlerts;
+
+  /// The hardware engine died; nothing is controlled until a restart.
+  final bool engineLost;
 }

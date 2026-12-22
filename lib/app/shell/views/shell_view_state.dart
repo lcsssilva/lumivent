@@ -136,6 +136,7 @@ class _ShellViewState extends ConsumerState<ShellView> {
                   ),
                 ),
               ),
+              if (ui.engineLost) const EngineLostBanner(),
               Expanded(
                 child: FocusTraversalOrder(
                   order: const NumericFocusOrder(2),
