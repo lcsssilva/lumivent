@@ -45,7 +45,9 @@ class ProfilesViewModel extends Notifier<ProfilesUiState> {
 
   void delete(String id) => ref.read(profilesProvider.notifier).delete(id);
 
-  void apply(String id) => ref.read(profilesProvider.notifier).apply(id);
+  /// Whether the profile's effect was gone and the default one was applied.
+  Future<bool> apply(String id) =>
+      ref.read(profilesProvider.notifier).apply(id);
 }
 
 final profilesViewModelProvider =

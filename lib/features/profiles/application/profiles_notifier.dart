@@ -2,7 +2,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../fans/fans.dart' show fansProvider;
-import '../../lighting/lighting.dart' show LightingConfigX, lightingProvider;
+import '../../lighting/lighting.dart'
+    show
+        LightingConfigX,
+        defaultEffectId,
+        effectLibraryProvider,
+        htmlEffectSlugOf,
+        lightingProvider;
 import '../domain/profile_issue.dart';
 import '../domain/profile_name.dart';
 import 'profile.dart';
@@ -25,6 +31,9 @@ final profilesClockProvider = Provider<DateTime Function()>(
 /// the store's failure notification. No profile is marked active: matching is
 /// computed from the current configuration ([Profile.matches]).
 class ProfilesNotifier extends Notifier<List<Profile>> {
+  /// Counts applications, so that only the latest one takes effect.
+  int _applications = 0;
+
   @override
   List<Profile> build() => _sorted(ref.read(profilesRepositoryProvider).load());
 
@@ -81,11 +90,36 @@ class ProfilesNotifier extends Notifier<List<Profile>> {
 
   /// Applies profile [id]: its fans and lighting behavior replace the current
   /// one, the physical setup stays. Does nothing for an unknown id.
-  void apply(String id) {
+  ///
+  /// A profile whose installed effect was removed is applied with the default
+  /// effect; the result says whether that happened, so the user can be told.
+  Future<bool> apply(String id) async {
     final profile = _find(id);
-    if (profile == null) return;
+    if (profile == null) return false;
+    final application = ++_applications;
+    var lighting = profile.lighting;
+    var replaced = false;
+    final slug = htmlEffectSlugOf(lighting.effectId);
+    // Native effects need no look-up and are applied at once.
+    if (slug != null && await _isMissing(slug)) {
+      lighting = lighting.copyWith(effectId: defaultEffectId);
+      replaced = true;
+    }
+    if (application != _applications) return false;
     ref.read(fansProvider.notifier).applyBehaviorOf(profile.fans);
-    ref.read(lightingProvider.notifier).applyBehaviorOf(profile.lighting);
+    ref.read(lightingProvider.notifier).applyBehaviorOf(lighting);
+    return replaced;
+  }
+
+  /// Whether effect [slug] is known not to be installed. A library that cannot
+  /// be read proves nothing: the profile is then kept as saved.
+  Future<bool> _isMissing(String slug) async {
+    try {
+      return await ref.read(effectLibraryProvider).find(slug) == null;
+    } on Object catch (e, s) {
+      debugPrint('effect library: $e\n$s');
+      return false;
+    }
   }
 
   /// The fans of hub port [from] moved to port [to]: every saved profile

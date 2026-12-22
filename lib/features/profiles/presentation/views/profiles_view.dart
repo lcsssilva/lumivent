@@ -75,8 +75,13 @@ class ProfilesView extends ConsumerWidget {
         ),
       );
       if (!ok) return;
-      viewModel.apply(profile.id);
-      tell(strings.profiles.applied(profile.name));
+      final replaced = await viewModel.apply(profile.id);
+      if (!context.mounted) return;
+      tell(
+        replaced
+            ? strings.profiles.appliedWithDefaultEffect(profile.name)
+            : strings.profiles.applied(profile.name),
+      );
     }
 
     Future<void> update(Profile profile) async {

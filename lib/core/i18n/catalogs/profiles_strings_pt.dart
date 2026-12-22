@@ -92,4 +92,7 @@ class ProfilesStringsPt extends ProfilesStrings {
   @override
   String limitReached(int max) =>
       'O limite de $max perfis foi atingido. Exclua um para salvar outro.';
+  @override
+  String appliedWithDefaultEffect(String name) =>
+      'Perfil "$name" aplicado. O efeito dele não está mais instalado, então o efeito padrão está em uso.';
 }

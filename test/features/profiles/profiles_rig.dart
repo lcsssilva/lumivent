@@ -6,6 +6,7 @@ import 'package:lumivent/features/lighting/lighting.dart';
 import 'package:lumivent/features/profiles/profiles.dart';
 
 import '../../fake_engine.dart';
+import '../explore/fake_effect_library.dart';
 import '../../support/memory_lighting_repository.dart';
 import '../fans/memory_fans_repository.dart';
 import 'memory_profiles_repository.dart';
@@ -20,7 +21,10 @@ typedef ProfilesRig = ({
 
 /// A container with in-memory repositories for the profiles, fans, and
 /// lighting, and a fake engine, disposed when the test ends.
-ProfilesRig profilesRig([List<Profile> saved = const []]) {
+ProfilesRig profilesRig([
+  List<Profile> saved = const [],
+  List<InstalledEffect> effects = const [],
+]) {
   final engine = FakeEngine();
   final fans = MemoryFansRepository();
   final lighting = MemoryLightingRepository();
@@ -28,6 +32,7 @@ ProfilesRig profilesRig([List<Profile> saved = const []]) {
   final container = ProviderContainer(
     overrides: [
       engineProvider.overrideWithValue(engine),
+      effectLibraryProvider.overrideWithValue(FakeEffectLibrary([...effects])),
       fansRepositoryProvider.overrideWithValue(fans),
       lightingRepositoryProvider.overrideWithValue(lighting),
       profilesRepositoryProvider.overrideWithValue(profiles),

@@ -45,6 +45,9 @@ abstract class ProfilesStrings {
   String saved(String name);
   String applied(String name);
 
+  /// Applied, but its installed effect is gone.
+  String appliedWithDefaultEffect(String name);
+
   // Name validation.
   String get nameEmpty;
   String nameTooLong(int max);
