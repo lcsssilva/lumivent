@@ -7,6 +7,8 @@ the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.3.0] — 2026-12-22
+
 ### Added
 
 - Dashboard page, opened first, with cards for CPU, GPU, memory, storage, cooling, lighting and alerts.
@@ -45,6 +47,7 @@ the project uses [Semantic Versioning](https://semver.org/).
 - Profiles written by a newer version of Lumivent are left untouched instead of being overwritten.
 - A fan that stopped stays listed instead of disappearing after five minutes.
 - In the smallest window every page stays in the sidebar; the device summary scrolls first.
+- Explore shows the folder where effects are really kept, also when `XDG_DATA_HOME` is set, and its search hint is no longer cut.
 
 ## [1.2.1] — 2026-12-09
 
@@ -155,6 +158,9 @@ First public release.
 - The SMART helper is read-only and uses the minimum capabilities required.
 - The udev rules use `uaccess` and do not expose the monitors' DDC buses.
 
-[Unreleased]: https://github.com/lcsssilva/lumivent/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/lcsssilva/lumivent/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/lcsssilva/lumivent/compare/v1.2.1...v1.3.0
+[1.2.1]: https://github.com/lcsssilva/lumivent/compare/v1.2.0...v1.2.1
+[1.2.0]: https://github.com/lcsssilva/lumivent/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/lcsssilva/lumivent/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/lcsssilva/lumivent/releases/tag/v1.0.0
